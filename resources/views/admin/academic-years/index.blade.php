@@ -255,7 +255,10 @@
                                             confirm-variant="primary"
                                         />
 
-                                        @if ($year->semesters_count === 0)
+                                        @if (
+                                            $year->semesters_count === 0
+                                            && $year->school_classes_count === 0
+                                        )
 
                                             <x-ui.confirm
                                                 :action="route('admin.academic-years.destroy', $year->id)"

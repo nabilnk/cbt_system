@@ -52,10 +52,7 @@ class AcademicCalendarService
         School $school,
         Closure $callback
     ): mixed {
-        return DB::transaction(function () use (
-            $school,
-            $callback
-        ) {
+        return DB::transaction(function () use ($school, $callback) {
             $lockedSchool = School::query()
                 ->lockForUpdate()
                 ->findOrFail($school->id);
@@ -71,10 +68,7 @@ class AcademicCalendarService
     ): AcademicYear {
         return $this->mutate(
             $school,
-            function (School $school) use (
-                $data,
-                $yearId
-            ) {
+            function (School $school) use ($data, $yearId) {
                 $year = $yearId === null
                     ? new AcademicYear()
                     : $this->year($school, $yearId);
@@ -93,16 +87,16 @@ class AcademicCalendarService
                     throw ValidationException::withMessages([
                         'ends_on' =>
                             'Tahun ajaran harus berakhir '
-                            .'pada tahun kalender berikutnya.',
+                            . 'pada tahun kalender berikutnya.',
                     ]);
                 }
 
-                $label = $startYear.'/'.$endYear;
+                $label = $startYear . '/' . $endYear;
 
                 $existing = $school->academicYears()
                     ->when(
                         $yearId !== null,
-                        fn ($query) => $query
+                        fn($query) => $query
                             ->where('id', '!=', $yearId)
                     );
 
@@ -126,17 +120,14 @@ class AcademicCalendarService
                     throw ValidationException::withMessages([
                         'starts_on' =>
                             'Rentang tahun ajaran bertumpang '
-                            .'tindih dengan periode lain.',
+                            . 'tindih dengan periode lain.',
                     ]);
                 }
 
                 if (
                     $year->exists
                     && $year->semesters()
-                        ->where(function ($query) use (
-                            $start,
-                            $end
-                        ) {
+                        ->where(function ($query) use ($start, $end) {
                             $query
                                 ->where('starts_on', '<', $start)
                                 ->orWhere('ends_on', '>', $end);
@@ -146,7 +137,7 @@ class AcademicCalendarService
                     throw ValidationException::withMessages([
                         'ends_on' =>
                             'Rentang baru tidak mencakup '
-                            .'seluruh semester yang sudah ada.',
+                            . 'seluruh semester yang sudah ada.',
                     ]);
                 }
 
@@ -212,7 +203,15 @@ class AcademicCalendarService
                     throw ValidationException::withMessages([
                         'academic_year' =>
                             'Hapus semester terlebih dahulu '
-                            .'sebelum menghapus tahun ajaran.',
+                            . 'sebelum menghapus tahun ajaran.',
+                    ]);
+                }
+
+                if ($year->schoolClasses()->exists()) {
+                    throw ValidationException::withMessages([
+                        'academic_year' =>
+                            'Tahun ajaran yang masih memiliki kelas '
+                            . 'tidak dapat dihapus.',
                     ]);
                 }
 
@@ -229,11 +228,7 @@ class AcademicCalendarService
     ): Semester {
         return $this->mutate(
             $school,
-            function (School $school) use (
-                $yearId,
-                $data,
-                $semesterId
-            ) {
+            function (School $school) use ($yearId, $data, $semesterId) {
                 $year = $this->year($school, $yearId);
 
                 $semester = $semesterId === null
@@ -255,7 +250,7 @@ class AcademicCalendarService
                     throw ValidationException::withMessages([
                         'starts_on' =>
                             'Tanggal semester harus berada '
-                            .'dalam rentang tahun ajaran.',
+                            . 'dalam rentang tahun ajaran.',
                     ]);
                 }
 
@@ -263,7 +258,7 @@ class AcademicCalendarService
                     ->where('school_id', $school->id)
                     ->when(
                         $semesterId !== null,
-                        fn ($query) => $query
+                        fn($query) => $query
                             ->where('id', '!=', $semesterId)
                     )
                     ->get();
@@ -290,7 +285,7 @@ class AcademicCalendarService
                         throw ValidationException::withMessages([
                             'starts_on' =>
                                 'Semester Ganjil harus sebelum Genap '
-                                .'dan tidak boleh bertumpang tindih.',
+                                . 'dan tidak boleh bertumpang tindih.',
                         ]);
                     }
                 }
@@ -318,10 +313,7 @@ class AcademicCalendarService
     ): void {
         $this->mutate(
             $school,
-            function (School $school) use (
-                $yearId,
-                $semesterId
-            ) {
+            function (School $school) use ($yearId, $semesterId) {
                 $year = $this->year($school, $yearId);
 
                 $semester = $this->semester(
@@ -330,7 +322,7 @@ class AcademicCalendarService
                     $semesterId
                 );
 
-                if (! $year->is_active) {
+                if (!$year->is_active) {
                     throw ValidationException::withMessages([
                         'semester' =>
                             'Aktifkan tahun ajaran terlebih dahulu.',
@@ -355,10 +347,7 @@ class AcademicCalendarService
     ): void {
         $this->mutate(
             $school,
-            function (School $school) use (
-                $yearId,
-                $semesterId
-            ) {
+            function (School $school) use ($yearId, $semesterId) {
                 $year = $this->year($school, $yearId);
 
                 $semester = $this->semester(

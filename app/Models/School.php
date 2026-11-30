@@ -54,4 +54,14 @@ class School extends Model
     {
         return $this->hasMany(Semester::class);
     }
+
+    public function subjects(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Subject::class);
+    }
+
+    public function schoolClasses(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(SchoolClass::class);
+    }
 }

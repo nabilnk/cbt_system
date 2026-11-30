@@ -20,4 +20,11 @@ class SchoolPolicy
     ): bool {
         return $this->update($user, $school);
     }
+
+    public function manageMasterData(
+        User $user,
+        School $school
+    ): bool {
+        return $this->update($user, $school);
+    }
 }

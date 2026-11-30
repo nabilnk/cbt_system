@@ -127,3 +127,51 @@ Constraints:
 Relationships:
 - Belongs to School
 - Belongs to AcademicYear
+
+## subjects
+
+- id: Primary key
+- school_id: Foreign key to schools
+- code: Unique subject code within school
+- name: Subject name
+- is_active: Boolean, default true
+- created_at
+- updated_at
+
+Constraints:
+- Unique school_id and code
+- Unique school_id and id
+- Restrict school deletion
+
+Relationship:
+- Belongs to School
+
+Subject codes are normalized to uppercase.
+
+Subjects are reusable across academic years.
+
+## school_classes
+
+- id: Primary key
+- school_id: Foreign key to schools
+- academic_year_id: Academic year reference
+- grade: Integer between 1 and 12
+- name: Class group name
+- is_active: Boolean, default true
+- created_at
+- updated_at
+
+Constraints:
+- Unique academic_year_id, grade and name
+- Unique school_id and id
+- Composite foreign key ensures school ownership
+- Restrict academic year deletion
+
+Relationships:
+- Belongs to School
+- Belongs to AcademicYear
+
+Class display names combine grade and name.
+
+Class academic year ownership is immutable
+through the administrative update workflow.

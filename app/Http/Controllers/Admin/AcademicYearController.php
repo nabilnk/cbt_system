@@ -50,15 +50,18 @@ class AcademicYearController extends Controller
         $status = $filters['status'] ?? '';
 
         $years = $school->academicYears()
-            ->withCount('semesters')
+            ->withCount([
+                'semesters',
+                'schoolClasses',
+            ])
             ->when(
                 $search !== '',
-                fn ($query) => $query
-                    ->where('label', 'like', '%'.$search.'%')
+                fn($query) => $query
+                    ->where('label', 'like', '%' . $search . '%')
             )
             ->when(
                 $status !== '',
-                fn ($query) => $query
+                fn($query) => $query
                     ->where('is_active', $status === 'active')
             )
             ->orderByDesc('starts_on')
@@ -105,7 +108,7 @@ class AcademicYearController extends Controller
         );
 
         $record->load([
-            'semesters' => fn ($query) => $query
+            'semesters' => fn($query) => $query
                 ->orderBy('number'),
         ]);
 

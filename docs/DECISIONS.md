@@ -315,3 +315,56 @@ when referenced by future business modules.
 
 Future modules must enforce restrictions
 on editing or deleting referenced periods.
+
+## ADR-028 - Subject Master Data
+
+Status: Accepted
+
+Subjects belong directly to schools and are reusable
+across academic years.
+
+Subject codes must be unique within each school.
+
+Normalize subject codes to uppercase.
+
+Use stable subject IDs for future teacher assignments,
+question banks and examinations.
+
+## ADR-029 - Academic Class Architecture
+
+Status: Accepted
+
+Classes belong to schools and academic years.
+
+A class is identified by its academic year,
+grade and group name.
+
+Support grades 1 through 12.
+
+Class names are normalized to uppercase.
+
+Class records cannot be transferred between academic
+years through the administrative update workflow.
+
+Student enrollment history will reference class records
+rather than overwriting historical class ownership.
+
+## ADR-030 - Master Data Lifecycle
+
+Status: Accepted
+
+Active subjects and classes cannot be deleted.
+
+Inactive records remain stored until explicitly deleted.
+
+Academic years with existing classes cannot be deleted.
+
+All master catalog mutations must use
+MasterCatalogService.
+
+Future teacher assignments, student enrollments
+and examinations must protect referenced master data
+through database constraints and business validation.
+
+Teacher access will be restricted according to
+assignments introduced in Batch 2.4.

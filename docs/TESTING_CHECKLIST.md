@@ -71,3 +71,25 @@ Coverage:
 - Dashboard integration
 
 Cumulative automated tests: 75
+
+## Batch 2.3 - Master Catalog Testing
+
+- MasterCatalogTest: 18 test cases
+
+Coverage:
+- Subject CRUD
+- Class CRUD
+- Subject code normalization
+- Duplicate prevention
+- Class academic year restrictions
+- Active record deletion restrictions
+- Academic year deletion protection
+- Search and filtering
+- Pagination
+- School isolation
+- Role authorization
+- Composite foreign key integrity
+- Dashboard statistics
+- Empty academic year handling
+
+Cumulative automated tests: 93

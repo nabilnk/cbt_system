@@ -11,6 +11,9 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Admin\AcademicYearController;
 use App\Http\Controllers\Admin\SemesterController;
 
+use App\Http\Controllers\Admin\SubjectController;
+use App\Http\Controllers\Admin\SchoolClassController;
+
 /*
 |--------------------------------------------------------------------------
 | Entry Point
@@ -181,6 +184,74 @@ Route::middleware([
                                 'destroy'
                             ])->whereNumber('semester')->name('destroy');
                         });
+                });
+
+            Route::prefix('mata-pelajaran')
+                ->name('subjects.')
+                ->group(function () {
+                    Route::get('/', [
+                        SubjectController::class,
+                        'index',
+                    ])->name('index');
+
+                    Route::get('/tambah', [
+                        SubjectController::class,
+                        'create',
+                    ])->name('create');
+
+                    Route::post('/', [
+                        SubjectController::class,
+                        'store',
+                    ])->name('store');
+
+                    Route::get('/{subject}/edit', [
+                        SubjectController::class,
+                        'edit',
+                    ])->whereNumber('subject')->name('edit');
+
+                    Route::patch('/{subject}', [
+                        SubjectController::class,
+                        'update',
+                    ])->whereNumber('subject')->name('update');
+
+                    Route::delete('/{subject}', [
+                        SubjectController::class,
+                        'destroy',
+                    ])->whereNumber('subject')->name('destroy');
+                });
+
+            Route::prefix('kelas')
+                ->name('school-classes.')
+                ->group(function () {
+                    Route::get('/', [
+                        SchoolClassController::class,
+                        'index',
+                    ])->name('index');
+
+                    Route::get('/tambah', [
+                        SchoolClassController::class,
+                        'create',
+                    ])->name('create');
+
+                    Route::post('/', [
+                        SchoolClassController::class,
+                        'store',
+                    ])->name('store');
+
+                    Route::get('/{schoolClass}/edit', [
+                        SchoolClassController::class,
+                        'edit',
+                    ])->whereNumber('schoolClass')->name('edit');
+
+                    Route::patch('/{schoolClass}', [
+                        SchoolClassController::class,
+                        'update',
+                    ])->whereNumber('schoolClass')->name('update');
+
+                    Route::delete('/{schoolClass}', [
+                        SchoolClassController::class,
+                        'destroy',
+                    ])->whereNumber('schoolClass')->name('destroy');
                 });
 
         });

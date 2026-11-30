@@ -36,4 +36,9 @@ class AcademicYear extends Model
     {
         return $this->hasMany(Semester::class);
     }
+
+    public function schoolClasses(): HasMany
+    {
+        return $this->hasMany(SchoolClass::class);
+    }
 }

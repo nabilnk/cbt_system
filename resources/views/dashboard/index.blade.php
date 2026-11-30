@@ -44,17 +44,17 @@
         <!-- Welcome Card -->
 
         <section class="relative overflow-hidden rounded-2xl
-                       bg-gradient-to-br from-slate-900
-                       via-indigo-950 to-indigo-800
-                       p-7 text-white sm:p-9">
+                           bg-gradient-to-br from-slate-900
+                           via-indigo-950 to-indigo-800
+                           p-7 text-white sm:p-9">
 
             <div class="pointer-events-none absolute
-                           -right-16 -top-20 h-64 w-64
-                           rounded-full bg-indigo-400/10"></div>
+                               -right-16 -top-20 h-64 w-64
+                               rounded-full bg-indigo-400/10"></div>
 
             <div class="pointer-events-none absolute
-                           -bottom-28 right-24 h-60 w-60
-                           rounded-full bg-violet-400/10"></div>
+                               -bottom-28 right-24 h-60 w-60
+                               rounded-full bg-violet-400/10"></div>
 
             <div class="relative z-10">
 
@@ -93,7 +93,7 @@
                 </h2>
 
                 <p class="mt-3 max-w-xl text-sm leading-relaxed
-                              text-indigo-100">
+                                  text-indigo-100">
 
                     @if ($user->isStudent())
 
@@ -171,6 +171,84 @@
             </div>
 
         </x-ui.card>
+
+        @if ($user->isAdmin() && $masterSummary !== null)
+
+            <div class="grid gap-4 sm:grid-cols-2">
+
+                <x-ui.card>
+
+                    <div class="flex items-start justify-between gap-4">
+
+                        <div>
+
+                            <p class="cbt-muted text-sm">
+                                Mata Pelajaran Aktif
+                            </p>
+
+                            <p class="mt-2 text-3xl font-bold">
+                                {{ $masterSummary['active_subjects'] }}
+                            </p>
+
+                            <a href="{{ route('admin.subjects.index') }}"
+                                class="mt-3 inline-block text-xs font-medium text-indigo-500 hover:underline">
+                                Kelola Mata Pelajaran
+                            </a>
+
+                        </div>
+
+                        <div class="rounded-xl bg-indigo-500/10 p-3">
+
+                            <x-icon name="book" :size="26" class="text-indigo-500" />
+
+                        </div>
+
+                    </div>
+
+                </x-ui.card>
+
+                <x-ui.card>
+
+                    <div class="flex items-start justify-between gap-4">
+
+                        <div>
+
+                            <p class="cbt-muted text-sm">
+                                Kelas Aktif
+                            </p>
+
+                            <p class="mt-2 text-3xl font-bold">
+                                {{ $masterSummary['active_classes'] }}
+                            </p>
+
+                            <p class="cbt-muted mt-1 text-xs">
+
+                                {{ $academicCalendar['year']?->label
+                ?? 'Belum ada tahun ajaran aktif' }}
+
+                            </p>
+
+                            <a href="{{ route('admin.school-classes.index', [
+                'academic_year_id' => $academicCalendar['year']?->id,
+            ]) }}" class="mt-3 inline-block text-xs font-medium text-indigo-500 hover:underline">
+                                Kelola Kelas
+                            </a>
+
+                        </div>
+
+                        <div class="rounded-xl bg-emerald-500/10 p-3">
+
+                            <x-icon name="school" :size="26" class="text-emerald-500" />
+
+                        </div>
+
+                    </div>
+
+                </x-ui.card>
+
+            </div>
+
+        @endif
 
         @if ($user->isStudent())
 

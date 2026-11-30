@@ -29,14 +29,28 @@ return [
             [
                 'label' => 'Mata Pelajaran',
                 'icon' => 'book',
+                'route' => 'admin.subjects.index',
+                'active' => 'admin.subjects.*',
+                'roles' => ['admin'],
+            ],
+            [
+                'label' => 'Mata Pelajaran',
+                'icon' => 'book',
                 'route' => null,
-                'roles' => ['admin', 'teacher'],
+                'roles' => ['teacher'],
+            ],
+            [
+                'label' => 'Kelas',
+                'icon' => 'school',
+                'route' => 'admin.school-classes.index',
+                'active' => 'admin.school-classes.*',
+                'roles' => ['admin'],
             ],
             [
                 'label' => 'Kelas',
                 'icon' => 'school',
                 'route' => null,
-                'roles' => ['admin', 'teacher'],
+                'roles' => ['teacher'],
             ],
             [
                 'label' => 'Siswa',

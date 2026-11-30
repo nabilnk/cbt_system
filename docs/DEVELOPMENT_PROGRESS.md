@@ -6,7 +6,7 @@ Phase 2 - Master Data and Licensing
 
 ## Current Batch
 
-Batch 2.2 - Academic Years and Semesters
+Batch 2.3 - Subjects and Classes
 
 ## Batch 1.1 Checklist
 
@@ -140,8 +140,26 @@ Batch 2.2 - Academic Years and Semesters
 - [ ] SQLite automated testing
 - [ ] MySQL automated testing
 
+## Batch 2.3 Checklist
 
-
+- [ ] Subject migration
+- [ ] School class migration
+- [ ] Eloquent models and relationships
+- [ ] Composite foreign key protection
+- [ ] Academic year deletion protection
+- [ ] Master data authorization
+- [ ] Subject request validation
+- [ ] Class request validation
+- [ ] Master catalog service
+- [ ] Subject CRUD
+- [ ] Class CRUD
+- [ ] Duplicate prevention
+- [ ] Active and inactive status management
+- [ ] Search, filter and pagination
+- [ ] Dashboard statistics integration
+- [ ] Manual browser testing
+- [ ] SQLite automated testing
+- [ ] MySQL automated testing
 
 ## Known Issues
 
@@ -156,4 +174,4 @@ None recorded yet.
 
 ## Next Batch
 
-Batch 2.3 - Subjects and Classes
+Batch 2.4 - Teachers and Assignments
