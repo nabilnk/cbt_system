@@ -16,4 +16,23 @@ enum UserRole: string
             self::Student => 'Siswa',
         };
     }
+
+    public function dashboardRoute(): string
+    {
+        return match ($this) {
+            self::Admin => 'admin.dashboard',
+            self::Teacher => 'teacher.dashboard',
+            self::Student => 'student.dashboard',
+        };
+    }
+
+    public function loginRoute(): string
+    {
+        return match ($this) {
+            self::Admin,
+            self::Teacher => 'login',
+
+            self::Student => 'student.login',
+        };
+    }
 }

@@ -4,4 +4,48 @@ import Alpine from 'alpinejs';
 
 window.Alpine = Alpine;
 
+Alpine.data('loginPortal', () => ({
+
+    showPassword: false,
+
+    dark: false,
+
+    submitting: false,
+
+    init() {
+        try {
+            const savedTheme = localStorage.getItem(
+                'cbt-theme'
+            );
+
+            if (savedTheme === 'dark') {
+                this.dark = true;
+            } else if (savedTheme === 'light') {
+                this.dark = false;
+            } else {
+                this.dark = window.matchMedia(
+                    '(prefers-color-scheme: dark)'
+                ).matches;
+            }
+        } catch {
+            this.dark = false;
+        }
+    },
+
+    toggleTheme() {
+        this.dark = !this.dark;
+
+        try {
+            localStorage.setItem(
+                'cbt-theme',
+                this.dark ? 'dark' : 'light'
+            );
+        } catch {
+            // Theme switching remains available
+            // if localStorage is unavailable.
+        }
+    },
+
+}));
+
 Alpine.start();
