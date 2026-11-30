@@ -6,6 +6,8 @@ Phase 0-1 - Project Foundation
 
 ## Current Batch
 
+Batch 1.2 - Identity, School and Authorization Foundation
+
 ## Batch 1.1 Checklist
 
 - [x] Environment validation
@@ -44,6 +46,24 @@ Phase 0-1 - Project Foundation
 - [ ] Initial testing
 - [ ] Initial commit
 
+## Batch 1.2 Checklist
+
+- [x] Identity database design
+- [x] Schools migration
+- [x] Users migration
+- [x] UserRole enum
+- [x] School model
+- [x] User model
+- [x] School query scope
+- [x] Account status middleware
+- [x] Role middleware
+- [x] User policy
+- [x] Model factories
+- [x] Identity automated testing
+- [x] Initial school setup command
+- [x] Initial administrator account
+- [x] Database schema documentation
+
 ## Known Issues
 
 None recorded yet.
@@ -57,4 +77,4 @@ None recorded yet.
 
 ## Next Batch
 
-Batch 1.2 - Identity, School and Authorization Foundation
+Batch 1.3 - Authentication and Login Portal

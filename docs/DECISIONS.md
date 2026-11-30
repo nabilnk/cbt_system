@@ -66,3 +66,48 @@ Start with database-backed sessions, cache and queue.
 
 Introduce Redis and WebSocket infrastructure
 when justified by functional or performance requirements.
+
+## ADR-008 - Identity Architecture
+
+Status: Accepted
+
+Use a centralized users table for all application roles.
+
+Each account belongs to one school in V1.
+
+Staff accounts use email.
+Student accounts use NISN.
+
+Student email is optional.
+NISN must be unique within its school.
+Staff email remains globally unique in V1.
+
+Academic profiles and teacher assignments
+will be implemented separately.
+
+## ADR-009 - Authorization Foundation
+
+Status: Accepted
+
+Use PHP backed enums for application roles.
+
+Use middleware for role and account status checks.
+
+Use policies for resource-level authorization.
+
+Use school-scoped queries for tenant-owned records.
+
+Tenant isolation must be tested for every
+new business module.
+
+## ADR-010 - Initial Account Provisioning
+
+Status: Accepted
+
+Create the initial school and administrator
+using the cbt:setup-school Artisan command.
+
+Never store production credentials
+in seeders or committed source code.
+
+Use a database transaction for provisioning.
