@@ -111,3 +111,46 @@ Never store production credentials
 in seeders or committed source code.
 
 Use a database transaction for provisioning.
+
+## ADR-015 - Application Layout Architecture
+
+Status: Accepted
+
+Use a shared application base layout.
+
+Use a separate staff layout for administrators
+and teachers.
+
+Use a student layout without administrative navigation.
+
+Examination fullscreen pages will use a dedicated
+exam layout.
+
+## ADR-016 - Role-Based Navigation
+
+Status: Accepted
+
+Centralize staff navigation in config/navigation.php.
+
+Filter visible menu items by user role.
+
+Disable menu items when their routes are unavailable.
+
+Backend middleware and policies remain authoritative
+for access control.
+
+## ADR-017 - Design System
+
+Status: Accepted
+
+Use reusable anonymous Blade components.
+
+Maintain application layout styles separately
+from authentication styles.
+
+Use local SVG icons without external CDN dependencies.
+
+Use Alpine.js for theme, sidebar and dropdown states.
+
+Persist only non-sensitive UI preferences
+in localStorage.

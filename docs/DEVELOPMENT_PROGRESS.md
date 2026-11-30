@@ -6,7 +6,7 @@ Phase 0-1 - Project Foundation
 
 ## Current Batch
 
-Batch 1.2 - Identity, School and Authorization Foundation
+Batch 1.4 - Design System and Global Layout
 
 ## Batch 1.1 Checklist
 
@@ -64,6 +64,26 @@ Batch 1.2 - Identity, School and Authorization Foundation
 - [x] Initial administrator account
 - [x] Database schema documentation
 
+## Batch 1.4 Checklist
+
+- [x] Centralized navigation configuration
+- [x] Reusable SVG icon component
+- [x] Global Alpine.js application state
+- [x] Base application layout
+- [x] Staff layout
+- [x] Student layout
+- [x] Role-based sidebar
+- [x] Collapsible sidebar
+- [x] Responsive sidebar drawer
+- [x] Topbar and profile dropdown
+- [x] Global light and dark mode
+- [x] Reusable UI components
+- [x] Flash notifications
+- [x] Confirmation dialog component
+- [x] Dashboard foundation
+- [x] Layout automated testing
+- [x] Manual browser testing
+
 ## Known Issues
 
 None recorded yet.
@@ -77,4 +97,4 @@ None recorded yet.
 
 ## Next Batch
 
-Batch 1.3 - Authentication and Login Portal
+Batch 1.5 - Foundation Integration Testing

@@ -1,108 +1,379 @@
 
-@extends('layouts.auth')
+@extends(
+    auth()->user()->isStudent()
+        ? 'layouts.student'
+        : 'layouts.staff'
+)
 
 @section('title', 'Dashboard - '.config('app.name'))
+
+@section('page-title', 'Dashboard')
 
 @section('content')
 
 @php
     $user = auth()->user();
+    $school = $user->school;
 @endphp
 
-<div class="min-h-screen bg-slate-100 text-slate-900">
+<div class="space-y-6">
 
-    <header class="border-b border-slate-200 bg-white">
+    <!-- Page Heading -->
 
-        <div class="mx-auto flex max-w-6xl items-center
-                    justify-between gap-4 px-6 py-5">
+    <div>
 
-            <div>
-                <h1 class="text-lg font-bold">
-                    {{ config('app.name') }}
-                </h1>
+        <h1 class="text-2xl font-bold tracking-tight">
+            Dashboard
+        </h1>
 
-                <p class="text-sm text-slate-500">
-                    {{ $user->school->name }}
-                </p>
+        <p class="cbt-muted mt-1 text-sm">
+
+            @if ($user->isStudent())
+
+                Informasi dan jadwal ujian Anda.
+
+            @else
+
+                Ringkasan sistem ujian sekolah Anda.
+
+            @endif
+
+        </p>
+
+    </div>
+
+    <!-- Welcome Card -->
+
+    <section
+        class="relative overflow-hidden rounded-2xl
+               bg-gradient-to-br from-slate-900
+               via-indigo-950 to-indigo-800
+               p-7 text-white sm:p-9"
+    >
+
+        <div
+            class="pointer-events-none absolute
+                   -right-16 -top-20 h-64 w-64
+                   rounded-full bg-indigo-400/10"
+        ></div>
+
+        <div
+            class="pointer-events-none absolute
+                   -bottom-28 right-24 h-60 w-60
+                   rounded-full bg-violet-400/10"
+        ></div>
+
+        <div class="relative z-10">
+
+            <div class="mb-5 flex items-center gap-3">
+
+                <div class="rounded-xl bg-white/10 p-3">
+
+                    <x-icon name="graduation" :size="26" />
+
+                </div>
+
+                <div>
+
+                    <p class="font-semibold">
+                        {{ config('app.name') }}
+                    </p>
+
+                    <p class="mt-1 text-xs text-indigo-200">
+                        {{ $school->name }}
+                    </p>
+
+                </div>
+
             </div>
 
-            <form method="POST" action="{{ route('logout') }}">
-
-                @csrf
-
-                <button
-                    type="submit"
-                    class="rounded-lg border border-slate-200
-                           px-4 py-2 text-sm font-medium
-                           text-slate-700 transition
-                           hover:bg-slate-100"
-                >
-                    Keluar
-                </button>
-
-            </form>
-
-        </div>
-
-    </header>
-
-    <main class="mx-auto max-w-6xl px-6 py-10">
-
-        <section class="rounded-2xl border border-slate-200
-                        bg-white p-8 shadow-sm">
-
-            <span class="inline-flex rounded-full bg-indigo-50
-                         px-3 py-1 text-xs font-semibold
-                         text-indigo-700">
+            <p class="text-sm text-indigo-200">
 
                 {{ $user->role->label() }}
 
-            </span>
+            </p>
 
-            <h2 class="mt-4 text-2xl font-bold">
+            <h2 class="mt-2 text-2xl font-bold sm:text-3xl">
 
-                Dashboard {{ $user->role->label() }}
+                Selamat datang, {{ $user->name }}.
 
             </h2>
 
-            <p class="mt-2 text-sm text-slate-500">
-                Selamat datang, {{ $user->name }}.
+            <p class="mt-3 max-w-xl text-sm leading-relaxed
+                      text-indigo-100">
+
+                @if ($user->isStudent())
+
+                    Melalui portal ini, Anda dapat mengikuti
+                    ujian yang telah dijadwalkan oleh sekolah.
+
+                @elseif ($user->isTeacher())
+
+                    Kelola soal, ujian, dan pengawasan peserta
+                    sesuai penugasan Anda.
+
+                @else
+
+                    Kelola seluruh kebutuhan pelaksanaan ujian
+                    sekolah dalam satu sistem terintegrasi.
+
+                @endif
+
             </p>
 
-            <div class="mt-7 grid gap-4 sm:grid-cols-2">
+        </div>
 
-                <div class="rounded-xl border
-                            border-slate-200 p-5">
+    </section>
 
-                    <p class="text-sm text-slate-500">
-                        Sekolah
-                    </p>
+    @if ($user->isStudent())
 
-                    <p class="mt-1 font-semibold">
-                        {{ $user->school->name }}
-                    </p>
+        <!-- Student Information -->
+
+        <div class="grid gap-4 sm:grid-cols-2">
+
+            <x-ui.card>
+
+                <div class="flex items-center gap-3">
+
+                    <div class="rounded-xl bg-indigo-500/10 p-3">
+
+                        <x-icon
+                            name="card"
+                            class="text-indigo-500"
+                            :size="23"
+                        />
+
+                    </div>
+
+                    <div>
+
+                        <p class="cbt-muted text-sm">
+                            NISN
+                        </p>
+
+                        <p class="mt-1 font-semibold">
+
+                            {{ $user->nisn }}
+
+                        </p>
+
+                    </div>
 
                 </div>
 
-                <div class="rounded-xl border
-                            border-slate-200 p-5">
+            </x-ui.card>
 
-                    <p class="text-sm text-slate-500">
-                        Status Akun
-                    </p>
+            <x-ui.card>
 
-                    <p class="mt-1 font-semibold
-                              text-emerald-600">
-                        Aktif
-                    </p>
+                <div class="flex items-center gap-3">
+
+                    <div class="rounded-xl bg-emerald-500/10 p-3">
+
+                        <x-icon
+                            name="shield"
+                            class="text-emerald-500"
+                            :size="23"
+                        />
+
+                    </div>
+
+                    <div>
+
+                        <p class="cbt-muted text-sm">
+                            Status Akun
+                        </p>
+
+                        <div class="mt-1">
+
+                            <x-ui.badge
+                                :variant="$user->is_active ? 'success' : 'danger'"
+                            >
+
+                                {{ $user->is_active ? 'Aktif' : 'Nonaktif' }}
+
+                            </x-ui.badge>
+
+                        </div>
+
+                    </div>
 
                 </div>
 
-            </div>
+            </x-ui.card>
 
-        </section>
+        </div>
 
-    </main>
+        <x-ui.card title="Sesi Ujian">
+
+            <x-ui.empty-state
+                title="Belum ada sesi ujian"
+                description="Daftar ujian akan tersedia setelah modul sesi ujian diaktifkan."
+                icon="clipboard"
+            />
+
+        </x-ui.card>
+
+    @else
+
+        <!-- Staff Information -->
+
+        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+
+            <x-ui.card>
+
+                <div class="flex items-start justify-between gap-3">
+
+                    <div class="min-w-0">
+
+                        <p class="cbt-muted text-sm">
+                            Sekolah
+                        </p>
+
+                        <p class="mt-2 break-words font-semibold">
+                            {{ $school->name }}
+                        </p>
+
+                    </div>
+
+                    <div class="rounded-xl bg-indigo-500/10 p-3">
+
+                        <x-icon
+                            name="school"
+                            class="text-indigo-500"
+                            :size="22"
+                        />
+
+                    </div>
+
+                </div>
+
+            </x-ui.card>
+
+            <x-ui.card>
+
+                <div class="flex items-start justify-between gap-3">
+
+                    <div>
+
+                        <p class="cbt-muted text-sm">
+                            Hak Akses
+                        </p>
+
+                        <p class="mt-2 font-semibold">
+                            {{ $user->role->label() }}
+                        </p>
+
+                    </div>
+
+                    <div class="rounded-xl bg-violet-500/10 p-3">
+
+                        <x-icon
+                            name="user"
+                            class="text-violet-500"
+                            :size="22"
+                        />
+
+                    </div>
+
+                </div>
+
+            </x-ui.card>
+
+            <x-ui.card>
+
+                <div class="flex items-start justify-between gap-3">
+
+                    <div>
+
+                        <p class="cbt-muted text-sm">
+                            Status Akun
+                        </p>
+
+                        <div class="mt-2">
+
+                            <x-ui.badge
+                                :variant="$user->is_active ? 'success' : 'danger'"
+                            >
+
+                                {{ $user->is_active ? 'Aktif' : 'Nonaktif' }}
+
+                            </x-ui.badge>
+
+                        </div>
+
+                    </div>
+
+                    <div class="rounded-xl bg-emerald-500/10 p-3">
+
+                        <x-icon
+                            name="shield"
+                            class="text-emerald-500"
+                            :size="22"
+                        />
+
+                    </div>
+
+                </div>
+
+            </x-ui.card>
+
+            <x-ui.card>
+
+                <div class="flex items-start justify-between gap-3">
+
+                    <div class="min-w-0">
+
+                        <p class="cbt-muted text-sm">
+                            Zona Waktu
+                        </p>
+
+                        <p class="mt-2 break-words font-semibold">
+                            {{ $school->timezone }}
+                        </p>
+
+                    </div>
+
+                    <div class="rounded-xl bg-amber-500/10 p-3">
+
+                        <x-icon
+                            name="clock"
+                            class="text-amber-500"
+                            :size="22"
+                        />
+
+                    </div>
+
+                </div>
+
+            </x-ui.card>
+
+        </div>
+
+        <div class="grid gap-5 xl:grid-cols-2">
+
+            <x-ui.card title="Ringkasan Ujian">
+
+                <x-ui.empty-state
+                    title="Belum ada informasi ujian"
+                    description="Statistik dan aktivitas ujian akan tersedia setelah modul ujian diimplementasikan."
+                    icon="chart"
+                />
+
+            </x-ui.card>
+
+            <x-ui.card title="Aktivitas Sesi">
+
+                <x-ui.empty-state
+                    title="Belum ada sesi aktif"
+                    description="Informasi peserta dan sesi ujian akan ditampilkan melalui modul monitoring."
+                    icon="monitor"
+                />
+
+            </x-ui.card>
+
+        </div>
+
+    @endif
 
 </div>
 

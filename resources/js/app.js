@@ -2,6 +2,8 @@ import './bootstrap';
 
 import Alpine from 'alpinejs';
 
+import appShell from './components/app-shell';
+
 window.Alpine = Alpine;
 
 Alpine.data('loginPortal', () => ({
@@ -47,5 +49,9 @@ Alpine.data('loginPortal', () => ({
     },
 
 }));
+
+Alpine.data('appShell', appShell);
+
+Alpine.start();
 
 Alpine.start();
