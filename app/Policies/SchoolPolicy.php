@@ -13,4 +13,11 @@ class SchoolPolicy
             && $user->canAccessSchool()
             && (int) $user->school_id === (int) $school->id;
     }
+
+    public function manageAcademicCalendar(
+        User $user,
+        School $school
+    ): bool {
+        return $this->update($user, $school);
+    }
 }

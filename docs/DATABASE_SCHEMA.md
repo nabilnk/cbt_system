@@ -86,3 +86,44 @@ License expiration is inclusive of the expiration date
 in the school's timezone.
 
 License status and remaining capacity are computed dynamically.
+
+## academic_years
+
+- id: Primary key
+- school_id: Foreign key to schools
+- label: Generated academic year label
+- starts_on: Start date
+- ends_on: End date
+- is_active: Boolean, default false
+- created_at
+- updated_at
+
+Constraints:
+- Unique school_id and label
+- Unique school_id and id
+- Restrict school deletion
+
+Relationships:
+- Belongs to School
+- Has many Semesters
+
+## semesters
+
+- id: Primary key
+- school_id: Foreign key to schools
+- academic_year_id: Academic year reference
+- number: 1 for Ganjil, 2 for Genap
+- starts_on: Start date
+- ends_on: End date
+- is_active: Boolean, default false
+- created_at
+- updated_at
+
+Constraints:
+- Unique academic_year_id and number
+- Composite foreign key ensures school ownership
+- Restrict academic year deletion
+
+Relationships:
+- Belongs to School
+- Belongs to AcademicYear

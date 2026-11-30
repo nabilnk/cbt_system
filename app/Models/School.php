@@ -44,4 +44,14 @@ class School extends Model
             ? $this->app_name
             : config('app.name');
     }
+
+    public function academicYears(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(AcademicYear::class);
+    }
+
+    public function semesters(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Semester::class);
+    }
 }

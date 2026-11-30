@@ -53,3 +53,21 @@ Do not commit testing credentials.
 
 Review dependency vulnerability reports
 before updating packages.
+
+## Batch 2.2 - Academic Calendar Testing
+
+- AcademicCalendarTest: 16 test cases
+
+Coverage:
+- Academic year CRUD
+- Semester CRUD
+- Date validation
+- Duplicate and overlapping periods
+- Active period management
+- Deletion restrictions
+- Role authorization
+- School isolation
+- Composite foreign key integrity
+- Dashboard integration
+
+Cumulative automated tests: 75

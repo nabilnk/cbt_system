@@ -8,6 +8,9 @@ use App\Http\Controllers\Admin\SchoolSettingsController;
 use App\Http\Controllers\BrandingLogoController;
 use App\Http\Controllers\DashboardController;
 
+use App\Http\Controllers\Admin\AcademicYearController;
+use App\Http\Controllers\Admin\SemesterController;
+
 /*
 |--------------------------------------------------------------------------
 | Entry Point
@@ -105,6 +108,80 @@ Route::middleware([
                 SchoolSettingsController::class,
                 'update',
             ])->name('settings.update');
+
+            Route::prefix('tahun-ajaran')
+                ->name('academic-years.')
+                ->group(function () {
+                    Route::get('/', [
+                        AcademicYearController::class,
+                        'index'
+                    ])->name('index');
+
+                    Route::get('/tambah', [
+                        AcademicYearController::class,
+                        'create'
+                    ])->name('create');
+
+                    Route::post('/', [
+                        AcademicYearController::class,
+                        'store'
+                    ])->name('store');
+
+                    Route::get('/{year}/edit', [
+                        AcademicYearController::class,
+                        'edit'
+                    ])->whereNumber('year')->name('edit');
+
+                    Route::patch('/{year}', [
+                        AcademicYearController::class,
+                        'update'
+                    ])->whereNumber('year')->name('update');
+
+                    Route::patch('/{year}/aktifkan', [
+                        AcademicYearController::class,
+                        'activate'
+                    ])->whereNumber('year')->name('activate');
+
+                    Route::delete('/{year}', [
+                        AcademicYearController::class,
+                        'destroy'
+                    ])->whereNumber('year')->name('destroy');
+
+                    Route::prefix('{year}/semester')
+                        ->name('semesters.')
+                        ->where(['year' => '[0-9]+'])
+                        ->group(function () {
+                            Route::get('/tambah', [
+                                SemesterController::class,
+                                'create'
+                            ])->name('create');
+
+                            Route::post('/', [
+                                SemesterController::class,
+                                'store'
+                            ])->name('store');
+
+                            Route::get('/{semester}/edit', [
+                                SemesterController::class,
+                                'edit'
+                            ])->whereNumber('semester')->name('edit');
+
+                            Route::patch('/{semester}', [
+                                SemesterController::class,
+                                'update'
+                            ])->whereNumber('semester')->name('update');
+
+                            Route::patch('/{semester}/aktifkan', [
+                                SemesterController::class,
+                                'activate'
+                            ])->whereNumber('semester')->name('activate');
+
+                            Route::delete('/{semester}', [
+                                SemesterController::class,
+                                'destroy'
+                            ])->whereNumber('semester')->name('destroy');
+                        });
+                });
 
         });
 

@@ -22,7 +22,8 @@ return [
             [
                 'label' => 'Tahun Ajaran',
                 'icon' => 'calendar',
-                'route' => null,
+                'route' => 'admin.academic-years.index',
+                'active' => 'admin.academic-years.*',
                 'roles' => ['admin'],
             ],
             [

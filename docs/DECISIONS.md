@@ -262,3 +262,56 @@ will be integrated in the Exam Engine.
 
 Do not interrupt existing examinations solely
 because a license expires during execution.
+
+## ADR-025 - Academic Calendar Architecture
+
+Status: Accepted
+
+Store academic years and semesters as separate
+school-owned database entities.
+
+Generate the academic year label from its dates.
+
+A semester must belong to the same school
+as its academic year.
+
+Semester dates must remain within the academic year.
+
+Academic year and semester periods cannot overlap
+within their respective scopes.
+
+## ADR-026 - Academic Period Activation
+
+Status: Accepted
+
+Allow at most one active academic year per school.
+
+Allow at most one active semester per school.
+
+An active semester must belong to the active year.
+
+Switching academic years clears the previous
+active semester.
+
+Activation is an explicit administrative action.
+
+Use database transactions and school row locking
+to coordinate academic calendar mutations.
+
+All academic calendar mutations must use
+AcademicCalendarService.
+
+## ADR-027 - Academic Period Data Lifecycle
+
+Status: Accepted
+
+Active academic periods cannot be deleted.
+
+Academic years with existing semesters
+cannot be deleted.
+
+Historical academic periods must be preserved
+when referenced by future business modules.
+
+Future modules must enforce restrictions
+on editing or deleting referenced periods.

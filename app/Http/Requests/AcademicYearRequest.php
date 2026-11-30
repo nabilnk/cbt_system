@@ -1,0 +1,60 @@
+<?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class AcademicYearRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        $user = $this->user();
+
+        return $user !== null
+            && $user->school !== null
+            && $user->can(
+                'manageAcademicCalendar',
+                $user->school
+            );
+    }
+
+    public function rules(): array
+    {
+        return [
+            'starts_on' => [
+                'required',
+                'date_format:Y-m-d',
+            ],
+
+            'ends_on' => [
+                'required',
+                'date_format:Y-m-d',
+                'after:starts_on',
+            ],
+
+            'school_id' => ['prohibited'],
+            'is_active' => ['prohibited'],
+            'label' => ['prohibited'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'starts_on.required' =>
+                'Tanggal mulai wajib diisi.',
+
+            'starts_on.date_format' =>
+                'Format tanggal mulai tidak valid.',
+
+            'ends_on.required' =>
+                'Tanggal selesai wajib diisi.',
+
+            'ends_on.date_format' =>
+                'Format tanggal selesai tidak valid.',
+
+            'ends_on.after' =>
+                'Tanggal selesai harus setelah tanggal mulai.',
+        ];
+    }
+}

@@ -5,24 +5,19 @@
     'message' => 'Apakah Anda yakin ingin melanjutkan?',
     'confirmLabel' => 'Ya, lanjutkan',
     'triggerLabel' => 'Hapus',
+    'triggerVariant' => 'danger',
+    'confirmVariant' => 'danger',
 ])
 
 <div x-data="{}" class="inline-block">
 
-    <x-ui.button
-        variant="danger"
-        x-on:click="$refs.dialog.showModal()"
-    >
+    <x-ui.button :variant="$triggerVariant" x-on:click="$refs.dialog.showModal()">
 
         {{ $triggerLabel }}
 
     </x-ui.button>
 
-    <dialog
-        x-ref="dialog"
-        class="cbt-dialog"
-        aria-label="{{ $title }}"
-    >
+    <dialog x-ref="dialog" class="cbt-dialog" aria-label="{{ $title }}">
 
         <h2 class="text-lg font-semibold">
             {{ $title }}
@@ -34,17 +29,11 @@
 
         <div class="cbt-dialog-actions">
 
-            <x-ui.button
-                variant="secondary"
-                x-on:click="$refs.dialog.close()"
-            >
+            <x-ui.button variant="secondary" x-on:click="$refs.dialog.close()">
                 Batal
             </x-ui.button>
 
-            <form
-                method="POST"
-                action="{{ $action }}"
-            >
+            <form method="POST" action="{{ $action }}">
 
                 @csrf
 
@@ -54,10 +43,7 @@
 
                 @endif
 
-                <x-ui.button
-                    type="submit"
-                    variant="danger"
-                >
+                <x-ui.button type="submit" :variant="$confirmVariant">
                     {{ $confirmLabel }}
                 </x-ui.button>
 

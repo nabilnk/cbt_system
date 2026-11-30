@@ -6,7 +6,7 @@ Phase 2 - Master Data and Licensing
 
 ## Current Batch
 
-Batch 2.1 - School Settings, Branding and Licensing
+Batch 2.2 - Academic Years and Semesters
 
 ## Batch 1.1 Checklist
 
@@ -120,6 +120,28 @@ Batch 2.1 - School Settings, Branding and Licensing
 - [ ] SQLite automated testing
 - [ ] MySQL automated testing
 
+## Batch 2.2 Checklist
+
+- [ ] Academic year migration
+- [ ] Semester migration
+- [ ] Academic year and semester models
+- [ ] School authorization
+- [ ] Academic calendar service
+- [ ] Academic year CRUD
+- [ ] Semester CRUD
+- [ ] Date range validation
+- [ ] Duplicate period prevention
+- [ ] Active academic year management
+- [ ] Active semester management
+- [ ] Search and status filter
+- [ ] Reusable pagination
+- [ ] Dashboard integration
+- [ ] Manual browser testing
+- [ ] SQLite automated testing
+- [ ] MySQL automated testing
+
+
+
 
 ## Known Issues
 
@@ -134,4 +156,4 @@ None recorded yet.
 
 ## Next Batch
 
-Batch 2.2 - Academic Years and Semesters
+Batch 2.3 - Subjects and Classes
