@@ -2,11 +2,11 @@
 
 ## Current Phase
 
-Phase 1 - Project Foundation
+Phase 2 - Master Data and Licensing
 
 ## Current Batch
 
-Batch 1.5 - Foundation Integration Testing
+Batch 2.1 - School Settings, Branding and Licensing
 
 ## Batch 1.1 Checklist
 
@@ -103,6 +103,24 @@ Batch 1.5 - Foundation Integration Testing
 - [x] Architecture documentation
 - [x] Testing documentation
 
+## Batch 2.1 Checklist
+
+- [ ] School branding migration
+- [ ] School license migration
+- [ ] School license model
+- [ ] License service
+- [ ] Operator license management command
+- [ ] School settings policy
+- [ ] Settings request validation
+- [ ] Logo storage and cleanup
+- [ ] School settings page
+- [ ] Dynamic branding integration
+- [ ] Dashboard license information
+- [ ] Manual testing
+- [ ] SQLite automated testing
+- [ ] MySQL automated testing
+
+
 ## Known Issues
 
 None recorded yet.
@@ -116,6 +134,4 @@ None recorded yet.
 
 ## Next Batch
 
-Phase 2 - Master Data and Licensing
-
-Batch 2.1 - School Settings, Branding and Licensing
+Batch 2.2 - Academic Years and Semesters

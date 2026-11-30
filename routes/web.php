@@ -4,6 +4,10 @@ use App\Http\Controllers\Auth\LoginController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
+use App\Http\Controllers\Admin\SchoolSettingsController;
+use App\Http\Controllers\BrandingLogoController;
+use App\Http\Controllers\DashboardController;
+
 /*
 |--------------------------------------------------------------------------
 | Entry Point
@@ -13,6 +17,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return redirect()->route('login');
 })->name('home');
+
+Route::get('/branding/logo', BrandingLogoController::class)
+    ->name('branding.logo');
 
 /*
 |--------------------------------------------------------------------------
@@ -86,8 +93,19 @@ Route::middleware([
         ->middleware('role:admin')
         ->group(function () {
 
-            Route::view('/dashboard', 'dashboard.index')
+            Route::get('/dashboard', DashboardController::class)
                 ->name('dashboard');
+
+            Route::get('/pengaturan', [
+                SchoolSettingsController::class,
+                'edit',
+            ])->name('settings.edit');
+
+            Route::patch('/pengaturan', [
+                SchoolSettingsController::class,
+                'update',
+            ])->name('settings.update');
+
         });
 
     // Teacher Portal
@@ -96,7 +114,7 @@ Route::middleware([
         ->middleware('role:teacher')
         ->group(function () {
 
-            Route::view('/dashboard', 'dashboard.index')
+            Route::get('/dashboard', DashboardController::class)
                 ->name('dashboard');
         });
 
@@ -106,7 +124,7 @@ Route::middleware([
         ->middleware('role:student')
         ->group(function () {
 
-            Route::view('/dashboard', 'dashboard.index')
+            Route::get('/dashboard', DashboardController::class)
                 ->name('dashboard');
         });
 });

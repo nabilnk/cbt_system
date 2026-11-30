@@ -35,7 +35,9 @@
                     {{ auth()->user()->school->name }}
                 </span>
 
-                <span>CBT System V1.0</span>
+                <span>
+                    {{ auth()->user()->school->displayAppName() }}
+                </span>
 
             </footer>
 

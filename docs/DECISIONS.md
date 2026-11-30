@@ -212,3 +212,53 @@ Enable secure cookies when deploying through HTTPS.
 
 Examination session behavior will be refined
 during Exam Engine development.
+
+## ADR-022 - Dynamic School Branding
+
+Status: Accepted
+
+Store the school application name and logo path
+in the schools table.
+
+Serve branding images through a controlled endpoint
+using the configured school context.
+
+Store uploaded logos on the local filesystem disk.
+Accept only validated PNG, JPEG and WebP images.
+
+## ADR-023 - License Ownership
+
+Status: Accepted
+
+Store school licensing separately in school_licenses.
+
+School administrators may view but cannot modify licenses.
+
+V1 license provisioning and renewal use the cbt:license
+Artisan command.
+
+Future versions may introduce a dedicated operator portal.
+
+## ADR-024 - License and Student Capacity Rules
+
+Status: Accepted
+
+License expiration is inclusive of the expiration date
+in the school timezone.
+
+An unconfigured license is not active.
+
+Student capacity counts all student accounts
+within the school, including inactive accounts.
+
+License updates and future student creation must
+coordinate using a school row lock.
+
+Student capacity enforcement will be integrated
+in Batch 2.5.
+
+License enforcement for starting new examinations
+will be integrated in the Exam Engine.
+
+Do not interrupt existing examinations solely
+because a license expires during execution.

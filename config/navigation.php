@@ -108,7 +108,8 @@ return [
             [
                 'label' => 'Pengaturan',
                 'icon' => 'settings',
-                'route' => null,
+                'route' => 'admin.settings.edit',
+                'active' => 'admin.settings.*',
                 'roles' => ['admin'],
             ],
         ],

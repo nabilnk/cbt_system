@@ -32,4 +32,16 @@ class School extends Model
     {
         return $this->hasMany(User::class);
     }
+
+    public function license(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(SchoolLicense::class);
+    }
+
+    public function displayAppName(): string
+    {
+        return filled($this->app_name)
+            ? $this->app_name
+            : config('app.name');
+    }
 }

@@ -12,6 +12,17 @@
 - created_at
 - updated_at
 
+### Branding Fields
+
+- app_name: nullable string, maximum 80 characters
+- logo_path: nullable string
+
+The application name falls back to config('app.name')
+when no custom name is configured.
+
+School branding is editable by the school's administrator.
+School code, status and timezone remain operator-controlled.
+
 ### users
 
 - id: Primary key
@@ -58,3 +69,20 @@
 - Exam and question management
 - Exam execution
 - Scoring and reporting
+
+## school_licenses
+
+- id: Primary key
+- school_id: Unique foreign key to schools
+- expires_on: License expiration date
+- student_limit: Maximum number of student accounts
+- created_at
+- updated_at
+
+Relationship:
+School has zero or one SchoolLicense.
+
+License expiration is inclusive of the expiration date
+in the school's timezone.
+
+License status and remaining capacity are computed dynamically.

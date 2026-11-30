@@ -27,7 +27,7 @@
         ];
 @endphp
 
-@section('title', 'Masuk - '.$portalLabel)
+@section('title', 'Masuk - '.$portalLabel.' - '.$school->displayAppName())
 
 @section('content')
 
@@ -46,27 +46,13 @@
 
                 <div class="auth-brand-logo">
 
-                    <svg
-                        width="30"
-                        height="30"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.7"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                    >
-                        <path d="M2 10L12 5L22 10L12 15L2 10Z"/>
-                        <path d="M6 12V17C10 20 14 20 18 17V12"/>
-                        <path d="M22 10V17"/>
-                    </svg>
+                    <x-school-logo :school="$school" :size="36" />
 
                 </div>
 
                 <div>
                     <div class="auth-brand-name">
-                        {{ config('app.name') }}
+                        {{ $school->displayAppName() }}
                     </div>
 
                     <div class="auth-brand-school">

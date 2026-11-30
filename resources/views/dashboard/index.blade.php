@@ -5,7 +5,7 @@
         : 'layouts.staff'
 )
 
-@section('title', 'Dashboard - '.config('app.name'))
+@section('title', 'Dashboard - '.auth()->user()->school->displayAppName())
 
 @section('page-title', 'Dashboard')
 
@@ -69,14 +69,14 @@
 
                 <div class="rounded-xl bg-white/10 p-3">
 
-                    <x-icon name="graduation" :size="26" />
+                    <x-school-logo :school="$school" :size="30" />
 
                 </div>
 
                 <div>
 
                     <p class="font-semibold">
-                        {{ config('app.name') }}
+                        {{ $school->displayAppName() }}
                     </p>
 
                     <p class="mt-1 text-xs text-indigo-200">
@@ -124,6 +124,14 @@
         </div>
 
     </section>
+
+    @if ($user->isAdmin() && $licenseSummary !== null)
+
+    @include('partials.license-summary', [
+        'summary' => $licenseSummary,
+    ])
+
+    @endif
 
     @if ($user->isStudent())
 

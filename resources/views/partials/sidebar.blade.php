@@ -12,12 +12,12 @@
     <div class="cbt-sidebar-brand">
 
         <div class="cbt-brand-icon">
-            <x-icon name="graduation" :size="26" />
+            <x-school-logo :school="$user->school" :size="30" />
         </div>
 
         <div class="cbt-sidebar-brand-text">
 
-            <strong>{{ config('app.name') }}</strong>
+            <strong>{{ $user->school->displayAppName() }}</strong>
 
             <span>{{ $user->school->name }}</span>
 
