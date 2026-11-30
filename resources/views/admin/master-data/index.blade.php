@@ -282,7 +282,10 @@
                                         Edit
                                     </a>
 
-                                    @unless ($record->is_active)
+                                    @if (
+                                            ! $record->is_active
+                                            && $record->teacher_assignments_count === 0
+                                        )
 
                                         <x-ui.confirm
                                             :action="route($routePrefix.'.destroy', $record->id)"
@@ -290,7 +293,7 @@
                                             message="Data yang dihapus tidak dapat dikembalikan."
                                         />
 
-                                    @endunless
+                                    @endif
 
                                 </div>
 

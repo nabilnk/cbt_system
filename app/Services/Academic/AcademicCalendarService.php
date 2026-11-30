@@ -363,6 +363,14 @@ class AcademicCalendarService
                     ]);
                 }
 
+                if ($semester->teacherAssignments()->exists()) {
+                    throw ValidationException::withMessages([
+                        'semester' =>
+                            'Semester yang memiliki penugasan '
+                            . 'guru tidak dapat dihapus.',
+                    ]);
+                }
+
                 $semester->delete();
             }
         );

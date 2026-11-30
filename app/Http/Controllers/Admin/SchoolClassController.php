@@ -54,6 +54,7 @@ class SchoolClassController extends Controller
 
         $records = $school->schoolClasses()
             ->with('academicYear')
+            ->withCount('teacherAssignments')
             ->when(
                 $yearId !== null,
                 fn ($query) => $query

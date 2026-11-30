@@ -14,6 +14,10 @@ use App\Http\Controllers\Admin\SemesterController;
 use App\Http\Controllers\Admin\SubjectController;
 use App\Http\Controllers\Admin\SchoolClassController;
 
+use App\Http\Controllers\Admin\TeacherController;
+use App\Http\Controllers\Admin\TeacherAssignmentController;
+use App\Http\Controllers\Teacher\TeachingController;
+
 /*
 |--------------------------------------------------------------------------
 | Entry Point
@@ -254,6 +258,56 @@ Route::middleware([
                     ])->whereNumber('schoolClass')->name('destroy');
                 });
 
+            Route::prefix('guru')
+                ->name('teachers.')
+                ->group(function () {
+                    Route::get('/', [
+                        TeacherController::class,
+                        'index',
+                    ])->name('index');
+
+                    Route::get('/tambah', [
+                        TeacherController::class,
+                        'create',
+                    ])->name('create');
+
+                    Route::post('/', [
+                        TeacherController::class,
+                        'store',
+                    ])->name('store');
+
+                    Route::get('/{teacher}/edit', [
+                        TeacherController::class,
+                        'edit',
+                    ])->whereNumber('teacher')->name('edit');
+
+                    Route::patch('/{teacher}', [
+                        TeacherController::class,
+                        'update',
+                    ])->whereNumber('teacher')->name('update');
+
+                    Route::patch('/{teacher}/password', [
+                        TeacherController::class,
+                        'resetPassword',
+                    ])->whereNumber('teacher')->name('password');
+
+                    Route::post('/{teacher}/penugasan', [
+                        TeacherAssignmentController::class,
+                        'store',
+                    ])->whereNumber('teacher')
+                        ->name('assignments.store');
+
+                    Route::patch(
+                        '/{teacher}/penugasan/{assignment}/status',
+                        [
+                            TeacherAssignmentController::class,
+                            'updateStatus',
+                        ]
+                    )->whereNumber('teacher')
+                        ->whereNumber('assignment')
+                        ->name('assignments.status');
+                });
+
         });
 
     // Teacher Portal
@@ -264,6 +318,17 @@ Route::middleware([
 
             Route::get('/dashboard', DashboardController::class)
                 ->name('dashboard');
+
+            Route::get('/mata-pelajaran', [
+                TeachingController::class,
+                'subjects',
+            ])->name('subjects.index');
+
+            Route::get('/kelas', [
+                TeachingController::class,
+                'classes',
+            ])->name('school-classes.index');
+
         });
 
     // Student Portal

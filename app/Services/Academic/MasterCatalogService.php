@@ -16,10 +16,7 @@ class MasterCatalogService
         School $school,
         Closure $callback
     ): mixed {
-        return DB::transaction(function () use (
-            $school,
-            $callback
-        ) {
+        return DB::transaction(function () use ($school, $callback) {
             $lockedSchool = School::query()
                 ->lockForUpdate()
                 ->findOrFail($school->id);
@@ -60,7 +57,7 @@ class MasterCatalogService
                     ->where('code', $code)
                     ->when(
                         $id !== null,
-                        fn ($query) => $query
+                        fn($query) => $query
                             ->where('id', '!=', $id)
                     )
                     ->exists();
@@ -100,7 +97,15 @@ class MasterCatalogService
                     throw ValidationException::withMessages([
                         'subject' =>
                             'Nonaktifkan mata pelajaran '
-                            .'sebelum menghapusnya.',
+                            . 'sebelum menghapusnya.',
+                    ]);
+                }
+
+                if ($subject->teacherAssignments()->exists()) {
+                    throw ValidationException::withMessages([
+                        'subject' =>
+                            'Mata pelajaran yang memiliki penugasan '
+                            . 'guru tidak dapat dihapus.',
                     ]);
                 }
 
@@ -128,7 +133,7 @@ class MasterCatalogService
                 $year = $school->academicYears()
                     ->find($yearId);
 
-                if (! $year) {
+                if (!$year) {
                     throw ValidationException::withMessages([
                         'academic_year_id' =>
                             'Tahun ajaran tidak tersedia.',
@@ -147,7 +152,7 @@ class MasterCatalogService
                     ->where('name', $name)
                     ->when(
                         $id !== null,
-                        fn ($query) => $query
+                        fn($query) => $query
                             ->where('id', '!=', $id)
                     )
                     ->exists();
@@ -156,7 +161,7 @@ class MasterCatalogService
                     throw ValidationException::withMessages([
                         'name' =>
                             'Kelas tersebut sudah tersedia '
-                            .'pada tahun ajaran ini.',
+                            . 'pada tahun ajaran ini.',
                     ]);
                 }
 
@@ -189,6 +194,14 @@ class MasterCatalogService
                     throw ValidationException::withMessages([
                         'school_class' =>
                             'Nonaktifkan kelas sebelum menghapusnya.',
+                    ]);
+                }
+
+                if ($class->teacherAssignments()->exists()) {
+                    throw ValidationException::withMessages([
+                        'school_class' =>
+                            'Kelas yang memiliki penugasan '
+                            . 'guru tidak dapat dihapus.',
                     ]);
                 }
 

@@ -40,6 +40,7 @@ class SubjectController extends Controller
         $status = $filters['status'] ?? '';
 
         $records = $school->subjects()
+        ->withCount('teacherAssignments')
             ->when(
                 $search !== '',
                 function ($query) use ($search) {

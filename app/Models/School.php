@@ -64,4 +64,18 @@ class School extends Model
     {
         return $this->hasMany(SchoolClass::class);
     }
+
+    public function teachers(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(User::class)
+            ->where(
+                'role',
+                \App\Enums\UserRole::Teacher->value
+            );
+    }
+
+    public function teacherAssignments(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(TeacherAssignment::class);
+    }
 }

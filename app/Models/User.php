@@ -73,4 +73,12 @@ class User extends Authenticatable
         return $this->is_active
             && $this->school?->is_active === true;
     }
+
+    public function teachingAssignments(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(
+            TeacherAssignment::class,
+            'teacher_id'
+        );
+    }
 }

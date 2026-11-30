@@ -93,3 +93,34 @@ Coverage:
 - Empty academic year handling
 
 Cumulative automated tests: 93
+
+## Batch 2.4 - Teacher Management Testing
+
+- TeacherManagementTest: 23 test cases
+
+Coverage:
+- Teacher management pages
+- Teacher account creation
+- Password hashing
+- Global email uniqueness
+- Protected field validation
+- Password reset
+- Database session revocation
+- Inactive teacher authentication
+- Teacher search and pagination
+- Teacher assignment management
+- Duplicate prevention
+- Team teaching
+- School isolation
+- Academic year consistency
+- Assignment status management
+- Effective assignment filtering
+- Exact assignment combination authorization
+- Semester switching
+- Historical assignment preservation
+- Referenced master data protection
+- Composite foreign key integrity
+- Role authorization
+- Dashboard statistics
+
+Cumulative automated tests: 116

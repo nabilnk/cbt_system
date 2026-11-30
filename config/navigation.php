@@ -36,7 +36,8 @@ return [
             [
                 'label' => 'Mata Pelajaran',
                 'icon' => 'book',
-                'route' => null,
+                'route' => 'teacher.subjects.index',
+                'active' => 'teacher.subjects.*',
                 'roles' => ['teacher'],
             ],
             [
@@ -49,7 +50,8 @@ return [
             [
                 'label' => 'Kelas',
                 'icon' => 'school',
-                'route' => null,
+                'route' => 'teacher.school-classes.index',
+                'active' => 'teacher.school-classes.*',
                 'roles' => ['teacher'],
             ],
             [
@@ -61,7 +63,8 @@ return [
             [
                 'label' => 'User Guru',
                 'icon' => 'user',
-                'route' => null,
+                'route' => 'admin.teachers.index',
+                'active' => 'admin.teachers.*',
                 'roles' => ['admin'],
             ],
         ],

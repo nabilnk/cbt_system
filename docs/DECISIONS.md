@@ -368,3 +368,73 @@ through database constraints and business validation.
 
 Teacher access will be restricted according to
 assignments introduced in Batch 2.4.
+
+## ADR-031 - Teacher Account Management
+
+Status: Accepted
+
+Teacher accounts use the existing users table
+with the teacher role.
+
+Administrators manage teacher accounts within
+their own school.
+
+Staff email addresses remain globally unique.
+
+Teacher passwords are hashed before persistence.
+
+Password resets, email changes and account
+deactivation rotate remember tokens and revoke
+stored database sessions.
+
+Teacher accounts are deactivated rather than
+permanently deleted through the administrative UI.
+
+## ADR-032 - Teacher Assignment Architecture
+
+Status: Accepted
+
+Teaching assignments reference a teacher, subject,
+academic year, semester and class.
+
+Composite foreign keys protect school ownership
+and academic year consistency.
+
+Duplicate assignment combinations are prohibited.
+
+Team teaching is supported.
+
+Assignment history is preserved using active
+and inactive statuses.
+
+## ADR-033 - Assignment-Based Authorization
+
+Status: Accepted
+
+Effective teaching assignments require an active
+school, teacher, assignment, subject, class,
+academic year and semester.
+
+Teacher resource authorization must validate
+the exact relevant assignment combination.
+
+Teacher access must not be granted merely
+because the user has the teacher role.
+
+Exam supervision assignments will be managed
+separately by the examination session module.
+
+## ADR-034 - Referenced Master Data Protection
+
+Status: Accepted
+
+Subjects, classes and semesters with existing
+teacher assignments cannot be deleted.
+
+Inactive assignments remain historical references.
+
+All teacher and assignment mutations must
+coordinate using school row locking.
+
+Session revocation must be revisited if the
+application changes its session storage driver.

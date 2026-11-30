@@ -28,4 +28,9 @@ class Subject extends Model
     {
         return $this->belongsTo(School::class);
     }
+
+    public function teacherAssignments(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(TeacherAssignment::class);
+    }
 }

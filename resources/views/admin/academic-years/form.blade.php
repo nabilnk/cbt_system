@@ -275,6 +275,8 @@
 
                                             @endif
 
+                                            @if ($semester->teacher_assignments_count === 0)
+
                                             <x-ui.confirm
                                                 :action="route('admin.academic-years.semesters.destroy', [
                                                     'year' => $year->id,
@@ -283,6 +285,8 @@
                                                 title="Hapus semester?"
                                                 message="Data semester ini akan dihapus."
                                             />
+
+                                            @endif
 
                                         @endunless
 

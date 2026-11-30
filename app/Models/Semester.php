@@ -45,4 +45,9 @@ class Semester extends Model
             default => 'Tidak diketahui',
         };
     }
+
+    public function teacherAssignments(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(TeacherAssignment::class);
+    }
 }

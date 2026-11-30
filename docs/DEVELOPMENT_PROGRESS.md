@@ -6,7 +6,7 @@ Phase 2 - Master Data and Licensing
 
 ## Current Batch
 
-Batch 2.3 - Subjects and Classes
+Batch 2.4 - Teachers and Assignments
 
 ## Batch 1.1 Checklist
 
@@ -161,6 +161,27 @@ Batch 2.3 - Subjects and Classes
 - [ ] SQLite automated testing
 - [ ] MySQL automated testing
 
+## Batch 2.4 Checklist
+
+- [ ] Teacher assignment reference key migration
+- [ ] Teacher assignment migration
+- [ ] Models and relationships
+- [ ] Teacher account management
+- [ ] Teacher password management
+- [ ] Database session revocation
+- [ ] Teacher assignment service
+- [ ] Assignment activation management
+- [ ] School isolation
+- [ ] Composite foreign key protection
+- [ ] Referenced master data protection
+- [ ] Teacher subjects portal
+- [ ] Teacher classes portal
+- [ ] Assignment-based authorization
+- [ ] Dashboard integration
+- [ ] Manual browser testing
+- [ ] SQLite automated testing
+- [ ] MySQL automated testing
+
 ## Known Issues
 
 None recorded yet.
@@ -174,4 +195,4 @@ None recorded yet.
 
 ## Next Batch
 
-Batch 2.4 - Teachers and Assignments
+Batch 2.5 - Students and Excel Import

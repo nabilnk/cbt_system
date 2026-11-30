@@ -175,3 +175,35 @@ Class display names combine grade and name.
 
 Class academic year ownership is immutable
 through the administrative update workflow.
+
+## teacher_assignments
+
+- id: Primary key
+- school_id: School reference
+- teacher_id: User reference with teacher role
+- subject_id: Subject reference
+- academic_year_id: Academic year reference
+- semester_id: Semester reference
+- school_class_id: Class reference
+- is_active: Boolean, default true
+- created_at
+- updated_at
+
+Constraints:
+- Unique teacher, subject, semester and class combination
+- Composite foreign keys enforce school ownership
+- Composite foreign keys enforce academic year consistency
+- Referenced records cannot be deleted
+
+Relationships:
+- Belongs to School
+- Belongs to User as teacher
+- Belongs to Subject
+- Belongs to AcademicYear
+- Belongs to Semester
+- Belongs to SchoolClass
+
+Teacher role eligibility is enforced by the application.
+
+Additional composite unique indexes are installed on
+users, semesters and school_classes.

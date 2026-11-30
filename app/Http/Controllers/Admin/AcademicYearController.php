@@ -109,6 +109,7 @@ class AcademicYearController extends Controller
 
         $record->load([
             'semesters' => fn($query) => $query
+                ->withCount('teacherAssignments')
                 ->orderBy('number'),
         ]);
 

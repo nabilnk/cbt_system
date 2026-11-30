@@ -37,6 +37,11 @@ class SchoolClass extends Model
 
     public function displayName(): string
     {
-        return $this->grade.'-'.$this->name;
+        return $this->grade . '-' . $this->name;
+    }
+
+    public function teacherAssignments(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(TeacherAssignment::class);
     }
 }
