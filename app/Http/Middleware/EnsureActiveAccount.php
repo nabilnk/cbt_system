@@ -25,13 +25,6 @@ class EnsureActiveAccount
             return $next($request);
         }
 
-        if ($request->expectsJson()) {
-            abort(
-                403,
-                'Akun atau sekolah Anda sedang tidak aktif.'
-            );
-        }
-
         $loginRoute = $user->role->loginRoute();
 
         Auth::guard('web')->logout();
@@ -40,11 +33,17 @@ class EnsureActiveAccount
 
         $request->session()->regenerateToken();
 
+        $message = 'Akun atau sekolah Anda sedang tidak aktif. '
+            .'Silakan hubungi administrator.';
+
+        if ($request->expectsJson()) {
+            abort(403, $message);
+        }
+
         return redirect()
             ->route($loginRoute)
             ->withErrors([
-                'auth' => 'Akun atau sekolah Anda sedang tidak aktif. '
-                    .'Silakan hubungi administrator.',
+                'auth' => $message,
             ]);
     }
 }

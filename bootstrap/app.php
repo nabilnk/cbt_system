@@ -9,8 +9,8 @@ return Application::configure(
     basePath: dirname(__DIR__)
 )
     ->withRouting(
-        web: __DIR__.'/../routes/web.php',
-        commands: __DIR__.'/../routes/console.php',
+        web: __DIR__ . '/../routes/web.php',
+        commands: __DIR__ . '/../routes/console.php',
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
@@ -21,6 +21,9 @@ return Application::configure(
 
             'account.active' =>
                 \App\Http\Middleware\EnsureActiveAccount::class,
+
+            'school.context' =>
+                \App\Http\Middleware\EnsureSchoolContext::class,
         ]);
 
         $middleware->redirectGuestsTo(
@@ -34,7 +37,7 @@ return Application::configure(
         );
 
         $middleware->redirectUsersTo(
-            fn (Request $request): string =>
+            fn(Request $request): string =>
                 route('dashboard')
         );
 

@@ -1,0 +1,55 @@
+# CBT System - Testing Checklist
+
+## Phase 1 - Project Foundation
+
+### Automated Test Suites
+
+- Laravel Base Tests: 2
+- Identity Foundation Tests: 11
+- Authentication Tests: 19
+- Layout Foundation Tests: 5
+- Foundation Integration Tests: 9
+
+Total: 46 test cases.
+
+### SQLite Testing
+
+Command:
+
+php artisan test
+
+### MySQL Testing
+
+Command:
+
+php artisan test --configuration=phpunit.mysql.xml
+
+### Foundation Acceptance Criteria
+
+- [ ] SQLite automated tests passed
+- [ ] MySQL automated tests passed
+- [ ] Development database remains intact
+- [ ] Authentication portals work correctly
+- [ ] Role authorization works correctly
+- [ ] School context enforcement works correctly
+- [ ] Inactive account enforcement works correctly
+- [ ] Session invalidation works correctly
+- [ ] CSRF protection verified
+- [ ] Staff layout works correctly
+- [ ] Student layout renders correctly
+- [ ] Sidebar and theme interactions work
+- [ ] Frontend build successful
+- [ ] Dependency security audit reviewed
+
+## Testing Rules
+
+Do not record a test as passed without
+actual execution and verification.
+
+Do not run destructive database operations
+against the development database.
+
+Do not commit testing credentials.
+
+Review dependency vulnerability reports
+before updating packages.

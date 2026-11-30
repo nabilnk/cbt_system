@@ -2,11 +2,11 @@
 
 ## Current Phase
 
-Phase 0-1 - Project Foundation
+Phase 1 - Project Foundation
 
 ## Current Batch
 
-Batch 1.4 - Design System and Global Layout
+Batch 1.5 - Foundation Integration Testing
 
 ## Batch 1.1 Checklist
 
@@ -23,8 +23,8 @@ Batch 1.4 - Design System and Global Layout
 
 ## Roadmap
 
-- [ ] Phase 0 - Engineering Preparation
-- [ ] Phase 1 - Project Foundation
+- [x] Phase 0 - Engineering Preparation
+- [x] Phase 1 - Project Foundation
 - [ ] Phase 2 - Master Data and Licensing
 - [ ] Phase 3 - Question Management
 - [ ] Phase 4 - Exam Management
@@ -84,6 +84,25 @@ Batch 1.4 - Design System and Global Layout
 - [x] Layout automated testing
 - [x] Manual browser testing
 
+## Batch 1.5 Checklist
+
+- [x] School context middleware
+- [x] Protected route integration
+- [x] Inactive account session enforcement
+- [x] Testing database safety guard
+- [x] Dedicated MySQL testing database
+- [x] Dedicated MySQL testing account
+- [x] Separate PHPUnit configurations
+- [x] Foundation integration tests
+- [x] SQLite test suite
+- [x] MySQL test suite
+- [x] Session security configuration
+- [x] CSRF verification
+- [x] Dependency audit reviewed
+- [x] Frontend regression testing
+- [x] Architecture documentation
+- [x] Testing documentation
+
 ## Known Issues
 
 None recorded yet.
@@ -97,4 +116,6 @@ None recorded yet.
 
 ## Next Batch
 
-Batch 1.5 - Foundation Integration Testing
+Phase 2 - Master Data and Licensing
+
+Batch 2.1 - School Settings, Branding and Licensing

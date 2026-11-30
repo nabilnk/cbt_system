@@ -154,3 +154,61 @@ Use Alpine.js for theme, sidebar and dropdown states.
 
 Persist only non-sensitive UI preferences
 in localStorage.
+
+## ADR-018 - School Context Enforcement
+
+Status: Accepted
+
+All protected application routes must validate
+the configured school context.
+
+Authentication alone is not sufficient to authorize
+access to school-owned resources.
+
+A mismatched school context invalidates
+the current authenticated session.
+
+## ADR-019 - Inactive Account Enforcement
+
+Status: Accepted
+
+Inactive users and users from inactive schools
+must be denied access.
+
+Both HTML and JSON protected requests must
+invalidate the session when account access is revoked.
+
+## ADR-020 - Database Testing Strategy
+
+Status: Accepted
+
+Use SQLite in-memory for fast automated tests.
+
+Use a dedicated local MySQL database for
+database compatibility and integration testing.
+
+Testing database:
+db_cbt_system_testing
+
+Testing database account:
+cbt_test
+
+Never run automated database refresh operations
+against development or production databases.
+
+Enforce database safety checks in the base TestCase.
+
+## ADR-021 - Session Security
+
+Status: Accepted
+
+Use database-backed sessions for the application.
+
+Use HttpOnly session cookies.
+
+Use SameSite Lax as the initial cookie policy.
+
+Enable secure cookies when deploying through HTTPS.
+
+Examination session behavior will be refined
+during Exam Engine development.

@@ -70,6 +70,7 @@ Route::post('/logout', [
 
 Route::middleware([
     'auth',
+    'school.context',
     'account.active',
 ])->group(function () {
 
