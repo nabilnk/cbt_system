@@ -205,6 +205,13 @@ class MasterCatalogService
                     ]);
                 }
 
+                if ($class->studentEnrollments()->exists()) {
+                    throw ValidationException::withMessages([
+                        'school_class' =>
+                            'Kelas yang memiliki riwayat siswa tidak dapat dihapus.',
+                    ]);
+                }
+
                 $class->delete();
             }
         );

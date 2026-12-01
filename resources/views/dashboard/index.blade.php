@@ -44,17 +44,17 @@
         <!-- Welcome Card -->
 
         <section class="relative overflow-hidden rounded-2xl
-                               bg-gradient-to-br from-slate-900
-                               via-indigo-950 to-indigo-800
-                               p-7 text-white sm:p-9">
+                                   bg-gradient-to-br from-slate-900
+                                   via-indigo-950 to-indigo-800
+                                   p-7 text-white sm:p-9">
 
             <div class="pointer-events-none absolute
-                                   -right-16 -top-20 h-64 w-64
-                                   rounded-full bg-indigo-400/10"></div>
+                                       -right-16 -top-20 h-64 w-64
+                                       rounded-full bg-indigo-400/10"></div>
 
             <div class="pointer-events-none absolute
-                                   -bottom-28 right-24 h-60 w-60
-                                   rounded-full bg-violet-400/10"></div>
+                                       -bottom-28 right-24 h-60 w-60
+                                       rounded-full bg-violet-400/10"></div>
 
             <div class="relative z-10">
 
@@ -93,7 +93,7 @@
                 </h2>
 
                 <p class="mt-3 max-w-xl text-sm leading-relaxed
-                                      text-indigo-100">
+                                          text-indigo-100">
 
                     @if ($user->isStudent())
 
@@ -353,6 +353,79 @@
                 </x-ui.card>
 
             </div>
+
+        @endif
+
+        @if ($user->isAdmin() && $studentSummary !== null)
+
+            <x-ui.card>
+
+                <div class="flex flex-wrap items-center justify-between gap-4">
+
+                    <div class="flex items-center gap-4">
+
+                        <div class="rounded-xl bg-emerald-500/10 p-3">
+                            <x-icon name="users" :size="26" class="text-emerald-500" />
+                        </div>
+
+                        <div>
+                            <p class="cbt-muted text-sm">Siswa Aktif</p>
+
+                            <p class="mt-1 text-2xl font-bold">
+                                {{ $studentSummary['active'] }}
+                                <span class="cbt-muted text-sm font-normal">
+                                    / {{ $studentSummary['total'] }}
+                                </span>
+                            </p>
+
+                            <p class="cbt-muted text-xs">
+                                Total akun siswa terdaftar
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <a href="{{ route('admin.students.index') }}" class="cbt-button cbt-button-secondary">
+                        Kelola Siswa
+                    </a>
+
+                </div>
+
+            </x-ui.card>
+
+        @endif
+
+        @if ($user->isTeacher())
+
+            <x-ui.card>
+                <p class="cbt-muted text-sm">Siswa Diampu</p>
+
+                <p class="mt-2 text-3xl font-bold">
+                    {{ $rosterCount }}
+                </p>
+
+                <a href="{{ route('teacher.students.index') }}"
+                    class="mt-3 inline-block text-xs font-medium text-indigo-500 hover:underline">
+                    Lihat Daftar Siswa
+                </a>
+            </x-ui.card>
+
+        @endif
+
+        @if ($user->isStudent())
+
+            <x-ui.card>
+                <p class="cbt-muted text-sm">Kelas Saat Ini</p>
+
+                <p class="mt-2 text-xl font-bold">
+                    {{ $studentEnrollment?->schoolClass?->displayName()
+                ?? 'Belum ditempatkan' }}
+                </p>
+
+                <p class="cbt-muted mt-1 text-sm">
+                    {{ $studentEnrollment?->academicYear?->label ?? '-' }}
+                </p>
+            </x-ui.card>
 
         @endif
 

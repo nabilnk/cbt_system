@@ -215,6 +215,14 @@ class AcademicCalendarService
                     ]);
                 }
 
+                if ($year->studentEnrollments()->exists()) {
+                    throw ValidationException::withMessages([
+                        'academic_year' =>
+                            'Tahun ajaran yang memiliki riwayat siswa '
+                            . 'tidak dapat dihapus.',
+                    ]);
+                }
+
                 $year->delete();
             }
         );

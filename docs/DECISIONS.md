@@ -438,3 +438,96 @@ coordinate using school row locking.
 
 Session revocation must be revisited if the
 application changes its session storage driver.
+
+## ADR-035 - Student Account Management
+
+Status: Accepted
+
+Student accounts use the existing users table
+and student authentication portal.
+
+NISN is stored as a string to preserve leading zeros.
+
+Student accounts are deactivated rather than
+permanently deleted through the administrative UI.
+
+Password resets and identity changes revoke stored
+database sessions where applicable.
+
+## ADR-036 - Student Enrollment History
+
+Status: Accepted
+
+Store class placements as separate enrollment records.
+
+Allow one current enrollment per student
+within an academic year.
+
+Class transfers close the previous enrollment
+and create a new enrollment.
+
+Academic year changes preserve previous placements.
+
+## ADR-037 - Student License Enforcement
+
+Status: Accepted
+
+Count all student accounts, including inactive accounts,
+against the school license quota.
+
+Require an active license when creating student accounts.
+
+Coordinate student creation and license updates
+using school row locking.
+
+Existing student management does not consume new quota.
+
+## ADR-038 - Student Excel Import
+
+Status: Accepted
+
+Use PhpSpreadsheet for XLSX import and export.
+
+Limit synchronous imports to 50 students and 2 MB.
+
+Separate preview and commit operations.
+
+Bind encrypted preview data to the school,
+administrator and browser session.
+
+Expire preview data after 15 minutes.
+
+Revalidate license, quota, NISN and class references
+during the commit transaction.
+
+Import all valid rows atomically or roll back the batch.
+
+Prevent successful import replay using a unique token.
+
+## ADR-039 - Initial Student Credentials
+
+Status: Accepted
+
+Generate a separate random password for every
+imported student.
+
+Persist only password hashes.
+
+Return initial credentials in an XLSX response.
+
+Do not retain a downloadable plaintext credential copy.
+
+Lost initial credentials require an administrative reset.
+
+## ADR-040 - Teacher Student Roster Authorization
+
+Status: Accepted
+
+Teachers may view active students currently enrolled
+in effectively assigned classes.
+
+Teachers cannot create or modify student accounts
+through the teacher portal.
+
+Historical examination access will be governed
+by future examination-specific authorization.

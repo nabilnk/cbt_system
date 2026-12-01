@@ -124,3 +124,36 @@ Coverage:
 - Dashboard statistics
 
 Cumulative automated tests: 116
+
+## Batch 2.5 - Student Management and Import Testing
+
+- StudentManagementTest: 16 test cases
+- StudentImportTest: 9 test cases
+
+Coverage:
+- Student management
+- NISN authentication
+- Leading zero preservation
+- Password hashing and reset
+- Database session revocation
+- School and role isolation
+- Student account deactivation
+- License quota enforcement
+- Enrollment history
+- Class transfer
+- Academic year switching
+- Referenced class protection
+- Current enrollment uniqueness
+- Teacher roster authorization
+- Dashboard integration
+- Real XLSX template generation
+- Excel preview without database mutations
+- Duplicate NISN detection
+- Formula and numeric NISN rejection
+- Import quota revalidation
+- Transaction rollback
+- Import replay protection
+- Preview ownership validation
+- Active academic year revalidation
+
+Cumulative automated tests: 141

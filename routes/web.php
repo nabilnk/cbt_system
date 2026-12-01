@@ -18,6 +18,10 @@ use App\Http\Controllers\Admin\TeacherController;
 use App\Http\Controllers\Admin\TeacherAssignmentController;
 use App\Http\Controllers\Teacher\TeachingController;
 
+use App\Http\Controllers\Admin\StudentController as AdminStudentController;
+use App\Http\Controllers\Admin\StudentImportController;
+use App\Http\Controllers\Teacher\StudentController as TeacherStudentController;
+
 /*
 |--------------------------------------------------------------------------
 | Entry Point
@@ -308,6 +312,67 @@ Route::middleware([
                         ->name('assignments.status');
                 });
 
+            Route::prefix('siswa')
+                ->name('students.')
+                ->group(function () {
+                    Route::get('/', [
+                        AdminStudentController::class,
+                        'index',
+                    ])->name('index');
+
+                    Route::get('/tambah', [
+                        AdminStudentController::class,
+                        'create',
+                    ])->name('create');
+
+                    Route::post('/', [
+                        AdminStudentController::class,
+                        'store',
+                    ])->name('store');
+
+                    Route::get('/import', [
+                        StudentImportController::class,
+                        'index',
+                    ])->name('import.index');
+
+                    Route::get('/import/template', [
+                        StudentImportController::class,
+                        'template',
+                    ])->name('import.template');
+
+                    Route::post('/import/preview', [
+                        StudentImportController::class,
+                        'preview',
+                    ])->middleware('throttle:10,1')
+                        ->name('import.preview');
+
+                    Route::post('/import/commit', [
+                        StudentImportController::class,
+                        'commit',
+                    ])->middleware('throttle:5,1')
+                        ->name('import.commit');
+
+                    Route::get('/{student}/edit', [
+                        AdminStudentController::class,
+                        'edit',
+                    ])->whereNumber('student')->name('edit');
+
+                    Route::patch('/{student}', [
+                        AdminStudentController::class,
+                        'update',
+                    ])->whereNumber('student')->name('update');
+
+                    Route::patch('/{student}/password', [
+                        AdminStudentController::class,
+                        'resetPassword',
+                    ])->whereNumber('student')->name('password');
+
+                    Route::post('/{student}/enrollment', [
+                        AdminStudentController::class,
+                        'enrollment',
+                    ])->whereNumber('student')->name('enrollment');
+                });
+
         });
 
     // Teacher Portal
@@ -328,6 +393,11 @@ Route::middleware([
                 TeachingController::class,
                 'classes',
             ])->name('school-classes.index');
+
+            Route::get('/siswa', [
+                TeacherStudentController::class,
+                'index',
+            ])->name('students.index');
 
         });
 

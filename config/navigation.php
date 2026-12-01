@@ -57,8 +57,16 @@ return [
             [
                 'label' => 'Siswa',
                 'icon' => 'users',
-                'route' => null,
-                'roles' => ['admin', 'teacher'],
+                'route' => 'admin.students.index',
+                'active' => 'admin.students.*',
+                'roles' => ['admin'],
+            ],
+            [
+                'label' => 'Siswa',
+                'icon' => 'users',
+                'route' => 'teacher.students.index',
+                'active' => 'teacher.students.*',
+                'roles' => ['teacher'],
             ],
             [
                 'label' => 'User Guru',

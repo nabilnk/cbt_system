@@ -6,7 +6,7 @@ Phase 2 - Master Data and Licensing
 
 ## Current Batch
 
-Batch 2.4 - Teachers and Assignments
+Batch 2.5 - Students and Excel Import
 
 ## Batch 1.1 Checklist
 
@@ -182,6 +182,31 @@ Batch 2.4 - Teachers and Assignments
 - [ ] SQLite automated testing
 - [ ] MySQL automated testing
 
+## Batch 2.5 Checklist
+
+- [ ] Student identity migration
+- [ ] Student enrollment migration
+- [ ] Student import history migration
+- [ ] Student model relationships
+- [ ] Student account management
+- [ ] Student password reset
+- [ ] Database session revocation
+- [ ] Student enrollment history
+- [ ] Class transfer management
+- [ ] License quota enforcement
+- [ ] PhpSpreadsheet integration
+- [ ] Excel template download
+- [ ] Excel upload and preview
+- [ ] Row validation and duplicate prevention
+- [ ] Atomic import commit
+- [ ] Initial credentials download
+- [ ] Import replay protection
+- [ ] Teacher student roster authorization
+- [ ] Dashboard integration
+- [ ] Manual browser testing
+- [ ] SQLite automated testing
+- [ ] MySQL automated testing
+
 ## Known Issues
 
 None recorded yet.
@@ -195,4 +220,4 @@ None recorded yet.
 
 ## Next Batch
 
-Batch 2.5 - Students and Excel Import
+Batch 2.6 - Master Data Integration and Testing

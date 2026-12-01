@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\Academic\AcademicCalendarService;
 use App\Services\Academic\MasterCatalogService;
 use App\Services\Schools\LicenseService;
+use App\Services\Students\StudentService;
 use App\Services\Teachers\TeacherAssignmentService;
 use App\Services\Teachers\TeacherService;
 use Illuminate\Http\Request;
@@ -18,7 +19,8 @@ class DashboardController extends Controller
         AcademicCalendarService $calendar,
         MasterCatalogService $catalog,
         TeacherService $teachers,
-        TeacherAssignmentService $assignments
+        TeacherAssignmentService $assignments,
+        StudentService $students
     ): View {
         $user = $request->user();
         $school = $user->school;
@@ -45,6 +47,18 @@ class DashboardController extends Controller
 
             'teachingSummary' => $user->isTeacher()
                 ? $assignments->summary($user)
+                : null,
+
+            'studentSummary' => $user->isAdmin()
+                ? $students->summary($school)
+                : null,
+
+            'rosterCount' => $user->isTeacher()
+                ? $students->teacherRoster($user)->count()
+                : null,
+
+            'studentEnrollment' => $user->isStudent()
+                ? $students->currentEnrollment($user)
                 : null,
         ]);
     }

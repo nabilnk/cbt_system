@@ -54,10 +54,13 @@ class SchoolClassController extends Controller
 
         $records = $school->schoolClasses()
             ->with('academicYear')
-            ->withCount('teacherAssignments')
+            ->withCount([
+                'teacherAssignments',
+                'studentEnrollments',
+            ])
             ->when(
                 $yearId !== null,
-                fn ($query) => $query
+                fn($query) => $query
                     ->where('academic_year_id', $yearId)
             )
             ->when(
@@ -67,7 +70,7 @@ class SchoolClassController extends Controller
                         $query->where(
                             'name',
                             'like',
-                            '%'.$search.'%'
+                            '%' . $search . '%'
                         );
 
                         if (ctype_digit($search)) {
@@ -91,7 +94,7 @@ class SchoolClassController extends Controller
                                         ->where(
                                             'name',
                                             'like',
-                                            '%'.$parts[2].'%'
+                                            '%' . $parts[2] . '%'
                                         );
                                 }
                             );
@@ -101,7 +104,7 @@ class SchoolClassController extends Controller
             )
             ->when(
                 $status !== '',
-                fn ($query) => $query
+                fn($query) => $query
                     ->where('is_active', $status === 'active')
             )
             ->orderByDesc('academic_year_id')

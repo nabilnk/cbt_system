@@ -207,3 +207,49 @@ Teacher role eligibility is enforced by the application.
 
 Additional composite unique indexes are installed on
 users, semesters and school_classes.
+
+## Student Identity
+
+Student accounts use the existing users table.
+
+- role: student
+- nisn: 10-digit string
+- gender: L or P
+- email: null
+- password: hashed credential
+
+Student NISN values are unique within each school.
+
+## student_enrollments
+
+- id: Primary key
+- school_id: School reference
+- student_id: Student user reference
+- academic_year_id: Academic year reference
+- school_class_id: Class reference
+- current_slot: 1 for current placement, null for history
+- started_at
+- ended_at
+- created_at
+- updated_at
+
+Composite foreign keys enforce school ownership
+and academic year consistency.
+
+A unique constraint prevents multiple current
+placements for one student in an academic year.
+
+Class transfers preserve historical enrollment records.
+
+## student_imports
+
+- id: Primary key
+- school_id: School reference
+- admin_id: Administrator reference
+- token: Unique import identifier
+- student_count: Number of imported students
+- created_at
+- updated_at
+
+Stores successful import metadata.
+Does not store plaintext passwords or original workbooks.

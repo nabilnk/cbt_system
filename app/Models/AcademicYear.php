@@ -41,4 +41,9 @@ class AcademicYear extends Model
     {
         return $this->hasMany(SchoolClass::class);
     }
+
+    public function studentEnrollments(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(StudentEnrollment::class);
+    }
 }

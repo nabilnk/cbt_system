@@ -81,4 +81,21 @@ class User extends Authenticatable
             'teacher_id'
         );
     }
+
+    public function enrollments(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(
+            StudentEnrollment::class,
+            'student_id'
+        );
+    }
+
+    public function genderLabel(): string
+    {
+        return match ($this->gender) {
+            'L' => 'Laki-laki',
+            'P' => 'Perempuan',
+            default => '-',
+        };
+    }
 }
