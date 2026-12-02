@@ -2,7 +2,7 @@
 
 ## Current Phase
 
-Phase 2 - Master Data and Licensing
+Phase 3 - Question Bank and Question Import
 
 ## Current Batch
 
@@ -103,109 +103,16 @@ Batch 2.5 - Students and Excel Import
 - [x] Architecture documentation
 - [x] Testing documentation
 
-## Batch 2.1 Checklist
+## Phase 2 - Master Data and Licensing
 
-- [ ] School branding migration
-- [ ] School license migration
-- [ ] School license model
-- [ ] License service
-- [ ] Operator license management command
-- [ ] School settings policy
-- [ ] Settings request validation
-- [ ] Logo storage and cleanup
-- [ ] School settings page
-- [ ] Dynamic branding integration
-- [ ] Dashboard license information
-- [ ] Manual testing
-- [ ] SQLite automated testing
-- [ ] MySQL automated testing
+Status: Completed
 
-## Batch 2.2 Checklist
-
-- [ ] Academic year migration
-- [ ] Semester migration
-- [ ] Academic year and semester models
-- [ ] School authorization
-- [ ] Academic calendar service
-- [ ] Academic year CRUD
-- [ ] Semester CRUD
-- [ ] Date range validation
-- [ ] Duplicate period prevention
-- [ ] Active academic year management
-- [ ] Active semester management
-- [ ] Search and status filter
-- [ ] Reusable pagination
-- [ ] Dashboard integration
-- [ ] Manual browser testing
-- [ ] SQLite automated testing
-- [ ] MySQL automated testing
-
-## Batch 2.3 Checklist
-
-- [ ] Subject migration
-- [ ] School class migration
-- [ ] Eloquent models and relationships
-- [ ] Composite foreign key protection
-- [ ] Academic year deletion protection
-- [ ] Master data authorization
-- [ ] Subject request validation
-- [ ] Class request validation
-- [ ] Master catalog service
-- [ ] Subject CRUD
-- [ ] Class CRUD
-- [ ] Duplicate prevention
-- [ ] Active and inactive status management
-- [ ] Search, filter and pagination
-- [ ] Dashboard statistics integration
-- [ ] Manual browser testing
-- [ ] SQLite automated testing
-- [ ] MySQL automated testing
-
-## Batch 2.4 Checklist
-
-- [ ] Teacher assignment reference key migration
-- [ ] Teacher assignment migration
-- [ ] Models and relationships
-- [ ] Teacher account management
-- [ ] Teacher password management
-- [ ] Database session revocation
-- [ ] Teacher assignment service
-- [ ] Assignment activation management
-- [ ] School isolation
-- [ ] Composite foreign key protection
-- [ ] Referenced master data protection
-- [ ] Teacher subjects portal
-- [ ] Teacher classes portal
-- [ ] Assignment-based authorization
-- [ ] Dashboard integration
-- [ ] Manual browser testing
-- [ ] SQLite automated testing
-- [ ] MySQL automated testing
-
-## Batch 2.5 Checklist
-
-- [ ] Student identity migration
-- [ ] Student enrollment migration
-- [ ] Student import history migration
-- [ ] Student model relationships
-- [ ] Student account management
-- [ ] Student password reset
-- [ ] Database session revocation
-- [ ] Student enrollment history
-- [ ] Class transfer management
-- [ ] License quota enforcement
-- [ ] PhpSpreadsheet integration
-- [ ] Excel template download
-- [ ] Excel upload and preview
-- [ ] Row validation and duplicate prevention
-- [ ] Atomic import commit
-- [ ] Initial credentials download
-- [ ] Import replay protection
-- [ ] Teacher student roster authorization
-- [ ] Dashboard integration
-- [ ] Manual browser testing
-- [ ] SQLite automated testing
-- [ ] MySQL automated testing
+- [x] Batch 2.1 - School Settings, Branding and Licensing
+- [x] Batch 2.2 - Academic Years and Semesters
+- [x] Batch 2.3 - Subjects and Classes
+- [x] Batch 2.4 - Teachers and Assignments
+- [x] Batch 2.5 - Students and Excel Import
+- [x] Batch 2.6 - Master Data Integration and Testing
 
 ## Known Issues
 
@@ -220,4 +127,14 @@ None recorded yet.
 
 ## Next Batch
 
-Batch 2.6 - Master Data Integration and Testing
+Batch 3.1 - Question Bank Architecture and Data Model
+
+## Testing Baseline
+
+- SQLite: 157 automated tests passed
+- MySQL: 157 automated tests passed
+- MySQL quota concurrency smoke test: Passed
+
+## Milestone
+
+v0.2.0-master-data

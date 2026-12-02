@@ -531,3 +531,45 @@ through the teacher portal.
 
 Historical examination access will be governed
 by future examination-specific authorization.
+
+## ADR-041 - Private Response Caching
+
+Status: Accepted
+
+Authenticated portal responses must include
+private and no-store cache-control directives.
+
+Authentication and authorization remain
+the primary access control mechanisms.
+
+## ADR-042 - Import Commit Authorization
+
+Status: Accepted
+
+Student import previews are bound to a school,
+administrator and browser session.
+
+Administrator eligibility is checked again
+inside the import transaction.
+
+Successful import identifiers must remain unique
+even if a stale preview cache entry exists.
+
+Oversized spreadsheet cell content must be
+rejected during preview.
+
+## ADR-043 - Master Data Concurrency
+
+Status: Accepted
+
+Coordinate master data mutations using
+database transactions and school row locking.
+
+Student quota checks and student account creation
+must occur within the same transaction.
+
+Verify quota enforcement with independent
+MySQL worker processes in an isolated testing database.
+
+Concurrency smoke testing does not replace
+production-scale load testing.

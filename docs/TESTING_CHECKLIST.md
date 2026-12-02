@@ -157,3 +157,60 @@ Coverage:
 - Active academic year revalidation
 
 Cumulative automated tests: 141
+
+## Batch 2.6 - Master Data Integration Testing
+
+- MasterDataIntegrationTest: 16 test cases
+
+Coverage:
+
+- Integrated admin, teacher and student workflow
+- Student transfer and teacher roster synchronization
+- Semester switching
+- Academic year switching
+- Historical enrollment preservation
+- Expired license behavior
+- Import session isolation
+- Import preview expiration
+- Import replay protection
+- Class change after preview
+- License expiration after preview
+- Invalid workbook structure
+- Invalid NISN preview regression
+- Oversized spreadsheet cell rejection
+- Cross-school foreign key protection
+- Cross-year foreign key protection
+- Private response caching
+- Administrator eligibility revalidation
+
+Target cumulative automated tests: 157
+
+## MySQL Concurrency Smoke Test
+
+Script:
+tests/Manual/mysql-quota-concurrency.php
+
+Scenario:
+Two independent PHP workers attempt to create
+student accounts against one available license slot.
+
+Expected:
+- One successful student creation.
+- One quota rejection.
+- One student enrollment.
+- No quota overflow.
+- Temporary fixture cleanup.
+
+This test is separate from PHPUnit.
+
+## Phase 2 Final Acceptance
+
+- [ ] SQLite regression tests
+- [ ] MySQL regression tests
+- [ ] MySQL concurrency smoke test
+- [ ] Five successful concurrency repetitions
+- [ ] Browser integration testing
+- [ ] Dependency audit
+- [ ] PHP syntax validation
+- [ ] Frontend production build
+- [ ] Git sensitive file inspection

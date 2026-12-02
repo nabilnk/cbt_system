@@ -161,7 +161,15 @@ class StudentWorkbookService
                         continue;
                     }
 
-                    $values[] = trim($value ?? '');
+                    $text = trim($value ?? '');
+
+                    if (mb_strlen($text) > 300) {
+                        $errors[] = 'Isi sel terlalu panjang.';
+
+                        $text = mb_substr($text, 0, 300);
+                    }
+
+                    $values[] = $text;
                 }
 
                 if (

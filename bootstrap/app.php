@@ -24,6 +24,9 @@ return Application::configure(
 
             'school.context' =>
                 \App\Http\Middleware\EnsureSchoolContext::class,
+            
+            'private.no-cache' => 
+                \App\Http\Middleware\PreventPrivateResponseCaching::class,
         ]);
 
         $middleware->redirectGuestsTo(

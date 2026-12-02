@@ -93,6 +93,7 @@ Route::middleware([
     'auth',
     'school.context',
     'account.active',
+    'private.no-cache',
 ])->group(function () {
 
     Route::get('/dashboard', function (Request $request) {

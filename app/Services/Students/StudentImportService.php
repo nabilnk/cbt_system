@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Throwable;
+use App\Enums\UserRole;
 
 class StudentImportService
 {
@@ -202,6 +203,17 @@ class StudentImportService
                 $lockedSchool = School::query()
                     ->lockForUpdate()
                     ->findOrFail($school->id);
+
+                abort_unless(
+                    $lockedSchool->is_active
+                    && $lockedSchool->users()
+                        ->where('id', $admin->id)
+                        ->where('role', UserRole::Admin->value)
+                        ->where('is_active', true)
+                        ->exists(),
+                    403,
+                    'Administrator tidak lagi memiliki hak akses.'
+                );
 
                 if (
                     DB::table('student_imports')
