@@ -37,6 +37,10 @@ class RichQuestionMediaTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->app->bind(
+            \App\Http\Middleware\RequireQuestionRevision::class,
+            \Tests\Support\LegacyQuestionRevisionMiddleware::class
+        );
         $this->withoutVite();
         Storage::fake('question_media');
         $this->school = School::factory()->create();
@@ -49,28 +53,38 @@ class RichQuestionMediaTest extends TestCase
         $calendar = app(AcademicCalendarService::class);
         $catalog = app(MasterCatalogService::class);
         $year = $calendar->saveYear($this->school, [
-            'starts_on' => '2026-07-01', 'ends_on' => '2027-06-30',
+            'starts_on' => '2026-07-01',
+            'ends_on' => '2027-06-30',
         ]);
         $semester = $calendar->saveSemester($this->school, $year->id, [
-            'number' => 1, 'starts_on' => '2026-07-01', 'ends_on' => '2026-12-31',
+            'number' => 1,
+            'starts_on' => '2026-07-01',
+            'ends_on' => '2026-12-31',
         ]);
         $calendar->activateYear($this->school, $year->id);
         $calendar->activateSemester($this->school, $year->id, $semester->id);
         $subject = $catalog->saveSubject($this->school, [
-            'code' => 'MTK', 'name' => 'Matematika', 'is_active' => true,
+            'code' => 'MTK',
+            'name' => 'Matematika',
+            'is_active' => true,
         ]);
         $this->subjectId = $subject->id;
         $class = $catalog->saveSchoolClass($this->school, [
-            'academic_year_id' => $year->id, 'grade' => 10, 'name' => 'A', 'is_active' => true,
+            'academic_year_id' => $year->id,
+            'grade' => 10,
+            'name' => 'A',
+            'is_active' => true,
         ]);
         app(TeacherAssignmentService::class)->create($this->school, $this->teacher->id, [
-            'subject_id' => $subject->id, 'semester_id' => $semester->id, 'school_class_id' => $class->id,
+            'subject_id' => $subject->id,
+            'semester_id' => $semester->id,
+            'school_class_id' => $class->id,
         ]);
     }
 
     private function routeFor(Question $q, string $action, string $prefix = 'admin', array $extra = []): string
     {
-        return route($prefix.'.questions.'.$action, ['question' => $q->id] + $extra);
+        return route($prefix . '.questions.' . $action, ['question' => $q->id] + $extra);
     }
 
     private function version(Question $q): QuestionVersion
@@ -81,7 +95,8 @@ class RichQuestionMediaTest extends TestCase
     private function draft(string $type = 'single_choice', ?User $actor = null, ?int $subjectId = null): Question
     {
         return $this->bank->createDraft($actor ?? $this->admin, [
-            'subject_id' => $subjectId ?? $this->subjectId, 'type' => $type,
+            'subject_id' => $subjectId ?? $this->subjectId,
+            'type' => $type,
             'title' => 'Rich Question Testing',
         ]);
     }
@@ -90,21 +105,41 @@ class RichQuestionMediaTest extends TestCase
     {
         $base = ['version_id' => $this->version($q)->id, 'prompt' => $prompt];
         return match ($q->type->value) {
-            'single_choice' => $base + ['method' => 'all_or_nothing', 'items' => [
-                ['content' => 'Jawaban A', 'correct' => '1'], ['content' => 'Jawaban B', 'correct' => '0'],
-            ]],
-            'multiple_choice' => $base + ['method' => 'proportional', 'items' => [
-                ['content' => 'A', 'correct' => '1'], ['content' => 'B', 'correct' => '1'], ['content' => 'C', 'correct' => '0'],
-            ]],
-            'categorical', 'matching' => $base + ['method' => 'proportional', 'items' => [
-                ['content' => 'Item A', 'target' => '0'], ['content' => 'Item B', 'target' => '1'],
-            ], 'targets' => ['Target A', 'Target B']],
-            'short_answer' => $base + ['case_sensitive' => '0', 'alternatives' => [
-                ['text' => 'empat', 'credit_percent' => '100'],
-            ]],
-            'essay' => $base + ['guidance' => 'Pedoman rahasia', 'criteria' => [
-                ['description' => 'Konsep', 'max_points' => '20'],
-            ]],
+            'single_choice' => $base + [
+                'method' => 'all_or_nothing',
+                'items' => [
+                    ['content' => 'Jawaban A', 'correct' => '1'],
+                    ['content' => 'Jawaban B', 'correct' => '0'],
+                ]
+            ],
+            'multiple_choice' => $base + [
+                'method' => 'proportional',
+                'items' => [
+                    ['content' => 'A', 'correct' => '1'],
+                    ['content' => 'B', 'correct' => '1'],
+                    ['content' => 'C', 'correct' => '0'],
+                ]
+            ],
+            'categorical', 'matching' => $base + [
+                'method' => 'proportional',
+                'items' => [
+                    ['content' => 'Item A', 'target' => '0'],
+                    ['content' => 'Item B', 'target' => '1'],
+                ],
+                'targets' => ['Target A', 'Target B']
+            ],
+            'short_answer' => $base + [
+                'case_sensitive' => '0',
+                'alternatives' => [
+                    ['text' => 'empat', 'credit_percent' => '100'],
+                ]
+            ],
+            'essay' => $base + [
+                'guidance' => 'Pedoman rahasia',
+                'criteria' => [
+                    ['description' => 'Konsep', 'max_points' => '20'],
+                ]
+            ],
         };
     }
 
@@ -123,8 +158,12 @@ class RichQuestionMediaTest extends TestCase
     {
         $v = $this->version($q);
         $fields = RichQuestionService::fields($v);
-        return ['version_id' => $v->id, 'field' => $field,
-            'fingerprint' => $this->rich->fingerprint($v, $field, $fields[$field] ?? ''), 'source' => $source];
+        return [
+            'version_id' => $v->id,
+            'field' => $field,
+            'fingerprint' => $this->rich->fingerprint($v, $field, $fields[$field] ?? ''),
+            'source' => $source
+        ];
     }
 
     private function saveRich(Question $q, string $source, string $field = 'prompt', string $prefix = 'admin'): void
@@ -146,7 +185,9 @@ class RichQuestionMediaTest extends TestCase
     private function stimulus(Question $q, string $source = 'Bacalah **teks** berikut.', string $prefix = 'admin'): int
     {
         $this->post($this->routeFor($q, 'stimuli.store', $prefix), [
-            'version_id' => $this->version($q)->id, 'title' => 'Materi bersama', 'source' => $source,
+            'version_id' => $this->version($q)->id,
+            'title' => 'Materi bersama',
+            'source' => $source,
         ])->assertSessionHasNoErrors();
         return (int) $this->version($q)->stimulus_id;
     }
@@ -165,7 +206,7 @@ class RichQuestionMediaTest extends TestCase
     public function test_markup_renders_format_lists_tables_and_formula_without_html_input(): void
     {
         $source = "**Tebal** dan *miring* serta __bawah__\n- A\n- B\n1. Satu\n2. Dua\n| X | Y |\n| 1 | 2 |\n::math x^2";
-        $html = $this->documents->render($source, fn ($id) => '/unused')->toHtml();
+        $html = $this->documents->render($source, fn($id) => '/unused')->toHtml();
         foreach (['<strong>Tebal</strong>', '<em>miring</em>', '<u>bawah</u>', '<ul ', '<ol ', '<table ', '<th>X</th>', '<td>2</td>', 'data-cbt-math>x^2'] as $expected) {
             $this->assertStringContainsString($expected, $html);
         }
@@ -176,7 +217,7 @@ class RichQuestionMediaTest extends TestCase
     public function test_raw_html_and_external_urls_are_literal_not_executable(): void
     {
         $source = '<script>alert(1)</script> <img src="https://evil.example/x" onerror="alert(1)"> [click](javascript:alert(1))';
-        $html = $this->documents->render($source, fn ($id) => '/unused')->toHtml();
+        $html = $this->documents->render($source, fn($id) => '/unused')->toHtml();
         $this->assertStringNotContainsString('<script', $html);
         $this->assertStringNotContainsString('<img', $html);
         $this->assertStringNotContainsString('<a ', $html);
@@ -319,8 +360,10 @@ class RichQuestionMediaTest extends TestCase
     public function test_svg_disguised_as_png_and_oversized_files_are_rejected(): void
     {
         $q = $this->readyQuestion();
-        foreach ([UploadedFile::fake()->createWithContent('fake.png', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'),
-            UploadedFile::fake()->create('large.png', 2049, 'image/png')] as $file) {
+        foreach ([
+            UploadedFile::fake()->createWithContent('fake.png', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'),
+            UploadedFile::fake()->create('large.png', 2049, 'image/png')
+        ] as $file) {
             $this->post($this->routeFor($q, 'media.store'), ['version_id' => $this->version($q)->id, 'image' => $file])
                 ->assertSessionHasErrors('image');
         }
@@ -333,7 +376,8 @@ class RichQuestionMediaTest extends TestCase
     {
         $q = $this->readyQuestion();
         $this->post($this->routeFor($q, 'media.store'), [
-            'version_id' => $this->version($q)->id, 'image' => UploadedFile::fake()->image('wide.png', 2401, 10),
+            'version_id' => $this->version($q)->id,
+            'image' => UploadedFile::fake()->image('wide.png', 2401, 10),
         ])->assertSessionHasErrors('image');
         $this->assertDatabaseCount('question_media', 0);
     }
@@ -344,7 +388,7 @@ class RichQuestionMediaTest extends TestCase
         $q = $this->readyQuestion();
         $media = $this->upload($q);
         $this->saveRich($q, "Lihat gambar berikut.\n::image {$media->id} Diagram A");
-        $this->saveRich($q, '::image '.$media->id.' Diagram "A" <b>', 'item_01');
+        $this->saveRich($q, '::image ' . $media->id . ' Diagram "A" <b>', 'item_01');
         $this->get($this->routeFor($q, 'rich.edit'))->assertOk()
             ->assertSee('alt="Diagram &quot;A&quot; &lt;b&gt;"', false);
         $this->assertSame('Diagram "A" <b>', $this->version($q)->options()->where('option_key', 'item_01')->firstOrFail()->content);
@@ -387,7 +431,9 @@ class RichQuestionMediaTest extends TestCase
     {
         $q = $this->readyQuestion();
         $otherSubject = app(MasterCatalogService::class)->saveSubject($this->school, [
-            'code' => 'INF', 'name' => 'Informatika', 'is_active' => true,
+            'code' => 'INF',
+            'name' => 'Informatika',
+            'is_active' => true,
         ]);
         $otherQ = $this->readyQuestion(subjectId: $otherSubject->id);
         $otherStimulus = $this->stimulus($otherQ);
@@ -397,8 +443,13 @@ class RichQuestionMediaTest extends TestCase
         $otherAdmin = User::factory()->for($otherSchool)->admin()->create();
         $subject = app(MasterCatalogService::class)->saveSubject($otherSchool, ['code' => 'MTK', 'name' => 'Matematika', 'is_active' => true]);
         $foreignStimulus = DB::table('question_stimuli')->insertGetId([
-            'school_id' => $otherSchool->id, 'subject_id' => $subject->id, 'created_by' => $otherAdmin->id,
-            'title' => 'Foreign', 'content' => 'Foreign content', 'created_at' => now(), 'updated_at' => now(),
+            'school_id' => $otherSchool->id,
+            'subject_id' => $subject->id,
+            'created_by' => $otherAdmin->id,
+            'title' => 'Foreign',
+            'content' => 'Foreign content',
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
         $this->patchJson($this->routeFor($q, 'stimulus.update'), ['version_id' => $this->version($q)->id, 'stimulus_id' => $foreignStimulus])
             ->assertUnprocessable()->assertJsonValidationErrors('stimulus_id');
@@ -420,8 +471,15 @@ class RichQuestionMediaTest extends TestCase
         $this->post($this->routeFor($q, 'media.store'), ['version_id' => $v->id, 'image' => UploadedFile::fake()->image('test.png')])
             ->assertSessionHasErrors('version_id');
         DB::table('question_versions')->insert([
-            'school_id' => $q->school_id, 'subject_id' => $q->subject_id, 'question_id' => $q->id, 'created_by' => $q->created_by,
-            'version_number' => 2, 'status' => 'draft', 'title' => 'Versi baru', 'created_at' => now(), 'updated_at' => now(),
+            'school_id' => $q->school_id,
+            'subject_id' => $q->subject_id,
+            'question_id' => $q->id,
+            'created_by' => $q->created_by,
+            'version_number' => 2,
+            'status' => 'draft',
+            'title' => 'Versi baru',
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
         $payload = $this->payload($q, 'Isi baru');
         $payload['version_id'] = $v->id;
@@ -503,9 +561,17 @@ class RichQuestionMediaTest extends TestCase
         $foreign = School::factory()->create();
         $this->expectException(QueryException::class);
         DB::table('question_media')->insert([
-            'school_id' => $foreign->id, 'subject_id' => $q->subject_id, 'origin_question_id' => $q->id,
-            'created_by' => $this->admin->id, 'path' => 'invalid.png', 'mime' => 'image/png', 'bytes' => 1,
-            'width' => 1, 'height' => 1, 'created_at' => now(), 'updated_at' => now(),
+            'school_id' => $foreign->id,
+            'subject_id' => $q->subject_id,
+            'origin_question_id' => $q->id,
+            'created_by' => $this->admin->id,
+            'path' => 'invalid.png',
+            'mime' => 'image/png',
+            'bytes' => 1,
+            'width' => 1,
+            'height' => 1,
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
     }
 }

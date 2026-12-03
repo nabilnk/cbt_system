@@ -44,4 +44,9 @@ class Question extends Model
         return $this->hasOne(QuestionVersion::class)
             ->ofMany('version_number', 'max');
     }
+
+    public function publishedVersions(): HasMany
+    {
+        return $this->versions()->where('status', 'published')->whereNotNull('published_at');
+    }
 }

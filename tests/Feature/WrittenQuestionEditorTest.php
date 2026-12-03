@@ -31,6 +31,10 @@ class WrittenQuestionEditorTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->app->bind(
+            \App\Http\Middleware\RequireQuestionRevision::class,
+            \Tests\Support\LegacyQuestionRevisionMiddleware::class
+        );
         $this->withoutVite();
         $this->school = School::factory()->create();
         $this->admin = User::factory()->for($this->school)->admin()->create();
@@ -41,30 +45,42 @@ class WrittenQuestionEditorTest extends TestCase
         $calendar = app(AcademicCalendarService::class);
         $catalog = app(MasterCatalogService::class);
         $year = $calendar->saveYear($this->school, [
-            'starts_on' => '2026-07-01', 'ends_on' => '2027-06-30',
+            'starts_on' => '2026-07-01',
+            'ends_on' => '2027-06-30',
         ]);
         $semester = $calendar->saveSemester($this->school, $year->id, [
-            'number' => 1, 'starts_on' => '2026-07-01', 'ends_on' => '2026-12-31',
+            'number' => 1,
+            'starts_on' => '2026-07-01',
+            'ends_on' => '2026-12-31',
         ]);
         $calendar->activateYear($this->school, $year->id);
         $calendar->activateSemester($this->school, $year->id, $semester->id);
         $subject = $catalog->saveSubject($this->school, [
-            'code' => 'BIN', 'name' => 'Bahasa Indonesia', 'is_active' => true,
+            'code' => 'BIN',
+            'name' => 'Bahasa Indonesia',
+            'is_active' => true,
         ]);
         $this->subjectId = $subject->id;
         $class = $catalog->saveSchoolClass($this->school, [
-            'academic_year_id' => $year->id, 'grade' => 10, 'name' => 'A', 'is_active' => true,
+            'academic_year_id' => $year->id,
+            'grade' => 10,
+            'name' => 'A',
+            'is_active' => true,
         ]);
         app(TeacherAssignmentService::class)->create($this->school, $this->teacher->id, [
-            'subject_id' => $subject->id, 'semester_id' => $semester->id, 'school_class_id' => $class->id,
+            'subject_id' => $subject->id,
+            'semester_id' => $semester->id,
+            'school_class_id' => $class->id,
         ]);
     }
 
     private function draft(string $type = 'short_answer', ?User $actor = null): Question
     {
         return $this->bank->createDraft($actor ?? $this->admin, [
-            'subject_id' => $this->subjectId, 'type' => $type,
-            'title' => 'Written Question Testing', 'competency' => 'Materi Testing',
+            'subject_id' => $this->subjectId,
+            'type' => $type,
+            'title' => 'Written Question Testing',
+            'competency' => 'Materi Testing',
         ]);
     }
 
@@ -91,7 +107,7 @@ class WrittenQuestionEditorTest extends TestCase
 
     private function endpoint(Question $q, string $prefix = 'admin'): string
     {
-        return route($prefix.'.questions.written.update', $q->id);
+        return route($prefix . '.questions.written.update', $q->id);
     }
 
     private function saved(Question $q, ?array $data = null, ?User $actor = null): QuestionVersion
@@ -99,13 +115,13 @@ class WrittenQuestionEditorTest extends TestCase
         $actor ??= $this->admin;
         $prefix = $actor->isTeacher() ? 'teacher' : 'admin';
         $this->actingAs($actor)->patch($this->endpoint($q, $prefix), $data ?? $this->payload($q))
-            ->assertRedirect(route($prefix.'.questions.edit', $q->id))->assertSessionHasNoErrors();
+            ->assertRedirect(route($prefix . '.questions.edit', $q->id))->assertSessionHasNoErrors();
         return $q->latestVersion()->firstOrFail();
     }
 
     private function snapshot(QuestionVersion $v): array
     {
-        return [$v->fresh()->getRawOriginal(), $v->options()->get()->map(fn ($o) => $o->getRawOriginal())->all()];
+        return [$v->fresh()->getRawOriginal(), $v->options()->get()->map(fn($o) => $o->getRawOriginal())->all()];
     }
 
     private function reject(Question $q, array $data, string|array $fields): void
@@ -138,7 +154,7 @@ class WrittenQuestionEditorTest extends TestCase
         $this->assertSame(0, $v->options()->count());
         $this->assertTrue($v->isDraft());
         $this->get(route('admin.questions.edit', $q->id))->assertOk()->assertSee('Kunci Jawaban')
-            ->assertViewHas('writtenData', fn ($data) => $data['type'] === 'short_answer'
+            ->assertViewHas('writtenData', fn($data) => $data['type'] === 'short_answer'
                 && $data['case_sensitive'] === '0' && count($data['alternatives']) === 3);
     }
 
@@ -146,11 +162,21 @@ class WrittenQuestionEditorTest extends TestCase
     public function test_short_answer_credit_handles_normalization_and_partial_credit(): void
     {
         $v = $this->saved($this->draft());
-        foreach ([['Central Processing Unit', 1.0], ['central processing unit', 1.0],
-            ['  CENTRAL   PROCESSING   UNIT  ', 1.0], ["Central\tProcessing\nUnit", 1.0],
-            ['CPU', 1.0], ['cpu', 1.0], ['Central Processor Unit', 0.5],
-            ['central processor unit', 0.5], ['Jawaban salah', 0.0],
-            ['Central Processing Unit.', 0.0], ['', 0.0], ['   ', 0.0], [null, 0.0]] as [$answer, $expected]) {
+        foreach ([
+            ['Central Processing Unit', 1.0],
+            ['central processing unit', 1.0],
+            ['  CENTRAL   PROCESSING   UNIT  ', 1.0],
+            ["Central\tProcessing\nUnit", 1.0],
+            ['CPU', 1.0],
+            ['cpu', 1.0],
+            ['Central Processor Unit', 0.5],
+            ['central processor unit', 0.5],
+            ['Jawaban salah', 0.0],
+            ['Central Processing Unit.', 0.0],
+            ['', 0.0],
+            ['   ', 0.0],
+            [null, 0.0]
+        ] as [$answer, $expected]) {
             $this->assertSame($expected, $this->credit->credit($v, $answer));
         }
     }
@@ -159,9 +185,13 @@ class WrittenQuestionEditorTest extends TestCase
     public function test_case_sensitive_matching_preserves_letter_case(): void
     {
         $q = $this->draft();
-        $v = $this->saved($q, $this->payload($q, ['case_sensitive' => '1', 'alternatives' => [
-            ['text' => 'CPU', 'credit_percent' => '100'], ['text' => 'cpu', 'credit_percent' => '50'],
-        ]]));
+        $v = $this->saved($q, $this->payload($q, [
+            'case_sensitive' => '1',
+            'alternatives' => [
+                ['text' => 'CPU', 'credit_percent' => '100'],
+                ['text' => 'cpu', 'credit_percent' => '50'],
+            ]
+        ]));
         $this->assertTrue($v->scoring_config['case_sensitive']);
         foreach ([['CPU', 1.0], ['cpu', 0.5], ['Cpu', 0.0], [' CPU ', 1.0]] as [$answer, $expected]) {
             $this->assertSame($expected, $this->credit->credit($v, $answer));
@@ -173,7 +203,8 @@ class WrittenQuestionEditorTest extends TestCase
     {
         $q = $this->draft();
         $data = $this->payload($q);
-        foreach ($data['alternatives'] as &$a) $a['credit_percent'] = '50';
+        foreach ($data['alternatives'] as &$a)
+            $a['credit_percent'] = '50';
         unset($a);
         $this->reject($q, $data, 'alternatives');
         $this->assertNull($q->latestVersion()->firstOrFail()->scoring_config);
@@ -207,7 +238,7 @@ class WrittenQuestionEditorTest extends TestCase
         $data = $this->payload($q);
         unset($data['alternatives'][1]);
         $this->reject($q, $data, 'alternatives');
-        $tooMany = array_map(fn ($i) => ['text' => 'Answer '.$i, 'credit_percent' => 100], range(1, 11));
+        $tooMany = array_map(fn($i) => ['text' => 'Answer ' . $i, 'credit_percent' => 100], range(1, 11));
         $this->reject($q, $this->payload($q, ['alternatives' => $tooMany]), 'alternatives');
         $data = $this->payload($q);
         $data['alternatives'][0]['text'] = str_repeat('A', 1001);
@@ -232,7 +263,7 @@ class WrittenQuestionEditorTest extends TestCase
         $this->assertArrayNotHasKey('scoring_config', $v->toArray());
         $this->assertArrayNotHasKey('response_config', $v->toArray());
         $this->get(route('admin.questions.edit', $q->id))->assertOk()->assertSee('Rubrik Penilaian')
-            ->assertViewHas('writtenData', fn ($data) => $data['type'] === 'essay'
+            ->assertViewHas('writtenData', fn($data) => $data['type'] === 'essay'
                 && count($data['criteria']) === 3 && $data['guidance'] === 'Pedoman jawaban pengujian.');
     }
 
@@ -249,9 +280,10 @@ class WrittenQuestionEditorTest extends TestCase
     public function test_essay_credit_uses_total_rubric_points(): void
     {
         $v = $this->saved($this->draft('essay'));
-        foreach ([[[15,20,25], 0.75], [[20,30,30], 1.0], [[0,0,0], 0.0]] as [$points, $expected]) {
+        foreach ([[[15, 20, 25], 0.75], [[20, 30, 30], 1.0], [[0, 0, 0], 0.0]] as [$points, $expected]) {
             $this->assertSame($expected, $this->credit->gradeEssay($v, array_combine(
-                ['criterion_01', 'criterion_02', 'criterion_03'], $points
+                ['criterion_01', 'criterion_02', 'criterion_03'],
+                $points
             )));
         }
     }
@@ -260,10 +292,13 @@ class WrittenQuestionEditorTest extends TestCase
     public function test_essay_grading_requires_exactly_the_configured_criteria(): void
     {
         $v = $this->saved($this->draft('essay'));
-        foreach ([[], ['criterion_01' => 10, 'criterion_02' => 10],
+        foreach ([
+            [],
+            ['criterion_01' => 10, 'criterion_02' => 10],
             ['criterion_01' => 10, 'criterion_02' => 10, 'criterion_99' => 10],
-            ['criterion_01' => 10, 'criterion_02' => 10, 'criterion_03' => 10, 'criterion_04' => 10]] as $points) {
-            $this->validationError(fn () => $this->credit->gradeEssay($v, $points), 'points');
+            ['criterion_01' => 10, 'criterion_02' => 10, 'criterion_03' => 10, 'criterion_04' => 10]
+        ] as $points) {
+            $this->validationError(fn() => $this->credit->gradeEssay($v, $points), 'points');
         }
     }
 
@@ -272,8 +307,10 @@ class WrittenQuestionEditorTest extends TestCase
     {
         $v = $this->saved($this->draft('essay'));
         foreach ([-1, 21, 10.5, '10', null] as $invalid) {
-            $this->validationError(fn () => $this->credit->gradeEssay($v, [
-                'criterion_01' => $invalid, 'criterion_02' => 10, 'criterion_03' => 10,
+            $this->validationError(fn() => $this->credit->gradeEssay($v, [
+                'criterion_01' => $invalid,
+                'criterion_02' => 10,
+                'criterion_03' => 10,
             ]), 'points.criterion_01');
         }
     }
@@ -299,7 +336,7 @@ class WrittenQuestionEditorTest extends TestCase
             $this->reject($q, $data, 'criteria.0.max_points');
         }
         $this->reject($q, $this->payload($q, ['criteria' => []]), 'criteria');
-        $tooMany = array_map(fn ($i) => ['description' => 'Kriteria '.$i, 'max_points' => 10], range(1, 11));
+        $tooMany = array_map(fn($i) => ['description' => 'Kriteria ' . $i, 'max_points' => 10], range(1, 11));
         $this->reject($q, $this->payload($q, ['criteria' => $tooMany]), 'criteria');
     }
 
@@ -307,9 +344,20 @@ class WrittenQuestionEditorTest extends TestCase
     public function test_protected_and_cross_type_fields_are_rejected(): void
     {
         $q = $this->draft();
-        $protected = ['school_id' => 999, 'subject_id' => 999, 'created_by' => $this->teacher->id,
-            'status' => 'published', 'type' => 'essay', 'scoring_config' => [], 'response_config' => [],
-            'version_number' => 99, 'method' => 'manual_rubric', 'options' => [], 'guidance' => 'Unexpected', 'criteria' => []];
+        $protected = [
+            'school_id' => 999,
+            'subject_id' => 999,
+            'created_by' => $this->teacher->id,
+            'status' => 'published',
+            'type' => 'essay',
+            'scoring_config' => [],
+            'response_config' => [],
+            'version_number' => 99,
+            'method' => 'manual_rubric',
+            'options' => [],
+            'guidance' => 'Unexpected',
+            'criteria' => []
+        ];
         $this->reject($q, $this->payload($q, $protected), array_keys($protected));
         $essay = $this->draft('essay');
         $this->reject($essay, $this->payload($essay, ['case_sensitive' => '0', 'alternatives' => []]), ['case_sensitive', 'alternatives']);
@@ -332,13 +380,19 @@ class WrittenQuestionEditorTest extends TestCase
         $q = $this->draft();
         $v = $this->saved($q);
         $before = $this->snapshot($v);
-        $this->reject($q, $this->payload($q, ['prompt' => 'Invalid update', 'alternatives' => [
-            ['text' => 'Jawaban baru', 'credit_percent' => 50],
-        ]]), 'alternatives');
+        $this->reject($q, $this->payload($q, [
+            'prompt' => 'Invalid update',
+            'alternatives' => [
+                ['text' => 'Jawaban baru', 'credit_percent' => 50],
+            ]
+        ]), 'alternatives');
         $this->assertSame($before, $this->snapshot($v));
-        $updated = $this->saved($q, $this->payload($q, ['prompt' => 'Pertanyaan yang diperbarui.', 'alternatives' => [
-            ['text' => 'Jawaban baru', 'credit_percent' => 100],
-        ]]));
+        $updated = $this->saved($q, $this->payload($q, [
+            'prompt' => 'Pertanyaan yang diperbarui.',
+            'alternatives' => [
+                ['text' => 'Jawaban baru', 'credit_percent' => 100],
+            ]
+        ]));
         $this->assertEquals($v->id, $updated->id);
         $this->assertSame('Pertanyaan yang diperbarui.', $updated->prompt);
         $this->assertCount(1, $updated->scoring_config['accepted_answers']);
@@ -368,9 +422,15 @@ class WrittenQuestionEditorTest extends TestCase
         DB::table('question_versions')->where('id', $v->id)->update(['status' => 'published', 'published_at' => now()]);
         $before = $this->snapshot($v);
         $id = DB::table('question_versions')->insertGetId([
-            'school_id' => $q->school_id, 'subject_id' => $q->subject_id, 'question_id' => $q->id,
-            'created_by' => $q->created_by, 'version_number' => 2, 'status' => 'draft',
-            'title' => 'New Written Draft', 'created_at' => now(), 'updated_at' => now(),
+            'school_id' => $q->school_id,
+            'subject_id' => $q->subject_id,
+            'question_id' => $q->id,
+            'created_by' => $q->created_by,
+            'version_number' => 2,
+            'status' => 'draft',
+            'title' => 'New Written Draft',
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
         $this->reject($q, $this->payload($q, ['version_id' => $v->id]), 'version_id');
         $this->assertSame($before, $this->snapshot($v));
@@ -407,7 +467,9 @@ class WrittenQuestionEditorTest extends TestCase
         $school = School::factory()->create();
         $admin = User::factory()->for($school)->admin()->create();
         $subject = app(MasterCatalogService::class)->saveSubject($school, [
-            'code' => 'BIN', 'name' => 'Bahasa Indonesia', 'is_active' => true,
+            'code' => 'BIN',
+            'name' => 'Bahasa Indonesia',
+            'is_active' => true,
         ]);
         $q = $this->bank->createDraft($admin, ['subject_id' => $subject->id, 'type' => 'essay', 'title' => 'Foreign Written Question']);
         $this->actingAs($this->admin)->patchJson($this->endpoint($q), $this->payload($q))->assertNotFound();
@@ -431,18 +493,37 @@ class WrittenQuestionEditorTest extends TestCase
     {
         $this->actingAs($this->admin);
         $scenarios = [
-            'single_choice' => ['items' => [
-                ['content' => 'A', 'correct' => '1'], ['content' => 'B', 'correct' => '0'],
-            ], 'answer' => ['item_01']],
-            'multiple_choice' => ['items' => [
-                ['content' => 'A', 'correct' => '1'], ['content' => 'B', 'correct' => '1'], ['content' => 'C', 'correct' => '0'],
-            ], 'answer' => ['item_01', 'item_02']],
-            'categorical' => ['items' => [
-                ['content' => 'A', 'target' => '0'], ['content' => 'B', 'target' => '1'],
-            ], 'targets' => ['Benar', 'Salah'], 'answer' => ['item_01' => 'target_01', 'item_02' => 'target_02']],
-            'matching' => ['items' => [
-                ['content' => 'A', 'target' => '0'], ['content' => 'B', 'target' => '1'],
-            ], 'targets' => ['X', 'Y'], 'answer' => ['item_01' => 'target_01', 'item_02' => 'target_02']],
+            'single_choice' => [
+                'items' => [
+                    ['content' => 'A', 'correct' => '1'],
+                    ['content' => 'B', 'correct' => '0'],
+                ],
+                'answer' => ['item_01']
+            ],
+            'multiple_choice' => [
+                'items' => [
+                    ['content' => 'A', 'correct' => '1'],
+                    ['content' => 'B', 'correct' => '1'],
+                    ['content' => 'C', 'correct' => '0'],
+                ],
+                'answer' => ['item_01', 'item_02']
+            ],
+            'categorical' => [
+                'items' => [
+                    ['content' => 'A', 'target' => '0'],
+                    ['content' => 'B', 'target' => '1'],
+                ],
+                'targets' => ['Benar', 'Salah'],
+                'answer' => ['item_01' => 'target_01', 'item_02' => 'target_02']
+            ],
+            'matching' => [
+                'items' => [
+                    ['content' => 'A', 'target' => '0'],
+                    ['content' => 'B', 'target' => '1'],
+                ],
+                'targets' => ['X', 'Y'],
+                'answer' => ['item_01' => 'target_01', 'item_02' => 'target_02']
+            ],
         ];
         foreach ($scenarios as $type => $scenario) {
             $q = $this->draft($type);
@@ -461,9 +542,13 @@ class WrittenQuestionEditorTest extends TestCase
     {
         $short = $this->saved($this->draft());
         $essay = $this->saved($this->draft('essay'));
-        foreach ([[$short, ['invalid']], [$short, str_repeat('A', 1001)],
-            [$essay, ['invalid']], [$essay, str_repeat('A', 20001)]] as [$v, $answer]) {
-            $this->validationError(fn () => $this->credit->credit($v, $answer), 'answer');
+        foreach ([
+            [$short, ['invalid']],
+            [$short, str_repeat('A', 1001)],
+            [$essay, ['invalid']],
+            [$essay, str_repeat('A', 20001)]
+        ] as [$v, $answer]) {
+            $this->validationError(fn() => $this->credit->credit($v, $answer), 'answer');
         }
         $config = $short->scoring_config;
         $config['accepted_answers'] = [['text' => 'Partial answer only', 'credit_percent' => 50]];

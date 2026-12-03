@@ -204,12 +204,16 @@ class QuestionBankService
                     ]);
                 }
 
+                DraftRevision::check($question, $version);
+
                 $version->title = $data['title'];
 
                 $version->competency =
                     $data['competency'] ?? null;
 
                 $version->save();
+
+                DraftRevision::advance($version);
 
                 $question->touch();
 
@@ -250,18 +254,62 @@ class QuestionBankService
                     ]);
                 }
 
+
+
+                DraftRevision::check($question, $version);
                 $callback($question, $version);
-
                 RichQuestionService::prune($version);
-
+                DraftRevision::advance($version);
                 $question->touch();
-
-                return $question->load([
-                    'subject',
-                    'creator',
-                    'latestVersion.options',
-                ]);
+                return $question->load(['subject', 'creator', 'latestVersion.options']);
             }
         );
+    }
+
+    public function revisePublished(User $actor, int $id, string $expected): Question
+    {
+        return $this->mutate($actor, function (User $actor) use ($id, $expected) {
+            $question = $this->find($actor, $id);
+            $previous = $question->versions()->orderByDesc('version_number')->lockForUpdate()->firstOrFail();
+            DraftRevision::assertToken($previous, $expected);
+            DraftRevision::check($question, $previous);
+            if ($previous->status !== QuestionVersionStatus::Published || $previous->published_at === null) {
+                throw ValidationException::withMessages(['question' => 'Selesaikan draft yang masih tersedia.']);
+            }
+            $next = new QuestionVersion();
+            foreach ([
+                'school_id',
+                'subject_id',
+                'question_id',
+                'stimulus_id',
+                'title',
+                'competency',
+                'tags',
+                'prompt',
+                'response_config',
+                'scoring_config',
+                'rich_content'
+            ] as $field) {
+                $next->{$field} = $previous->{$field};
+            }
+            $next->created_by = $actor->id;
+            $next->version_number = $previous->version_number + 1;
+            $next->status = QuestionVersionStatus::Draft;
+            $next->published_at = null;
+            $next->draft_revision = 0;
+            $next->save();
+            foreach ($previous->options()->get() as $old) {
+                $option = new \App\Models\QuestionOption();
+                $option->school_id = $next->school_id;
+                $option->question_version_id = $next->id;
+                $option->option_key = $old->option_key;
+                $option->group_key = $old->group_key;
+                $option->content = $old->content;
+                $option->position = $old->position;
+                $option->save();
+            }
+            $question->touch();
+            return $question->load(['subject', 'creator', 'latestVersion.options']);
+        });
     }
 }

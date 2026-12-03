@@ -133,6 +133,7 @@
 
                             @if ($editing)
                                 @method('PATCH')
+                                @include('question-bank.partials.revision-token')
                             @endif
 
                             @if ($editing)
@@ -325,6 +326,10 @@
                     @endif
 
                 </x-ui.card>
+                
+                @if ($editing)
+                    @include('question-bank.partials.lifecycle')
+                @endif
 
                 @if ($editing)
                     <x-ui.card title="Format & Media">

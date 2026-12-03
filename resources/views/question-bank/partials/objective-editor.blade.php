@@ -47,6 +47,7 @@
 
         @csrf
         @method('PATCH')
+        @include('question-bank.partials.revision-token')
 
         <input
             type="hidden"

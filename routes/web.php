@@ -30,6 +30,9 @@ use App\Http\Controllers\WrittenQuestionController;
 use App\Http\Controllers\RichQuestionController;
 
 use App\Http\Controllers\QuestionImportController;
+
+use App\Http\Controllers\QuestionLifecycleController;
+use App\Http\Middleware\RequireQuestionRevision;
 /*
 |--------------------------------------------------------------------------
 | Entry Point
@@ -384,6 +387,7 @@ Route::middleware([
 
             Route::prefix('bank-soal')
                 ->name('questions.')
+                ->middleware(RequireQuestionRevision::class)
                 ->group(function () {
 
                     Route::get('/', [
@@ -441,6 +445,12 @@ Route::middleware([
                         ->middleware('throttle:10,1')->name('import.preview');
                     Route::post('/import/commit', [QuestionImportController::class, 'commit'])
                         ->middleware('throttle:5,1')->name('import.commit');
+
+                    Route::post('/{question}/publish', [QuestionLifecycleController::class, 'publish'])->whereNumber('question')->name('publish');
+                    Route::post('/{question}/revise', [QuestionLifecycleController::class, 'revise'])->whereNumber('question')->name('revise');
+                    Route::get('/{question}/versions', [QuestionLifecycleController::class, 'index'])->whereNumber('question')->name('versions.index');
+                    Route::get('/{question}/versions/{version}', [QuestionLifecycleController::class, 'show'])->whereNumber('question')->whereNumber('version')->name('versions.show');
+                    Route::get('/{question}/versions/{version}/media/{media}', [QuestionLifecycleController::class, 'media'])->whereNumber('question')->whereNumber('version')->whereNumber('media')->name('versions.media');
 
                 });
 
@@ -472,6 +482,7 @@ Route::middleware([
 
             Route::prefix('bank-soal')
                 ->name('questions.')
+                ->middleware(RequireQuestionRevision::class)
                 ->group(function () {
 
                     Route::get('/', [
@@ -529,6 +540,12 @@ Route::middleware([
                         ->middleware('throttle:10,1')->name('import.preview');
                     Route::post('/import/commit', [QuestionImportController::class, 'commit'])
                         ->middleware('throttle:5,1')->name('import.commit');
+
+                    Route::post('/{question}/publish', [QuestionLifecycleController::class, 'publish'])->whereNumber('question')->name('publish');
+                    Route::post('/{question}/revise', [QuestionLifecycleController::class, 'revise'])->whereNumber('question')->name('revise');
+                    Route::get('/{question}/versions', [QuestionLifecycleController::class, 'index'])->whereNumber('question')->name('versions.index');
+                    Route::get('/{question}/versions/{version}', [QuestionLifecycleController::class, 'show'])->whereNumber('question')->whereNumber('version')->name('versions.show');
+                    Route::get('/{question}/versions/{version}/media/{media}', [QuestionLifecycleController::class, 'media'])->whereNumber('question')->whereNumber('version')->whereNumber('media')->name('versions.media');
                 });
 
         });

@@ -825,3 +825,22 @@ Never accept database image IDs from documents. Bind images to the new
 question and share immutable stimulus snapshots within a file by local key.
 Text/image order is represented by rich markup with appended image blocks.
 No automatic native formatting or equation conversion in this version.
+
+## ADR-064 - Question Publication Lifecycle
+Status: Accepted
+Validate editor contracts, credit configuration, rich projection, stimulus scope and referenced files before publishing.
+Published versions are immutable through application mutation services. Revisions copy the latest published version.
+A new draft does not invalidate previously published versions. Exams must pin an explicit published version ID.
+
+## ADR-065 - Draft Optimistic Concurrency
+Status: Accepted
+Require version ID plus draft revision on every staff HTTP mutation.
+Check the token inside the school-locked transaction and advance revision after successful writes.
+Reject stale edits with HTTP 409. Internal imports remain trusted transactional service calls.
+Legacy feature fixtures receive fresh tokens through a test-only adapter; dedicated integration tests enforce missing/stale token behavior.
+
+## ADR-066 - Historical Media Authorization
+Status: Accepted
+Historical media delivery requires access to the question and version-specific reference checks.
+Reuse immutable media and stimulus references when copying a version. Do not duplicate or delete image files during revision.
+Student-facing payload and media access must be separately designed for an authorized exam attempt.

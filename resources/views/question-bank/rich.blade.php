@@ -45,6 +45,7 @@
 
                     <form method="POST" action="{{ route($routePrefix.'.rich.update', $question->id) }}" x-data="richEditor" class="space-y-4">
                         @csrf
+                        @include('question-bank.partials.revision-token')
                         @method('PATCH')
                         <input type="hidden" name="version_id" value="{{ $version->id }}">
                         <input type="hidden" name="field" value="{{ $field }}">
@@ -63,6 +64,7 @@
                 <x-ui.card title="Stimulus Bersama">
                     <form method="POST" action="{{ route($routePrefix.'.stimulus.update', $question->id) }}" class="space-y-3">
                         @csrf
+                        @include('question-bank.partials.revision-token')
                         @method('PATCH')
                         <input type="hidden" name="version_id" value="{{ $version->id }}">
                         <div class="cbt-field">
@@ -80,6 +82,7 @@
                         <summary class="cursor-pointer font-semibold">Buat Stimulus Baru</summary>
                         <form method="POST" action="{{ route($routePrefix.'.stimuli.store', $question->id) }}" x-data="richEditor" class="mt-4 space-y-4">
                             @csrf
+                            @include('question-bank.partials.revision-token')
                             <input type="hidden" name="version_id" value="{{ $version->id }}">
                             <x-ui.input name="title" label="Judul Stimulus" maxlength="150" required />
                             @include('question-bank.partials.rich-toolbar')
@@ -97,6 +100,7 @@
                 <x-ui.card title="Gambar Soal">
                     <form method="POST" action="{{ route($routePrefix.'.media.store', $question->id) }}" enctype="multipart/form-data" class="space-y-3">
                         @csrf
+                        @include('question-bank.partials.revision-token')
                         <input type="hidden" name="version_id" value="{{ $version->id }}">
                         <div class="cbt-field">
                             <label for="question-image" class="cbt-field-label">Unggah gambar</label>

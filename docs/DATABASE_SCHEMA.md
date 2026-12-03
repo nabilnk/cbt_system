@@ -372,3 +372,12 @@ Preview data is not stored in this table.
 id, school_id, subject_id, question_import_id, question_id (unique).
 Composite foreign keys enforce consistent school and subject for the
 receipt and imported question. Restrictive deletes preserve audit history.
+
+## Batch 3.6 - Version lifecycle
+
+question_versions.draft_revision: unsigned bigint default 0.
+The pair (version ID, draft_revision) is a concurrency token.
+Each successful draft mutation increments the revision within the school-locked transaction.
+Published versions retain their content, scoring, options and stimulus reference.
+A new revision copies the latest published version to a fresh draft with a new ID and revision 0.
+Question media remains attached to the question identity. Shared stimuli are immutable snapshots.

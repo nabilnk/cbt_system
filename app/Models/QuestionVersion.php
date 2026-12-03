@@ -13,6 +13,7 @@ class QuestionVersion extends Model
 
     protected $attributes = [
         'status' => 'draft',
+        'draft_revision' => 0,
     ];
 
     protected $hidden = [
@@ -31,6 +32,7 @@ class QuestionVersion extends Model
             'scoring_config' => 'array',
             'published_at' => 'immutable_datetime',
             'rich_content' => 'array',
+            'draft_revision' => 'integer',
         ];
     }
 

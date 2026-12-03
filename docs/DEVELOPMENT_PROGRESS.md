@@ -3,7 +3,7 @@
 ## Current Phase
 Phase 3 - Question Bank and Question Import
 ## Current Batch
-Batch 3.3 - Short Answer, Essay and Scoring Configuration
+Batch 3.6 - Question Bank Integration and Testing
 
 ## Batch 1.1 Checklist
 
@@ -204,6 +204,15 @@ Status: Completed
 - [ ] Full 280 tests SQLite and MySQL
 - [ ] Documentation and Git push
 
+Batch 3.6 - Question Bank Integration and Testing
+- [ ] Publication/revision lifecycle
+- [ ] Draft concurrency tokens and historical media
+- [ ] Six-type integration and import regression
+- [ ] SQLite/MySQL 305 tests each
+- [ ] Manual QA and UI review
+- [ ] Documentation and Git push
+- [ ] Phase 3 milestone tag
+
 ## Known Issues
 
 None recorded yet.
@@ -216,7 +225,7 @@ None recorded yet.
 - Commercial product branding
 
 ## Next Batch
-Next: Batch 3.6 - Question Bank Integration and Testing
+Next: Phase 4 - Exam Management, Periods, Packages, Sessions and Practice.
 
 ## Testing Baseline
 

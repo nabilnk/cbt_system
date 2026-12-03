@@ -35,7 +35,7 @@ class RichQuestionService
 
     private function only(array $input, array $fields): void
     {
-        foreach (array_diff(array_keys($input), [...$fields, '_token', '_method']) as $key) {
+        foreach (array_diff(array_keys($input), [...$fields, '_token', '_method', '_draft_revision'])as $key) {
             throw ValidationException::withMessages([$key => 'Field tidak dapat diubah.']);
         }
     }

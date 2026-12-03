@@ -47,6 +47,11 @@ class QuestionBankFoundationTest extends TestCase
     {
         parent::setUp();
 
+        $this->app->bind(
+            \App\Http\Middleware\RequireQuestionRevision::class,
+            \Tests\Support\LegacyQuestionRevisionMiddleware::class
+        );
+
         $this->withoutVite();
 
         $this->school = School::factory()->create();
@@ -228,11 +233,11 @@ class QuestionBankFoundationTest extends TestCase
         ] as [$actor, $prefix]) {
 
             $this->actingAs($actor)
-                ->get(route($prefix.'.index'))
+                ->get(route($prefix . '.index'))
                 ->assertOk()
                 ->assertSee('Bank Soal');
 
-            $this->get(route($prefix.'.create'))
+            $this->get(route($prefix . '.create'))
                 ->assertOk()
                 ->assertSee('Judul Internal')
                 ->assertSee('Jenis Soal');
@@ -250,7 +255,7 @@ class QuestionBankFoundationTest extends TestCase
                 route('admin.questions.store'),
                 $this->data([
                     'type' => $type->value,
-                    'title' => 'Soal '.$type->value,
+                    'title' => 'Soal ' . $type->value,
                 ])
             )->assertSessionHasNoErrors();
 
@@ -368,12 +373,12 @@ class QuestionBankFoundationTest extends TestCase
                 'published_at' => now()->toDateTimeString(),
             ]
         )->assertSessionHasErrors([
-            'subject_id',
-            'type',
-            'created_by',
-            'version_number',
-            'published_at',
-        ]);
+                    'subject_id',
+                    'type',
+                    'created_by',
+                    'version_number',
+                    'published_at',
+                ]);
 
         $this->assertSame(
             QuestionType::SingleChoice,
@@ -425,7 +430,7 @@ class QuestionBankFoundationTest extends TestCase
             ->assertOk()
             ->assertViewHas(
                 'subjects',
-                fn ($subjects) =>
+                fn($subjects) =>
                     $subjects->count() === 1
                     && $subjects->first()->id === $this->math->id
             );
@@ -506,7 +511,7 @@ class QuestionBankFoundationTest extends TestCase
             ->assertOk()
             ->assertViewHas(
                 'records',
-                fn ($records) =>
+                fn($records) =>
                     $records->total() === 1
                     && $records->items()[0]->id === $own->id
             )
@@ -553,7 +558,7 @@ class QuestionBankFoundationTest extends TestCase
             ->assertOk()
             ->assertViewHas(
                 'records',
-                fn ($records) => $records->total() === 0
+                fn($records) => $records->total() === 0
             );
 
         $this->get(
@@ -666,23 +671,23 @@ class QuestionBankFoundationTest extends TestCase
             'teacher.questions',
         ] as $prefix) {
 
-            $this->get(route($prefix.'.index'))
+            $this->get(route($prefix . '.index'))
                 ->assertForbidden();
 
-            $this->get(route($prefix.'.create'))
+            $this->get(route($prefix . '.create'))
                 ->assertForbidden();
 
             $this->post(
-                route($prefix.'.store'),
+                route($prefix . '.store'),
                 $this->data()
             )->assertForbidden();
 
             $this->get(
-                route($prefix.'.edit', $question->id)
+                route($prefix . '.edit', $question->id)
             )->assertForbidden();
 
             $this->patch(
-                route($prefix.'.update', $question->id),
+                route($prefix . '.update', $question->id),
                 ['title' => 'Unauthorized']
             )->assertForbidden();
         }
@@ -695,7 +700,7 @@ class QuestionBankFoundationTest extends TestCase
 
             $this->draft(
                 $this->admin,
-                ['title' => 'Aljabar Testing '.$i]
+                ['title' => 'Aljabar Testing ' . $i]
             );
         }
 
@@ -726,7 +731,7 @@ class QuestionBankFoundationTest extends TestCase
             ->assertOk()
             ->assertViewHas(
                 'records',
-                fn ($records) =>
+                fn($records) =>
                     $records->total() === 12
                     && $records->count() === 10
             )
@@ -740,7 +745,7 @@ class QuestionBankFoundationTest extends TestCase
             ->assertOk()
             ->assertViewHas(
                 'records',
-                fn ($records) =>
+                fn($records) =>
                     $records->currentPage() === 2
                     && $records->count() === 2
             );

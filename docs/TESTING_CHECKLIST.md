@@ -325,3 +325,14 @@ Target cumulative tests: 280 on SQLite and MySQL.
 - [ ] Media and shared stimulus manual verification
 - [ ] Authorization, history, UI review
 - [ ] Production build and dependency audit
+
+## Batch 3.6 - Question Bank Integration Testing
+QuestionBankIntegrationTest: 25 tests. Target cumulative 305.
+Coverage: all six publication types, incomplete and inconsistent data, missing media, published immutability, revision copy, historical scoring, duplicate revisions, missing and stale tokens, invalid-write preservation, assignment/tenant/role scope, historical media and imported draft publication.
+- [ ] SQLite 305 passed
+- [ ] MySQL 305 passed
+- [ ] Manual publication and revision all six types
+- [ ] Two-tab conflict and media rollback checks
+- [ ] Excel and Word integration
+- [ ] Route, UI, build and security review
+- [ ] Documentation and Git push

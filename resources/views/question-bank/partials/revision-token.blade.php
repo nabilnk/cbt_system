@@ -1,0 +1,2 @@
+@php($revisionToken = old('_draft_revision'))
+<input type="hidden" name="_draft_revision" value="{{ is_string($revisionToken) ? $revisionToken : \App\Services\Questions\DraftRevision::token($version) }}">

@@ -34,6 +34,11 @@ class ObjectiveQuestionEditorTest extends TestCase
     {
         parent::setUp();
 
+        $this->app->bind(
+            \App\Http\Middleware\RequireQuestionRevision::class,
+            \Tests\Support\LegacyQuestionRevisionMiddleware::class
+        );
+
         $this->withoutVite();
 
         $this->school = School::factory()->create();
@@ -204,7 +209,7 @@ class ObjectiveQuestionEditorTest extends TestCase
         string $prefix = 'admin'
     ): string {
         return route(
-            $prefix.'.questions.objective.update',
+            $prefix . '.questions.objective.update',
             $q->id
         );
     }
@@ -226,7 +231,7 @@ class ObjectiveQuestionEditorTest extends TestCase
                 $data ?? $this->payload($q)
             )
             ->assertRedirect(
-                route($prefix.'.questions.edit', $q->id)
+                route($prefix . '.questions.edit', $q->id)
             )
             ->assertSessionHasNoErrors();
 
@@ -241,7 +246,7 @@ class ObjectiveQuestionEditorTest extends TestCase
 
             $v->options()
                 ->get()
-                ->map(fn ($o) => $o->getRawOriginal())
+                ->map(fn($o) => $o->getRawOriginal())
                 ->all(),
         ];
     }
@@ -298,7 +303,7 @@ class ObjectiveQuestionEditorTest extends TestCase
             ->assertOk()
             ->assertViewHas(
                 'objectiveData',
-                fn ($data) =>
+                fn($data) =>
                     $data['items'][0]['correct'] === true
                     && $data['items'][1]['correct'] === false
             );
@@ -394,7 +399,7 @@ class ObjectiveQuestionEditorTest extends TestCase
             ->assertOk()
             ->assertViewHas(
                 'objectiveData',
-                fn ($data) =>
+                fn($data) =>
                     $data['targets'] === ['Benar', 'Salah']
                     && $data['items'][1]['target'] === '1'
             );
@@ -1053,10 +1058,7 @@ class ObjectiveQuestionEditorTest extends TestCase
                 $this->admin,
                 $q->id,
                 $v->id,
-                function (
-                    Question $question,
-                    QuestionVersion $version
-                ) {
+                function (Question $question, QuestionVersion $version) {
                     $version->options()->delete();
 
                     $version->prompt = 'Rollback probe';

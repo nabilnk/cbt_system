@@ -278,3 +278,14 @@ Known limitations: no arbitrary unstructured Word parser, no native Office
 format/equation conversion, no old Office binary files or PDF, no inline
 cell images, no cross-import content deduplication, no async/large import,
 no complete media-orphan recovery, no publication workflow in this batch.
+
+## Batch 3.6 - Integration and lifecycle
+
+QuestionPublicationService validates and publishes the latest draft using mutateDraft.
+QuestionBankService::revisePublished creates a new draft in a school-locked transaction.
+QuestionLifecycleController serves publication, revision, staff history and referenced historical images.
+RequireQuestionRevision enforces web tokens; DraftRevision validates and advances them within existing write transactions.
+All six question types retain their established scoring contracts and editor/import formats.
+Published snapshots can remain valid while the latest version is a draft. Phase 4 must explicitly select a published version and preserve its ID.
+
+Limitations: direct privileged SQL/storage edits are outside application immutability; no external integrity anchor or media GC. No student delivery or real attempt scoring yet. Publication validates structural consistency but not pedagogical correctness or all KaTeX syntax. Internal service calls must be authorized and serialized; HTTP guard applies only to registered routes. One-draft rule is application enforced, not a database partial unique constraint. Same-school mutations serialize via the existing school row lock; production concurrency/load testing remains pending. A process crash between disk and DB operations can leave orphan files.

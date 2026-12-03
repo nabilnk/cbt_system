@@ -12,6 +12,7 @@
     <form method="POST" action="{{ route($routePrefix.'.written.update', $question->id) }}" class="space-y-6">
         @csrf
         @method('PATCH')
+        @include('question-bank.partials.revision-token')
         <input type="hidden" name="version_id" value="{{ $version->id }}">
 
         <x-ui.card title="Isi Pertanyaan">
