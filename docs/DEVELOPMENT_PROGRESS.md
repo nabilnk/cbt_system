@@ -1,12 +1,9 @@
 # Development Progress
 
 ## Current Phase
-
 Phase 3 - Question Bank and Question Import
-
 ## Current Batch
-
-Batch 3.2 - Objective Question Editor
+Batch 3.3 - Short Answer, Essay and Scoring Configuration
 
 ## Batch 1.1 Checklist
 
@@ -162,6 +159,21 @@ Status: Completed
 - [ ] MySQL automated testing
 - [ ] Documentation and Git push
 
+## Batch 3.3 Checklist
+- [ ] WrittenCreditService and QuestionCreditService
+- [ ] WrittenQuestionService and controller
+- [ ] Admin and teacher routes
+- [ ] Written Blade and Alpine editor
+- [ ] Accepted answers and partial credit
+- [ ] Case sensitivity and whitespace normalization
+- [ ] Essay guidance and dynamic rubric
+- [ ] Unified six-type scoring and preview
+- [ ] Authorization and version protection
+- [ ] SQL and Tinker verification
+- [ ] Manual regression and UI review
+- [ ] SQLite and MySQL automated testing
+- [ ] Documentation and Git push
+
 
 ## Known Issues
 
@@ -175,8 +187,7 @@ None recorded yet.
 - Commercial product branding
 
 ## Next Batch
-
-Batch 3.3 - Short Answer, Essay and Scoring Configuration
+Batch 3.4 - Rich Text and Question Media
 
 ## Testing Baseline
 

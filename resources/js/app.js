@@ -6,6 +6,8 @@ import appShell from './components/app-shell';
 
 import objectiveEditor from './components/objective-editor';
 
+import writtenEditor from './components/written-editor';
+
 window.Alpine = Alpine;
 
 Alpine.data('loginPortal', () => ({
@@ -55,5 +57,7 @@ Alpine.data('loginPortal', () => ({
 Alpine.data('appShell', appShell);
 
 Alpine.data('objectiveEditor', objectiveEditor);
+
+Alpine.data('writtenEditor', writtenEditor);
 
 Alpine.start();

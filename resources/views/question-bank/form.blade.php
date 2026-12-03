@@ -326,10 +326,12 @@
 
                 </x-ui.card>
 
-                @if ($editing && ! $readOnly && $question->type->usesOptions())
-
-                    @include('question-bank.partials.objective-editor')
-
+                @if ($editing && ! $readOnly)
+                    @if ($question->type->usesOptions())
+                        @include('question-bank.partials.objective-editor')
+                    @else
+                        @include('question-bank.partials.written-editor')
+                    @endif
                 @endif
 
             </div>

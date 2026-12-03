@@ -733,3 +733,27 @@ Maintain technical explanations in developer documentation.
 
 Provide scoring instructions only when relevant
 to the teacher's configuration choices.
+
+## ADR-053 - Written Question Architecture
+Status: Accepted
+Reuse question identity/version, school scope and transactions.
+Store written configuration in existing JSON fields; no option records.
+Preserve the objective implementation.
+
+## ADR-054 - Short Answer Evaluation
+Status: Accepted
+Support 1-10 alternatives, configurable credit, case sensitivity and
+whitespace normalization. Require full-credit alternative, reject duplicates.
+Exact normalized matching; no fuzzy/AI evaluation.
+
+## ADR-055 - Essay Rubric Evaluation
+Status: Accepted
+Use explicit guidance and weighted criteria. Return null before grading.
+Validate every awarded criterion point and normalize by maximum total.
+Grading authorization, persistence and audit history are deferred.
+
+## ADR-056 - Unified Question Credit Evaluation
+Status: Accepted
+Delegate six-type evaluation to existing ObjectiveCreditService and new
+WrittenCreditService through QuestionCreditService.
+Final exam scoring and VN/IRT method and scale remain pending.

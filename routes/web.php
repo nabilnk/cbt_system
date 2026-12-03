@@ -26,6 +26,8 @@ use App\Http\Controllers\QuestionBankController;
 
 use App\Http\Controllers\ObjectiveQuestionController;
 
+use App\Http\Controllers\WrittenQuestionController;
+
 /*
 |--------------------------------------------------------------------------
 | Entry Point
@@ -412,6 +414,11 @@ Route::middleware([
                         'update',
                     ])->whereNumber('question')->name('objective.update');
 
+                    Route::patch('/{question}/written', [
+                        WrittenQuestionController::class,
+                        'update',
+                    ])->whereNumber('question')->name('written.update');
+
                 });
 
         });
@@ -473,6 +480,11 @@ Route::middleware([
                         ObjectiveQuestionController::class,
                         'update',
                     ])->whereNumber('question')->name('objective.update');
+
+                    Route::patch('/{question}/written', [
+                        WrittenQuestionController::class,
+                        'update',
+                    ])->whereNumber('question')->name('written.update');
                 });
 
         });

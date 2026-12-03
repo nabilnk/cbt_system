@@ -290,3 +290,21 @@ Acceptance checklist:
 - [ ] Browser manual testing passed
 - [ ] Frontend build passed
 - [ ] Client-facing interface reviewed
+
+## Batch 3.3 - Written Question Editor Testing
+WrittenQuestionEditorTest: 25 test cases.
+Coverage: short-answer persistence, normalization, case sensitivity,
+partial credit, blank/unmatched answers, full-credit requirement,
+duplicate/invalid alternatives, count and length limits, essay rubric
+persistence, private serialization, pending grading, normalized rubric credit,
+invalid criterion keys/points, duplicate rubrics, protected/cross-type fields,
+unsupported type rejection, preservation on invalid update, version protection,
+role/ownership/assignment/school isolation, objective delegation,
+invalid answer formats and inconsistent scoring configuration.
+Target cumulative tests: 230.
+- [ ] Written SQLite 25 passed
+- [ ] Written MySQL 25 passed
+- [ ] Full SQLite 230 passed
+- [ ] Full MySQL 230 passed
+- [ ] SQL and Tinker verification
+- [ ] Manual UI regression and production build

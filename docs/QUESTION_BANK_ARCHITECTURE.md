@@ -171,3 +171,36 @@ Preview interactions do not constitute a real exam attempt.
 
 Future student-facing exam responses must exclude
 answer keys and private scoring configuration.
+
+## Batch 3.3 - Written Question Editor
+
+WrittenQuestionController and WrittenQuestionService handle short answer
+and essay content. QuestionBankService::mutateDraft supplies existing
+school/role authorization, transaction and version protection.
+
+WrittenCreditService performs exact normalized short-answer evaluation
+and manual rubric calculation. QuestionCreditService delegates to
+ObjectiveCreditService for all four objective types and to WrittenCreditService
+for the two written types. Objective services remain unchanged.
+
+Short answer response_config V1: schema_version, type, max_length (1000).
+Short answer scoring_config V1: schema_version, method (accepted_answers),
+case_sensitive, accepted_answers (text, credit_percent).
+1-10 alternatives, integer credit 1-100, at least one full credit,
+no normalized duplicates. Excess whitespace normalized; case sensitivity
+configurable. No fuzzy matching or AI evaluation. Unmatched answers receive 0.
+
+Essay response_config V1: schema_version, type, max_length (20000).
+Essay scoring_config V1: schema_version, method (manual_rubric), guidance,
+criteria (key, description, max_points). 1-10 criteria, maximum points
+1-100 per criterion, server-generated keys, no normalized duplicates.
+All criterion points must be integer and within limits.
+Credit = sum awarded / sum maximum. Ungraded essay returns null.
+
+Written types use no question_options. Only the latest draft is editable.
+Outdated version IDs and published versions are rejected. Preview is local
+and not a student-facing examination endpoint.
+
+Known limitations: same-version concurrent edits, participant response storage,
+actual grading authorization/persistence, broader Unicode normalization,
+rich text/media, final exam scoring and statistical scoring are pending.

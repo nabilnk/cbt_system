@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use App\Services\Questions\ObjectiveQuestionService;
+use App\Services\Questions\WrittenQuestionService;
 
 class QuestionBankController extends Controller
 {
@@ -167,22 +168,20 @@ class QuestionBankController extends Controller
     public function edit(
         Request $request,
         int $question,
-        ObjectiveQuestionService $editor
+        ObjectiveQuestionService $editor,
+        WrittenQuestionService $written
     ): View {
         $actor = $request->user();
-
-        $record = $this->bank->find(
-            $actor,
-            $question
-        );
-
+        $record = $this->bank->find($actor, $question);
         $version = $record->latestVersion;
-
         abort_unless($version !== null, 404);
 
-        $objectiveData = $record->type->usesOptions()
-            && $version->isDraft()
+        $objectiveData = $record->type->usesOptions() && $version->isDraft()
             ? $editor->editorData($record, $version)
+            : null;
+
+        $writtenData = !$record->type->usesOptions() && $version->isDraft()
+            ? $written->editorData($record, $version)
             : null;
 
         return view('question-bank.form', [
@@ -190,6 +189,7 @@ class QuestionBankController extends Controller
             'version' => $version,
             'routePrefix' => $this->routePrefix($actor),
             'objectiveData' => $objectiveData,
+            'writtenData' => $writtenData,
         ]);
     }
 
