@@ -1,9 +1,10 @@
 # Development Progress
 
 ## Current Phase
-Phase 3 - Question Bank and Question Import
+Phase 4 - Exam Management
 ## Current Batch
-Batch 3.6 - Question Bank Integration and Testing
+
+Batch 4.1 - Exam Period and Exam Foundation
 
 ## Batch 1.1 Checklist
 
@@ -213,6 +214,17 @@ Batch 3.6 - Question Bank Integration and Testing
 - [ ] Documentation and Git push
 - [ ] Phase 3 milestone tag
 
+Batch 4.1 - Exam Period and Exam Foundation
+- [ ] Period model, migration and CRUD/archive
+- [ ] Exam package and versioned metadata
+- [ ] Composite FK and school isolation
+- [ ] Revision protection and role guard
+- [ ] 11 admin routes and navigation
+- [ ] 25 new tests on SQLite and MySQL
+- [ ] Full regression 330 tests each
+- [ ] Manual QA (pending until performed)
+- [ ] Documentation and Git push
+
 ## Known Issues
 
 None recorded yet.
@@ -225,7 +237,7 @@ None recorded yet.
 - Commercial product branding
 
 ## Next Batch
-Next: Phase 4 - Exam Management, Periods, Packages, Sessions and Practice.
+Next: Batch 4.2 - Exam Package Configuration.
 
 ## Testing Baseline
 

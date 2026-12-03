@@ -844,3 +844,15 @@ Status: Accepted
 Historical media delivery requires access to the question and version-specific reference checks.
 Reuse immutable media and stimulus references when copying a version. Do not duplicate or delete image files during revision.
 Student-facing payload and media access must be separately designed for an authorized exam attempt.
+
+## ADR-067 - Exam Period Calendar and Identity
+Status: Accepted
+Tie exam periods to a school, academic year and semester using composite foreign keys. Allow overlapping periods, enforce unique normalized period code, lock period dates after package creation, archive empty periods only.
+
+## ADR-068 - Versioned Exam Package Foundation
+Status: Accepted
+Separate immutable exam package identity from versioned metadata. Create draft V1 transactionally. Keep future exam versions and question version references explicit. Defer publication until full configuration is validated.
+
+## ADR-069 - Exam Mutation Authorization and Concurrency
+Status: Accepted
+Admin-only exam foundation. Reuse school-wide lock and fresh actor authorization. Validate revision counter for period writes and version/revision pair for package writes. Keep teacher access scoped to later class/session assignment design.

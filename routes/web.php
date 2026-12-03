@@ -33,6 +33,9 @@ use App\Http\Controllers\QuestionImportController;
 
 use App\Http\Controllers\QuestionLifecycleController;
 use App\Http\Middleware\RequireQuestionRevision;
+
+use App\Http\Controllers\Admin\ExamPeriodController;
+use App\Http\Controllers\Admin\ExamPackageController;
 /*
 |--------------------------------------------------------------------------
 | Entry Point
@@ -454,7 +457,24 @@ Route::middleware([
 
                 });
 
-        });
+            Route::prefix('periode-ujian')->name('exam-periods.')->group(function () {
+                Route::get('/', [ExamPeriodController::class, 'index'])->name('index');
+                Route::get('/tambah', [ExamPeriodController::class, 'create'])->name('create');
+                Route::post('/', [ExamPeriodController::class, 'store'])->name('store');
+                Route::get('/{period}/edit', [ExamPeriodController::class, 'edit'])->whereNumber('period')->name('edit');
+                Route::patch('/{period}', [ExamPeriodController::class, 'update'])->whereNumber('period')->name('update');
+                Route::patch('/{period}/archive', [ExamPeriodController::class, 'archive'])->whereNumber('period')->name('archive');
+            });
+
+            Route::prefix('paket-ujian')->name('exam-packages.')->group(function () {
+                Route::get('/', [ExamPackageController::class, 'index'])->name('index');
+                Route::get('/tambah', [ExamPackageController::class, 'create'])->name('create');
+                Route::post('/', [ExamPackageController::class, 'store'])->name('store');
+                Route::get('/{package}/edit', [ExamPackageController::class, 'edit'])->whereNumber('package')->name('edit');
+                Route::patch('/{package}', [ExamPackageController::class, 'update'])->whereNumber('package')->name('update');
+            });
+
+    });
 
     // Teacher Portal
     Route::prefix('guru')

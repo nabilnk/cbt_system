@@ -381,3 +381,10 @@ Each successful draft mutation increments the revision within the school-locked 
 Published versions retain their content, scoring, options and stimulus reference.
 A new revision copies the latest published version to a fresh draft with a new ID and revision 0.
 Question media remains attached to the question identity. Shared stimuli are immutable snapshots.
+
+## Batch 4.1 - Exam Foundation
+
+exam_periods: school_id, academic_year_id, semester_id, code, name, starts_on, ends_on, created_by, revision, archived_at, timestamps. Unique (school_id, semester_id, code), composite FKs to calendar and creator.
+exam_packages: school_id, exam_period_id, subject_id, created_by, timestamps. Composite school-scoped FKs; identity immutable via application.
+exam_versions: school_id, exam_package_id, created_by, version_number, status, title, description, draft_revision, published_at, timestamps. Unique (exam_package_id, version_number), composite school-scoped FKs.
+All referenced records use restrictive deletion. All dates in exam_periods represent school-local calendar dates. Actual session/attempt timestamps will be modeled separately.

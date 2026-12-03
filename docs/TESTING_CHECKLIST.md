@@ -336,3 +336,17 @@ Coverage: all six publication types, incomplete and inconsistent data, missing m
 - [ ] Excel and Word integration
 - [ ] Route, UI, build and security review
 - [ ] Documentation and Git push
+
+## Batch 4.1 - Exam Foundation
+ExamFoundationTest: 25 tests; cumulative target 330.
+Coverage: admin routes, empty states, calendar validation, duplicate codes, overlapping periods, protected fields, stale revisions, archive rules, package and V1 creation, stable period dates, immutable identity, published protection, inactive subject, school isolation, role scope, revoked actor, composite FK and transaction rollback.
+- [ ] 25 SQLite ExamFoundationTest passed
+- [ ] 25 MySQL ExamFoundationTest passed
+- [ ] 330 SQLite full regression passed
+- [ ] 330 MySQL full regression passed
+- [ ] Manual browser QA (if deferred, keep pending)
+- [ ] SQL verification (development tables may be empty)
+- [ ] UI/build review
+- [ ] Documentation and Git push
+
+Outstanding: Batch 3.6 manual QA; real concurrent requests/load testing; master-data referential UI guard and semester date governance integration.
