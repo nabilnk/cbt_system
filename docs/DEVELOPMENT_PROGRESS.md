@@ -6,7 +6,7 @@ Phase 3 - Question Bank and Question Import
 
 ## Current Batch
 
-Batch 2.5 - Students and Excel Import
+Batch 3.1 - Question Bank Architecture and Data Model
 
 ## Batch 1.1 Checklist
 
@@ -114,6 +114,30 @@ Status: Completed
 - [x] Batch 2.5 - Students and Excel Import
 - [x] Batch 2.6 - Master Data Integration and Testing
 
+## Batch 3.1 Checklist
+
+- [ ] Question type enum
+- [ ] Question version status enum
+- [ ] Question identity migration
+- [ ] Question version migration
+- [ ] Question option migration
+- [ ] Shared stimulus migration
+- [ ] Composite foreign key integrity
+- [ ] Eloquent models and relationships
+- [ ] Master data deletion protection
+- [ ] Question bank authorization
+- [ ] Draft metadata validation
+- [ ] Transactional draft creation
+- [ ] Draft metadata update
+- [ ] Published metadata protection
+- [ ] Admin question bank
+- [ ] Teacher question bank
+- [ ] Search, filtering and pagination
+- [ ] Manual browser testing
+- [ ] SQLite automated testing
+- [ ] MySQL automated testing
+
+
 ## Known Issues
 
 None recorded yet.
@@ -127,7 +151,7 @@ None recorded yet.
 
 ## Next Batch
 
-Batch 3.1 - Question Bank Architecture and Data Model
+Batch 3.2 - Objective Question Editor
 
 ## Testing Baseline
 

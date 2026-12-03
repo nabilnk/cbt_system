@@ -253,3 +253,88 @@ Class transfers preserve historical enrollment records.
 
 Stores successful import metadata.
 Does not store plaintext passwords or original workbooks.
+
+## questions
+
+Stable question identity.
+
+- id: Primary key
+- school_id: School reference
+- subject_id: Subject reference
+- created_by: User reference
+- type: QuestionType enum
+- created_at
+- updated_at
+
+Subject and question type are immutable through
+the current administrative workflow.
+
+Composite foreign keys protect school ownership.
+
+## question_versions
+
+Version-specific question data.
+
+- id: Primary key
+- school_id
+- subject_id
+- question_id
+- created_by
+- stimulus_id: Nullable stimulus reference
+- version_number
+- status: draft or published
+- title: Internal question title
+- competency: Nullable competency metadata
+- tags: Nullable JSON
+- prompt: Nullable question content
+- response_config: Nullable JSON
+- scoring_config: Nullable JSON
+- published_at
+- created_at
+- updated_at
+
+Constraints:
+- Unique question_id and version_number
+- Composite foreign key protects question ownership
+- Stimulus must belong to the same school and subject
+
+The draft metadata workflow cannot modify
+published versions.
+
+## question_options
+
+Version-specific response options.
+
+- id: Primary key
+- school_id
+- question_version_id
+- option_key
+- group_key: Nullable
+- content: Nullable
+- position
+- created_at
+- updated_at
+
+Constraints:
+- Unique option key within each version
+- Unique position within each version
+- Composite foreign key protects school ownership
+
+## question_stimuli
+
+Shared supporting material for questions.
+
+- id: Primary key
+- school_id
+- subject_id
+- created_by
+- title
+- content
+- created_at
+- updated_at
+
+Stimuli may be referenced by multiple question versions
+within the same school and subject.
+
+Future stimulus editing must preserve material
+referenced by published question versions.

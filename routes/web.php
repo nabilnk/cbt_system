@@ -22,6 +22,8 @@ use App\Http\Controllers\Admin\StudentController as AdminStudentController;
 use App\Http\Controllers\Admin\StudentImportController;
 use App\Http\Controllers\Teacher\StudentController as TeacherStudentController;
 
+use App\Http\Controllers\QuestionBankController;
+
 /*
 |--------------------------------------------------------------------------
 | Entry Point
@@ -374,6 +376,37 @@ Route::middleware([
                     ])->whereNumber('student')->name('enrollment');
                 });
 
+            Route::prefix('bank-soal')
+                ->name('questions.')
+                ->group(function () {
+
+                    Route::get('/', [
+                        QuestionBankController::class,
+                        'index',
+                    ])->name('index');
+
+                    Route::get('/tambah', [
+                        QuestionBankController::class,
+                        'create',
+                    ])->name('create');
+
+                    Route::post('/', [
+                        QuestionBankController::class,
+                        'store',
+                    ])->name('store');
+
+                    Route::get('/{question}/edit', [
+                        QuestionBankController::class,
+                        'edit',
+                    ])->whereNumber('question')->name('edit');
+
+                    Route::patch('/{question}', [
+                        QuestionBankController::class,
+                        'update',
+                    ])->whereNumber('question')->name('update');
+
+                });
+
         });
 
     // Teacher Portal
@@ -399,6 +432,37 @@ Route::middleware([
                 TeacherStudentController::class,
                 'index',
             ])->name('students.index');
+
+            Route::prefix('bank-soal')
+                ->name('questions.')
+                ->group(function () {
+
+                    Route::get('/', [
+                        QuestionBankController::class,
+                        'index',
+                    ])->name('index');
+
+                    Route::get('/tambah', [
+                        QuestionBankController::class,
+                        'create',
+                    ])->name('create');
+
+                    Route::post('/', [
+                        QuestionBankController::class,
+                        'store',
+                    ])->name('store');
+
+                    Route::get('/{question}/edit', [
+                        QuestionBankController::class,
+                        'edit',
+                    ])->whereNumber('question')->name('edit');
+
+                    Route::patch('/{question}', [
+                        QuestionBankController::class,
+                        'update',
+                    ])->whereNumber('question')->name('update');
+
+                });
 
         });
 

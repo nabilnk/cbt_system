@@ -98,4 +98,12 @@ class User extends Authenticatable
             default => '-',
         };
     }
+
+    public function createdQuestions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(
+            Question::class,
+            'created_by'
+        );
+    }
 }

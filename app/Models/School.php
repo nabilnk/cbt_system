@@ -92,4 +92,14 @@ class School extends Model
     {
         return $this->hasMany(StudentEnrollment::class);
     }
+
+    public function questions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Question::class);
+    }
+
+    public function questionStimuli(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(QuestionStimulus::class);
+    }
 }

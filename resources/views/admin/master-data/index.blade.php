@@ -285,7 +285,14 @@
                                         @if (
                                             ! $record->is_active
                                             && $record->teacher_assignments_count === 0
-                                            && (! $isClass || $record->student_enrollments_count === 0)
+                                            && (
+                                                $isClass
+                                                    ? $record->student_enrollments_count === 0
+                                                    : (
+                                                        $record->questions_count === 0
+                                                        && $record->question_stimuli_count === 0
+                                                    )
+                                            )
                                         )
 
                                         <x-ui.confirm

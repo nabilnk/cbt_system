@@ -85,8 +85,16 @@ return [
             [
                 'label' => 'Bank Soal',
                 'icon' => 'library',
-                'route' => null,
-                'roles' => ['admin', 'teacher'],
+                'route' => 'admin.questions.index',
+                'active' => 'admin.questions.*',
+                'roles' => ['admin'],
+            ],
+            [
+                'label' => 'Bank Soal',
+                'icon' => 'library',
+                'route' => 'teacher.questions.index',
+                'active' => 'teacher.questions.*',
+                'roles' => ['teacher'],
             ],
             [
                 'label' => 'Periode Ujian',

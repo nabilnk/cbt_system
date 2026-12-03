@@ -573,3 +573,89 @@ MySQL worker processes in an isolated testing database.
 
 Concurrency smoke testing does not replace
 production-scale load testing.
+
+## ADR-044 - Unified Question Bank Architecture
+
+Status: Accepted
+
+Use a unified question identity and version model
+for all six supported question types.
+
+Supported types:
+- Single choice
+- Multiple choice
+- Categorical choice
+- Matching
+- Short answer
+- Essay
+
+Question type and subject are stable identity fields.
+
+## ADR-045 - Question Versioning
+
+Status: Accepted
+
+Separate question identity from question content.
+
+Draft versions may be edited through validated
+application services.
+
+Published versions must remain unchanged.
+
+Future exam packages must reference explicit
+published question version IDs.
+
+Batch 3.1 establishes draft creation and metadata
+editing only.
+
+Publication and revision workflows require
+complete question validation.
+
+## ADR-046 - Question Bank Authorization
+
+Status: Accepted
+
+Administrators manage questions within their school.
+
+Teachers may manage their own questions only
+when the corresponding subject is effectively assigned.
+
+Question ownership is independent of academic year.
+
+Exam authorization must separately validate
+the exact relevant subject, class and semester.
+
+Teacher-to-teacher question sharing is deferred.
+
+## ADR-047 - Question Response and Scoring Separation
+
+Status: Accepted
+
+Separate response structure from scoring configuration.
+
+Use stable option keys within each question version.
+
+Do not expose private scoring configuration
+through ordinary model serialization.
+
+Future student-facing responses must use
+explicitly whitelisted response fields.
+
+Do not determine statistical item difficulty
+from manually selected difficulty labels.
+
+The final VN/IRT method and score scale
+remain pending client confirmation.
+
+## ADR-048 - Shared Stimulus Architecture
+
+Status: Accepted
+
+Support shared stimuli within the same
+school and subject.
+
+Preserve stimulus snapshots referenced
+by published question versions.
+
+Question and stimulus media management
+will be introduced in Batch 3.4.

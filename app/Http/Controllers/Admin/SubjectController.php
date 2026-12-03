@@ -40,20 +40,24 @@ class SubjectController extends Controller
         $status = $filters['status'] ?? '';
 
         $records = $school->subjects()
-        ->withCount('teacherAssignments')
+            ->withCount([
+                'teacherAssignments',
+                'questions',
+                'questionStimuli',
+            ])
             ->when(
                 $search !== '',
                 function ($query) use ($search) {
                     $query->where(function ($query) use ($search) {
                         $query
-                            ->where('code', 'like', '%'.$search.'%')
-                            ->orWhere('name', 'like', '%'.$search.'%');
+                            ->where('code', 'like', '%' . $search . '%')
+                            ->orWhere('name', 'like', '%' . $search . '%');
                     });
                 }
             )
             ->when(
                 $status !== '',
-                fn ($query) => $query
+                fn($query) => $query
                     ->where('is_active', $status === 'active')
             )
             ->orderBy('name')

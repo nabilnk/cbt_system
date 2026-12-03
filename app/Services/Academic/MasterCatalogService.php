@@ -109,6 +109,17 @@ class MasterCatalogService
                     ]);
                 }
 
+                if (
+                    $subject->questions()->exists()
+                    || $subject->questionStimuli()->exists()
+                ) {
+                    throw ValidationException::withMessages([
+                        'subject' =>
+                            'Mata pelajaran yang memiliki Bank Soal '
+                            . 'atau stimulus tidak dapat dihapus.',
+                    ]);
+                }
+
                 $subject->delete();
             }
         );

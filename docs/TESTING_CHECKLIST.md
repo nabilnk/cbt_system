@@ -214,3 +214,34 @@ This test is separate from PHPUnit.
 - [ ] PHP syntax validation
 - [ ] Frontend production build
 - [ ] Git sensitive file inspection
+
+## Batch 3.1 - Question Bank Foundation Testing
+
+- QuestionBankFoundationTest: 23 test cases
+
+Coverage:
+
+- Admin and teacher question bank pages
+- Six supported question types
+- Draft creation
+- Draft metadata updates
+- Protected field validation
+- Subject eligibility
+- Teacher assignment authorization
+- Question ownership
+- Assignment revocation
+- Semester switching
+- School isolation
+- Student access rejection
+- Search and filtering
+- Pagination
+- Published metadata protection
+- Historical version preservation
+- Composite foreign key integrity
+- Version number uniqueness
+- Referenced subject protection
+- Option key uniqueness
+- Shared stimulus relationships
+- Private scoring serialization
+
+Target cumulative automated tests: 180
