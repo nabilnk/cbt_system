@@ -403,3 +403,14 @@ All referenced records use restrictive deletion. All dates in exam_periods repre
 - Composite restrictive FK (school_id, question_version_id) -> question_versions(school_id,id).
 - Subject match, published status, unique question identity and contiguous positions
   are validated in ExamQuestionService. No duplicate question content storage.
+
+  ## Batch 4.4 - Practice Configuration and Questions
+
+exam_versions: nullable JSON practice_config.
+exam_version_practice_questions: id, school_id, exam_version_id,
+question_version_id, position, timestamps.
+Composite foreign keys (school_id, exam_version_id) and
+(school_id, question_version_id) restrict deletion of referenced versions.
+Unique (exam_version_id, question_version_id), (exam_version_id, position).
+Application validates subject, publication, distinct identity, and cross-list overlap.
+No weight_points column, no attempts or student answers in this table.

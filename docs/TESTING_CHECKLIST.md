@@ -369,3 +369,21 @@ Target cumulative tests: 380 SQLite and 380 MySQL.
 - [ ] UI / browser manual testing (mark only if performed)
 - [ ] Production build
 - [ ] Git push
+
+## Batch 4.4 - Practice Mode
+- [ ] ExamPracticeTest SQLite (25 tests)
+- [ ] ExamPracticeTest MySQL (25 tests)
+- [ ] ExamFoundationTest / ExamConfigurationTest / ExamQuestionAssignmentTest regression
+- [ ] Full SQLite (target 405)
+- [ ] Full MySQL (target 405)
+- [ ] SQL schema and overlap audit
+- [ ] Route and security audit
+- [ ] Frontend production build
+- [ ] Manual browser QA (pending unless actually performed)
+
+Coverage: mandatory configuration, all six question types, duration and instructions,
+selection shape and limits, protected fields, unweighted storage, two-way catalog
+exclusion and overlap, filter/random, historical pinning, duplicate identity,
+invalid versions, reorder, concurrent revision, published version protection,
+invalid replacement and rollback, tenant isolation, FK, teacher/student rejection.
+Manual QA backlog: Batch 3.6, 4.1, 4.2, 4.3 remain pending unless performed.

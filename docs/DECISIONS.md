@@ -886,3 +886,20 @@ Retain positive integer relative weights, used only for regular per-question
 scoring. Do not require their sum to equal 100. Allow incomplete draft composition
 and warn for type-weight mismatches; enforce final consistency at publication.
 Do not implement statistical scoring or attempt randomization at this stage.
+
+## ADR-076 - Mandatory Unscored Practice
+Status: Accepted
+Practice has its own duration and published question assignments per exam version.
+No practice score affects the main exam. Configuration required before future publication.
+The engine will enforce completion before main attempt; it is not implemented here.
+
+## ADR-077 - Practice/Main Identity Separation
+Status: Accepted
+Disallow overlap by question identity within one exam version in both assignment
+write paths under the existing school lock. Reuse catalog and frontend selection.
+Historical versions remain pinned; separate identities can still contain similar text.
+
+## ADR-078 - Shared Revision Guard for Practice
+Status: Accepted
+Practice updates use the same transactional version_id and draft_revision checks
+as metadata, configuration and main assignments. Store configuration and rows atomically.

@@ -51,3 +51,24 @@ final composition validation and class/media revalidation are deferred to 4.6.
 No student delivery, scoring persistence or participant attempts exist yet.
 Database FKs enforce school identity, not subject or question identity
 uniqueness across versions; these are additionally enforced by the service.
+
+## Batch 4.4 - Mandatory Practice Configuration
+
+Practice is mandatory for an exam version. The configuration is stored separately
+from the main exam_config: practice_config schema_version 1, required true,
+duration_minutes (1-60), instructions (plain text, required, max 5000 characters).
+Defaults are UI defaults only; persisted config is null until saved.
+
+ExamVersionPracticeQuestion links 1-20 published question versions to an exam
+version with contiguous positions. No scoring weight is persisted. All six types
+are supported. Shared catalog excludes identities used in the opposite list.
+Practice and main assignments must not overlap by question_id, even across versions.
+Both write paths use ExamFoundationService::mutateDraft for authorization,
+revision checks and atomic commits. Historical published question versions are pinned.
+
+Practice configuration and rows are part of the exam version snapshot.
+At package publication/revision (4.6), validate and copy these as appropriate.
+Session scheduling must budget practice plus main duration separately.
+Participant practice attempts, completion enforcement, instructions display,
+answer storage, timers and scoring isolation in the engine are not yet implemented.
+Practice must not enter main scores or statistical scoring cohorts.

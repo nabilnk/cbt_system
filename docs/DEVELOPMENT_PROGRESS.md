@@ -248,6 +248,21 @@ Batch 4.1 - Exam Period and Exam Foundation
 - [ ] 380 total tests passed on SQLite and MySQL
 - [ ] Documentation and Git push
 
+## Batch 4.4 - Practice Mode
+- [ ] Practice configuration migration and model
+- [ ] Mandatory practice duration and instructions
+- [ ] Separate published practice question assignment
+- [ ] Two-way practice/main overlap protection
+- [ ] Admin catalog/filter/random/ordering UI
+- [ ] Shared revision guard and version pinning
+- [ ] Practice settings and question list persisted atomically
+- [ ] 25 new tests on SQLite and MySQL
+- [ ] 405 cumulative tests on SQLite and MySQL
+- [ ] SQL and security audit
+- [ ] Documentation and Git push
+
+
+
 ## Known Issues
 
 None recorded yet.
@@ -260,15 +275,14 @@ None recorded yet.
 - Commercial product branding
 
 
-Manual QA debt:
-- Batch 3.6: pending
-- Batch 4.1: pending
-- Batch 4.2: pending
-- Batch 4.3: pending (mark passed only after browser checks)
+Manual QA Batch 3.6, 4.1, 4.2, 4.3: pending.
+Manual QA Batch 4.4: pending unless performed.
+
 
 ## Next Batch
 
-Next: Batch 4.4 - Practice Mode
+Next: Batch 4.5 - Multi-Exam Sessions & Enrollment.
+
 ## Testing Baseline
 
 - SQLite: 157 automated tests passed

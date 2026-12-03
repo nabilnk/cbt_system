@@ -15,7 +15,8 @@ class ExamVersion extends Model
             'version_number' => 'integer',
             'draft_revision' => 'integer',
             'published_at' => 'immutable_datetime',
-            'exam_config' => 'array'
+            'exam_config' => 'array',
+            'practice_config' => 'array'
         ];
     }
     public function school(): BelongsTo
@@ -48,5 +49,10 @@ class ExamVersion extends Model
     public function questionAssignments(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(ExamVersionQuestion::class)->orderBy('position');
+    }
+
+    public function practiceAssignments(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(ExamVersionPracticeQuestion::class)->orderBy('position');
     }
 }

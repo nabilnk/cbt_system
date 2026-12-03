@@ -60,13 +60,15 @@
                                 id="exam_period_id" name="exam_period_id" class="cbt-input w-full" required>
                                 <option value="">Pilih periode</option>@foreach($periods as $period)
                                     <option value="{{ $period->id }}" @selected((string) old('exam_period_id') === (string) $period->id)>
-                                {{ $period->name }} ({{ $period->code }})</option>@endforeach
+                                        {{ $period->name }} ({{ $period->code }})
+                                </option>@endforeach
                             </select></div>
                         <div class="cbt-field"><label for="subject_id" class="cbt-field-label">Mata Pelajaran</label><select
                                 id="subject_id" name="subject_id" class="cbt-input w-full" required>
                                 <option value="">Pilih mata pelajaran</option>@foreach($subjects as $subject)
                                     <option value="{{ $subject->id }}" @selected((string) old('subject_id') === (string) $subject->id)>
-                                {{ $subject->name }}</option>@endforeach
+                                        {{ $subject->name }}
+                                </option>@endforeach
                             </select></div>
                     @endif
                     <x-ui.input name="title" label="Nama Ujian" :value="$version?->title" maxlength="150" required
@@ -83,10 +85,12 @@
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <p class="font-medium">
-                            {{ $version->exam_config === null ? 'Belum dikonfigurasi' : 'Pengaturan tersimpan' }}</p>
+                            {{ $version->exam_config === null ? 'Belum dikonfigurasi' : 'Pengaturan tersimpan' }}
+                        </p>
                         @if($version->exam_config !== null)
                             <p class="cbt-muted text-sm">{{ $version->exam_config['duration_minutes'] }} menit ·
-                                {{ $version->targetClasses()->count() }} kelas</p>
+                                {{ $version->targetClasses()->count() }} kelas
+                            </p>
                         @endif
                     </div>
                     <a class="cbt-button cbt-button-secondary"
@@ -104,7 +108,26 @@
                             <p class="cbt-muted text-sm">Simpan pengaturan ujian sebelum menyusun soal.</p>
                         @endif
                     </div>
-                    <a class="cbt-button cbt-button-secondary" href="{{ route('admin.exam-packages.questions.edit',$package->id) }}">{{ $readOnly ? 'Lihat Daftar Soal' : 'Kelola Daftar Soal' }}</a>
+                    <a class="cbt-button cbt-button-secondary"
+                        href="{{ route('admin.exam-packages.questions.edit', $package->id) }}">{{ $readOnly ? 'Lihat Daftar Soal' : 'Kelola Daftar Soal' }}</a>
+                </div>
+            </x-ui.card>
+        @endif
+
+        @if($editing)
+            <x-ui.card title="Latihan Ujian">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        @if($version->practice_config !== null)
+                            <p class="font-medium">{{ $version->practiceAssignments()->count() }} soal ·
+                                {{ $version->practice_config['duration_minutes'] }} menit</p>
+                            <p class="cbt-muted text-sm">Latihan wajib sebelum ujian utama.</p>
+                        @else
+                            <p class="cbt-muted text-sm">Pengaturan latihan belum disimpan.</p>
+                        @endif
+                    </div>
+                    <a class="cbt-button cbt-button-secondary"
+                        href="{{ route('admin.exam-packages.practice.edit', $package->id) }}">{{ $readOnly ? 'Lihat Latihan' : 'Kelola Latihan' }}</a>
                 </div>
             </x-ui.card>
         @endif

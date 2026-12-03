@@ -40,6 +40,7 @@ use App\Http\Controllers\Admin\ExamPackageController;
 use App\Http\Controllers\Admin\ExamConfigurationController;
 
 use App\Http\Controllers\Admin\ExamQuestionController;
+use App\Http\Controllers\Admin\ExamPracticeController;
 /*
 |--------------------------------------------------------------------------
 | Entry Point
@@ -487,6 +488,13 @@ Route::middleware([
                     ->whereNumber('package')->name('questions.catalog');
                 Route::patch('/{package}/questions', [ExamQuestionController::class, 'update'])
                     ->whereNumber('package')->name('questions.update');
+
+                Route::get('/{package}/practice', [ExamPracticeController::class, 'edit'])
+                    ->whereNumber('package')->name('practice.edit');
+                Route::get('/{package}/practice/catalog', [ExamPracticeController::class, 'catalog'])
+                    ->whereNumber('package')->name('practice.catalog');
+                Route::patch('/{package}/practice', [ExamPracticeController::class, 'update'])
+                    ->whereNumber('package')->name('practice.update');
             });
 
         });
