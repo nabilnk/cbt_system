@@ -19,16 +19,16 @@
             </p>
         </div>
 
-        @if ($subjects->contains('is_active', true))
-
-            <a
-                href="{{ route($routePrefix.'.create') }}"
-                class="cbt-button cbt-button-primary"
-            >
-                + Buat Draft Soal
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route($routePrefix.'.import.index') }}" class="cbt-button cbt-button-secondary">
+                Import Soal
             </a>
-
-        @endif
+            @if ($subjects->contains('is_active', true))
+                <a href="{{ route($routePrefix.'.create') }}" class="cbt-button cbt-button-primary">
+                    + Buat Draft Soal
+                </a>
+            @endif
+        </div>
 
     </div>
 

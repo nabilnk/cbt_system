@@ -189,6 +189,20 @@ Status: Completed
 - [x] Manual and frontend regression
 - [x] Documentation and Git push
 
+## Batch 3.5 - Excel and Word Question Import
+- [ ] Structured XLSX and DOCX templates
+- [ ] Secure bounded OOXML parser
+- [ ] Six-type existing editor validation
+- [ ] Rich markup and embedded images
+- [ ] Shared stimulus import
+- [ ] Encrypted session-bound preview
+- [ ] All-or-nothing DB commit and media compensation
+- [ ] Replay protection and import history
+- [ ] Admin and teacher routes and views
+- [ ] SQL and manual verification
+- [ ] 25 new tests SQLite and MySQL
+- [ ] Full 280 tests SQLite and MySQL
+- [ ] Documentation and Git push
 
 ## Known Issues
 
@@ -202,8 +216,7 @@ None recorded yet.
 - Commercial product branding
 
 ## Next Batch
-Testing baseline: 255 SQLite and 255 MySQL tests passed.
-Next: Batch 3.5 - Excel and Word Question Import.
+Next: Batch 3.6 - Question Bank Integration and Testing
 
 ## Testing Baseline
 

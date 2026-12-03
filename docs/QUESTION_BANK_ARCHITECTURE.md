@@ -251,3 +251,30 @@ Target cumulative: 255 automated tests.
 - [ ] Browser dark mode and console check
 - [ ] Production build
 - [ ] Dependency and sensitive-file review
+
+## Batch 3.5 - Excel and Word Question Import
+
+QuestionImportDocument parses bounded OOXML archives.
+QuestionImportCompiler maps template rows to existing editor contracts.
+QuestionImportTemplate generates the XLSX and DOCX sample documents.
+QuestionImportService handles encrypted preview and transactional commit.
+QuestionImportController exposes staff-only index/template/preview/commit.
+
+No question, media or receipt is written during preview. Preview is a
+staff-only textual review, not a student endpoint. The original document
+is not persisted. Full media and rich preview can be viewed after commit.
+
+Limits: 25 questions, 5 MiB document, 1000 rows including header,
+40 rows/question, 500 ZIP entries, 20 MiB expanded archive, 4 MiB/entry,
+10 images and 2 MiB total original images, 4 MiB serialized preview JSON,
+15-minute preview. Existing question and image limits still apply.
+
+All results are new draft V1 questions. Existing editors and scoring
+contracts are reused. Receipt and item links provide import history.
+Admin sees own school history; teacher sees own history for effective
+assigned subjects. Same-subject shared stimuli may be defined in a file.
+
+Known limitations: no arbitrary unstructured Word parser, no native Office
+format/equation conversion, no old Office binary files or PDF, no inline
+cell images, no cross-import content deduplication, no async/large import,
+no complete media-orphan recovery, no publication workflow in this batch.

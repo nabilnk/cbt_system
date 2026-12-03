@@ -45,7 +45,7 @@ class ObjectiveQuestionService
         $mapped = $this->isMapped($type);
 
         $methods = array_map(
-            fn ($method) => $method->value,
+            fn($method) => $method->value,
             QuestionCreditMethod::forType($type)
         );
 
@@ -67,7 +67,7 @@ class ObjectiveQuestionService
             'items.*' => [
                 'required',
                 $mapped ? 'array:content,target'
-                    : 'array:content,correct',
+                : 'array:content,correct',
             ],
 
             'items.*.content' => [
@@ -91,8 +91,8 @@ class ObjectiveQuestionService
                     'list',
                     'min:2',
                     $type === QuestionType::Categorical
-                        ? 'max:5'
-                        : 'max:15',
+                    ? 'max:5'
+                    : 'max:15',
                 ]
                 : ['missing'],
 
@@ -175,7 +175,7 @@ class ObjectiveQuestionService
 
             $seenContents[] = $normalized;
 
-            if (! $mapped) {
+            if (!$mapped) {
                 $item['correct'] = (bool) $item['correct'];
 
                 if ($item['correct']) {
@@ -191,7 +191,7 @@ class ObjectiveQuestionService
                 $this->invalid(
                     'items',
                     'Pilihan ganda harus memiliki tepat satu '
-                    .'jawaban benar.'
+                    . 'jawaban benar.'
                 );
             }
         }
@@ -204,7 +204,7 @@ class ObjectiveQuestionService
                 $this->invalid(
                     'items',
                     'PG kompleks harus memiliki minimal satu '
-                    .'jawaban benar dan satu jawaban salah.'
+                    . 'jawaban benar dan satu jawaban salah.'
                 );
             }
         }
@@ -237,7 +237,7 @@ class ObjectiveQuestionService
                 $targetIndex = (int) $item['target'];
 
                 if (
-                    ! array_key_exists(
+                    !array_key_exists(
                         $targetIndex,
                         $data['targets']
                     )
@@ -273,6 +273,11 @@ class ObjectiveQuestionService
         return $data;
     }
 
+    public function validateForImport(QuestionType $type, array $input): void
+    {
+        $this->validateContent($type, $input);
+    }
+
     public function save(
         User $actor,
         int $questionId,
@@ -290,10 +295,7 @@ class ObjectiveQuestionService
             $actor,
             $questionId,
             (int) $reference['version_id'],
-            function (
-                Question $question,
-                QuestionVersion $version
-            ) use ($input) {
+            function (Question $question, QuestionVersion $version) use ($input) {
                 $type = $question->type;
 
                 $data = $this->validateContent(
@@ -363,10 +365,12 @@ class ObjectiveQuestionService
                     'target_keys' => $targetKeys,
                 ];
 
-                $version->scoring_config = array_merge([
-                    'schema_version' => 1,
-                    'method' => $data['method'],
-                ], $mapped
+                $version->scoring_config = array_merge(
+                    [
+                        'schema_version' => 1,
+                        'method' => $data['method'],
+                    ],
+                    $mapped
                     ? ['correct_pairs' => $correctPairs]
                     : ['correct_option_keys' => $correctKeys]
                 );
@@ -403,8 +407,8 @@ class ObjectiveQuestionService
 
         abort_unless(
             $type->usesOptions()
-                && (int) $version->question_id
-                    === (int) $question->id,
+            && (int) $version->question_id
+            === (int) $question->id,
             404
         );
 
@@ -431,14 +435,14 @@ class ObjectiveQuestionService
         foreach ($items as $item) {
             if ($mapped) {
                 $correctTarget = $scoring['correct_pairs']
-                    [$item->option_key] ?? '';
+                [$item->option_key] ?? '';
 
                 $rows[] = [
                     'content' => $item->content,
                     'target' =>
                         isset($targetIndexes[$correctTarget])
-                            ? (string) $targetIndexes[$correctTarget]
-                            : '',
+                        ? (string) $targetIndexes[$correctTarget]
+                        : '',
                 ];
             } else {
                 $rows[] = [

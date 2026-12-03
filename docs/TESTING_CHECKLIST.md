@@ -308,3 +308,20 @@ Target cumulative tests: 230.
 - [ ] Full MySQL 230 passed
 - [ ] SQL and Tinker verification
 - [ ] Manual UI regression and production build
+## Batch 3.5 - Question Import Testing
+QuestionImportTest: 25 tests.
+Cover template roundtrip; all six scoring contracts; no persistence
+on preview; invalid header, formulas, numeric cells, archive and XML
+security; question field and row limits; invalid answer/rubric config;
+shared stimulus and markup; embedded images from both formats;
+invalid images and direct media IDs; expiration, replay, session and actor
+binding; teacher access/revocation, cross-school/student authorization;
+transaction and media rollback; protected payload and HTML escaping.
+Target cumulative tests: 280 on SQLite and MySQL.
+
+- [ ] Filtered tests SQLite and MySQL
+- [ ] Full regression SQLite and MySQL
+- [ ] Real Excel and Word manual verification
+- [ ] Media and shared stimulus manual verification
+- [ ] Authorization, history, UI review
+- [ ] Production build and dependency audit

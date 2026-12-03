@@ -795,3 +795,33 @@ Share only within the same school and subject.
 Teachers select their own stimuli or keep the attached snapshot.
 Administrators may attach any stimulus in the same school and subject.
 Future exam packages reference explicit published versions and preserve their stimulus/media snapshots.
+
+## ADR-061 - Structured Excel and Word Question Import
+Status: Accepted
+Both formats use a three-column question/field/value template.
+One active authorized subject per file. All six question types.
+Native OOXML subset only; do not execute formulas, extract ZIP paths,
+resolve external relationships or accept macro/embedded objects.
+Use existing content validators and explicit text cells for templates.
+Rich markup is limited to the Batch 3.4 grammar. Native Office layout
+is not reproduced; unsupported structures are rejected.
+
+## ADR-062 - Import Preview and Atomic Commit
+Status: Accepted
+Validate without persistent question/media writes. Store a bounded,
+encrypted preview for 15 minutes, bound to tenant, actor, role and session.
+Recheck permissions and content during commit under school lock.
+Insert all drafts, stimuli, media metadata and receipts in one DB transaction.
+Track disk writes and compensate on rollback if no committed reference exists.
+Unique receipt token prevents replay even with stale cache. No outer
+transaction retry for filesystem side effects. Crash orphan reconciliation
+remains future work. Re-upload with new token may create duplicates.
+
+## ADR-063 - Import Image and Stimulus Handling
+Status: Accepted
+Accept embedded PNG/JPEG from supported Word inline drawings and Excel
+cell-anchored pictures. Reuse GD encoder and private storage authorization.
+Never accept database image IDs from documents. Bind images to the new
+question and share immutable stimulus snapshots within a file by local key.
+Text/image order is represented by rich markup with appended image blocks.
+No automatic native formatting or equation conversion in this version.

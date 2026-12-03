@@ -36,7 +36,7 @@ class QuestionMediaService
 
     private function encode(UploadedFile $file): array
     {
-        if (! $file->isValid() || $file->getSize() > 2 * 1024 * 1024) {
+        if (!$file->isValid() || $file->getSize() > 2 * 1024 * 1024) {
             $this->invalid('Ukuran gambar maksimal 2 MB.');
         }
         $raw = file_get_contents($file->getRealPath());
@@ -44,14 +44,14 @@ class QuestionMediaService
             $this->invalid('Ukuran gambar maksimal 2 MB.');
         }
         $info = @getimagesizefromstring($raw);
-        if ($info === false || ! in_array($info[2], [IMAGETYPE_PNG, IMAGETYPE_JPEG], true)) {
+        if ($info === false || !in_array($info[2], [IMAGETYPE_PNG, IMAGETYPE_JPEG], true)) {
             $this->invalid('Gunakan gambar PNG atau JPEG yang valid.');
         }
         [$width, $height, $type] = $info;
         if ($width < 1 || $height < 1 || $width > 2400 || $height > 2400 || $width * $height > 4000000) {
             $this->invalid('Dimensi gambar maksimal 2400 piksel per sisi dan 4 juta piksel total.');
         }
-        if (! extension_loaded('gd')) {
+        if (!extension_loaded('gd')) {
             throw new \RuntimeException('PHP GD extension is required.');
         }
         try {
@@ -59,51 +59,71 @@ class QuestionMediaService
         } catch (\ValueError) {
             $this->invalid('Gambar tidak dapat dibaca.');
         }
-        if ($image === false) { $this->invalid('Gambar tidak dapat dibaca.'); }
+        if ($image === false) {
+            $this->invalid('Gambar tidak dapat dibaca.');
+        }
         ob_start();
         try {
             if ($type === IMAGETYPE_PNG) {
                 imagealphablending($image, false);
                 imagesavealpha($image, true);
                 $ok = imagepng($image, null, 6);
-                $mime = 'image/png'; $extension = 'png';
+                $mime = 'image/png';
+                $extension = 'png';
             } else {
                 $ok = imagejpeg($image, null, 90);
-                $mime = 'image/jpeg'; $extension = 'jpg';
+                $mime = 'image/jpeg';
+                $extension = 'jpg';
             }
             $bytes = (string) ob_get_contents();
         } finally {
             ob_end_clean();
             imagedestroy($image);
         }
-        if (! $ok || $bytes === '' || strlen($bytes) > 6 * 1024 * 1024) {
+        if (!$ok || $bytes === '' || strlen($bytes) > 6 * 1024 * 1024) {
             $this->invalid('Gambar hasil pemrosesan terlalu besar atau tidak valid.');
         }
         return compact('bytes', 'mime', 'extension', 'width', 'height');
     }
 
-    public function upload(User $actor, int $id, int $versionId, UploadedFile $file): void
+    public function validateImportImage(UploadedFile $file): void
+    {
+        $this->encode($file);
+    }
+
+    public function upload(User $actor, int $id, int $versionId, UploadedFile $file, ?callable $trackPath = null): QuestionMedia
     {
         // Authorize before decoding the image; recheck inside the locked transaction.
         $question = $this->bank->find($actor, $id);
         $version = $question->latestVersion;
         abort_unless($version !== null, 404);
-        if (! $version->isDraft() || (int) $version->id !== $versionId) {
+        if (!$version->isDraft() || (int) $version->id !== $versionId) {
             throw ValidationException::withMessages(['version_id' => 'Versi soal tidak dapat diubah.']);
         }
         $this->rich->requireReady($version);
-        if ($this->files($question)->count() >= 20) { $this->invalid('Maksimal 20 gambar per soal.'); }
+        if ($this->files($question)->count() >= 20) {
+            $this->invalid('Maksimal 20 gambar per soal.');
+        }
         $encoded = $this->encode($file);
-        $path = 'cbt-question-media/'.$question->school_id.'/'.Str::uuid().'.'.$encoded['extension'];
+        $path = 'cbt-question-media/' . $question->school_id . '/' . Str::uuid() . '.' . $encoded['extension'];
         $disk = Storage::disk('question_media');
+        $created = null;
         try {
-            if (! $disk->put($path, $encoded['bytes'])) {
+            if (!$disk->put($path, $encoded['bytes'])) {
                 throw new \RuntimeException('Unable to store question image.');
             }
-            $this->bank->mutateDraft($actor, $id, $versionId,
-                function (Question $question, QuestionVersion $version) use ($actor, $encoded, $path) {
+            if ($trackPath !== null) {
+                $trackPath($path);
+            }
+            $this->bank->mutateDraft(
+                $actor,
+                $id,
+                $versionId,
+                function (Question $question, QuestionVersion $version) use ($actor, $encoded, $path, &$created) {
                     $this->rich->requireReady($version);
-                    if ($this->files($question)->count() >= 20) { $this->invalid('Maksimal 20 gambar per soal.'); }
+                    if ($this->files($question)->count() >= 20) {
+                        $this->invalid('Maksimal 20 gambar per soal.');
+                    }
                     $media = new QuestionMedia();
                     $media->school_id = $question->school_id;
                     $media->subject_id = $question->subject_id;
@@ -115,11 +135,17 @@ class QuestionMediaService
                     $media->width = $encoded['width'];
                     $media->height = $encoded['height'];
                     $media->save();
+                    $created = $media;
                 }
             );
+            return $created;
         } catch (Throwable $e) {
             // Compensating cleanup; disk + DB cannot share an atomic transaction.
-            try { $disk->delete($path); } catch (Throwable $cleanup) { report($cleanup); }
+            try {
+                $disk->delete($path);
+            } catch (Throwable $cleanup) {
+                report($cleanup);
+            }
             throw $e;
         }
     }
@@ -130,7 +156,7 @@ class QuestionMediaService
         $media = QuestionMedia::query()->where('school_id', $question->school_id)
             ->where('subject_id', $question->subject_id)->findOrFail($mediaId);
         $allowed = (int) $media->origin_question_id === (int) $question->id;
-        if (! $allowed) {
+        if (!$allowed) {
             $stimulus = $question->latestVersion?->stimulus;
             if ($stimulus?->rich_source !== null) {
                 $ids = $this->documents->parse($stimulus->rich_source)['media_ids'];

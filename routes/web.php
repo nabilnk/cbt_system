@@ -28,6 +28,8 @@ use App\Http\Controllers\ObjectiveQuestionController;
 
 use App\Http\Controllers\WrittenQuestionController;
 use App\Http\Controllers\RichQuestionController;
+
+use App\Http\Controllers\QuestionImportController;
 /*
 |--------------------------------------------------------------------------
 | Entry Point
@@ -432,6 +434,14 @@ Route::middleware([
                     Route::patch('/{question}/stimulus', [RichQuestionController::class, 'updateStimulus'])
                         ->whereNumber('question')->name('stimulus.update');
 
+                    Route::get('/import', [QuestionImportController::class, 'index'])->name('import.index');
+                    Route::get('/import/template/{format}', [QuestionImportController::class, 'template'])
+                        ->where('format', 'xlsx|docx')->name('import.template');
+                    Route::post('/import/preview', [QuestionImportController::class, 'preview'])
+                        ->middleware('throttle:10,1')->name('import.preview');
+                    Route::post('/import/commit', [QuestionImportController::class, 'commit'])
+                        ->middleware('throttle:5,1')->name('import.commit');
+
                 });
 
         });
@@ -511,6 +521,14 @@ Route::middleware([
                         ->whereNumber('question')->name('stimuli.store');
                     Route::patch('/{question}/stimulus', [RichQuestionController::class, 'updateStimulus'])
                         ->whereNumber('question')->name('stimulus.update');
+
+                    Route::get('/import', [QuestionImportController::class, 'index'])->name('import.index');
+                    Route::get('/import/template/{format}', [QuestionImportController::class, 'template'])
+                        ->where('format', 'xlsx|docx')->name('import.template');
+                    Route::post('/import/preview', [QuestionImportController::class, 'preview'])
+                        ->middleware('throttle:10,1')->name('import.preview');
+                    Route::post('/import/commit', [QuestionImportController::class, 'commit'])
+                        ->middleware('throttle:5,1')->name('import.commit');
                 });
 
         });

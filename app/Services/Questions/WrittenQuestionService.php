@@ -14,7 +14,8 @@ class WrittenQuestionService
     public function __construct(
         private readonly QuestionBankService $bank,
         private readonly WrittenCreditService $credit
-    ) {}
+    ) {
+    }
 
     private function invalid(string $field, string $message): never
     {
@@ -46,9 +47,26 @@ class WrittenQuestionService
                 'criteria.*.max_points' => ['required', 'integer', 'min:1', 'max:100'],
             ];
         }
-        foreach (['school_id', 'subject_id', 'question_id', 'created_by', 'type', 'status',
-            'published_at', 'version_number', 'response_config', 'scoring_config', 'options',
-            'stimulus_id', 'title', 'competency', 'tags', 'method', 'items', 'targets'] as $field) {
+        foreach ([
+            'school_id',
+            'subject_id',
+            'question_id',
+            'created_by',
+            'type',
+            'status',
+            'published_at',
+            'version_number',
+            'response_config',
+            'scoring_config',
+            'options',
+            'stimulus_id',
+            'title',
+            'competency',
+            'tags',
+            'method',
+            'items',
+            'targets'
+        ] as $field) {
             $rules[$field] = ['missing'];
         }
         $data = Validator::make($input, $rules, [
@@ -90,11 +108,15 @@ class WrittenQuestionService
             $alternatives[] = ['text' => $text, 'credit_percent' => $percent];
             $hasFullCredit = $hasFullCredit || $percent === 100;
         }
-        if (! $hasFullCredit) {
+        if (!$hasFullCredit) {
             $this->invalid('alternatives', 'Minimal satu jawaban harus memiliki kredit 100%.');
         }
-        return ['schema_version' => 1, 'method' => 'accepted_answers',
-            'case_sensitive' => $caseSensitive, 'accepted_answers' => $alternatives];
+        return [
+            'schema_version' => 1,
+            'method' => 'accepted_answers',
+            'case_sensitive' => $caseSensitive,
+            'accepted_answers' => $alternatives
+        ];
     }
 
     private function essayConfiguration(array $data): array
@@ -108,12 +130,29 @@ class WrittenQuestionService
                 $this->invalid("criteria.$index.description", 'Kriteria penilaian tidak boleh kosong atau duplikat.');
             }
             $seen[] = $normalized;
-            $criteria[] = ['key' => sprintf('criterion_%02d', $index + 1),
-                'description' => $description, 'max_points' => (int) $criterion['max_points']];
+            $criteria[] = [
+                'key' => sprintf('criterion_%02d', $index + 1),
+                'description' => $description,
+                'max_points' => (int) $criterion['max_points']
+            ];
         }
         $guidance = trim($data['guidance'] ?? '');
-        return ['schema_version' => 1, 'method' => 'manual_rubric',
-            'guidance' => $guidance === '' ? null : $guidance, 'criteria' => $criteria];
+        return [
+            'schema_version' => 1,
+            'method' => 'manual_rubric',
+            'guidance' => $guidance === '' ? null : $guidance,
+            'criteria' => $criteria
+        ];
+    }
+
+    public function validateForImport(QuestionType $type, array $input): void
+    {
+        $data = $this->validateContent($type, $input);
+        if ($type === QuestionType::ShortAnswer) {
+            $this->shortConfiguration($data);
+        } else {
+            $this->essayConfiguration($data);
+        }
     }
 
     public function save(User $actor, int $questionId, array $input): Question
@@ -122,7 +161,9 @@ class WrittenQuestionService
             'version_id' => ['required', 'integer', 'min:1'],
         ])->validate();
         return $this->bank->mutateDraft(
-            $actor, $questionId, (int) $reference['version_id'],
+            $actor,
+            $questionId,
+            (int) $reference['version_id'],
             function (Question $question, QuestionVersion $version) use ($input) {
                 $type = $question->type;
                 $data = $this->validateContent($type, $input);
@@ -130,7 +171,8 @@ class WrittenQuestionService
                 $scoring = $short ? $this->shortConfiguration($data) : $this->essayConfiguration($data);
                 $version->prompt = $data['prompt'];
                 $version->response_config = [
-                    'schema_version' => 1, 'type' => $type->value,
+                    'schema_version' => 1,
+                    'type' => $type->value,
                     'max_length' => $short ? WrittenCreditService::SHORT_MAX_LENGTH : WrittenCreditService::ESSAY_MAX_LENGTH,
                 ];
                 $version->scoring_config = $scoring;
@@ -152,13 +194,17 @@ class WrittenQuestionService
         if ($short && $alternatives === []) {
             $alternatives = [['text' => '', 'credit_percent' => 100]];
         }
-        if (! $short && $criteria === []) {
+        if (!$short && $criteria === []) {
             $criteria = [['description' => '', 'max_points' => 10]];
         }
-        return ['type' => $type->value, 'version_id' => $version->id,
+        return [
+            'type' => $type->value,
+            'version_id' => $version->id,
             'prompt' => $version->prompt ?? '',
             'case_sensitive' => ($scoring['case_sensitive'] ?? false) ? '1' : '0',
-            'alternatives' => $alternatives, 'guidance' => $scoring['guidance'] ?? '',
-            'criteria' => $criteria];
+            'alternatives' => $alternatives,
+            'guidance' => $scoring['guidance'] ?? '',
+            'criteria' => $criteria
+        ];
     }
 }

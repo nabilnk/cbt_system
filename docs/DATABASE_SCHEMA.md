@@ -359,3 +359,16 @@ question_media:
 - Immutable encoded PNG/JPEG files on the private question_media disk.
 - Origin question images may be referenced by a stimulus shared with other same-subject questions.
 - References are validated at the application layer; JSON/source references are not database foreign keys.
+
+## question_imports
+
+Successful question import receipt: id, school_id, subject_id,
+actor_id, token (unique UUID), format (xlsx/docx), question_count,
+created_at, updated_at. Composite foreign keys protect tenant ownership.
+Preview data is not stored in this table.
+
+## question_import_items
+
+id, school_id, subject_id, question_import_id, question_id (unique).
+Composite foreign keys enforce consistent school and subject for the
+receipt and imported question. Restrictive deletes preserve audit history.
