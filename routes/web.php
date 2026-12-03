@@ -36,6 +36,8 @@ use App\Http\Middleware\RequireQuestionRevision;
 
 use App\Http\Controllers\Admin\ExamPeriodController;
 use App\Http\Controllers\Admin\ExamPackageController;
+
+use App\Http\Controllers\Admin\ExamConfigurationController;
 /*
 |--------------------------------------------------------------------------
 | Entry Point
@@ -472,9 +474,13 @@ Route::middleware([
                 Route::post('/', [ExamPackageController::class, 'store'])->name('store');
                 Route::get('/{package}/edit', [ExamPackageController::class, 'edit'])->whereNumber('package')->name('edit');
                 Route::patch('/{package}', [ExamPackageController::class, 'update'])->whereNumber('package')->name('update');
+                Route::get('/{package}/configuration', [ExamConfigurationController::class, 'edit'])
+                    ->whereNumber('package')->name('configuration.edit');
+                Route::patch('/{package}/configuration', [ExamConfigurationController::class, 'update'])
+                    ->whereNumber('package')->name('configuration.update');
             });
 
-    });
+        });
 
     // Teacher Portal
     Route::prefix('guru')

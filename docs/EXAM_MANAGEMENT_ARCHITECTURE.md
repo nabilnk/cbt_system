@@ -11,3 +11,15 @@ ExamFoundationService validates and serializes all mutations under a school row 
 Future integration: class targets, rules/weights, question selection, practice, session ordering, enrollment, supervisors, tokens, publication, and participant delivery. VN/IRT method and scale remain separate and subject to confirmation. No exam attempt or actual scoring is implemented in Batch 4.1.
 
 Limitations: master-data deletion is protected at DB constraint level; friendly deletion guards and calendar-change governance need integration. Same-school writes are serialized; real concurrency/load tests remain pending. Archive restoration and nonempty archive lifecycle are not implemented. No manual QA result is inferred from automated tests.
+
+## Batch 4.2 - Exam Package Configuration
+
+Exam configuration is version-scoped. exam_versions.exam_config stores schema v1; exam_version_classes stores version-specific class targets. An unconfigured draft has null config and no targets. Class targets must be active and match school and period academic year at write time. Eligibility is revalidated at package publication and enrollment; no participants are enrolled yet.
+
+ExamFoundationService::mutateDraft shares school lock, fresh admin authorization, latest draft ID and revision check with metadata updates. ExamConfigurationService validates fields, replaces target rows and assigns config in one transaction. Any successful mutation increments draft_revision once.
+
+Submit modes: flexible, minimum (strictly below duration), blocking. Navigation: free or sequential forward-only. Regular weights: equal, by_type (six integer percentages sum 100), per_question (assignment pending). Response-based mode has no manual weights or operational formula. No final scoring algorithm implemented.
+
+Randomization settings are for attempt ordering. show_result permits access only after authorized release. Fullscreen, desktop-only and single active device are fixed policies. Tolerance 0–20 means allowed unique violations before blocking. Actual enforcement, deduplication and attempt lifecycle are pending.
+
+Publication still unavailable. Selected question types and weights must be reconciled before publication. Target IDs do not freeze class membership or display labels; enrollment and class snapshot policy are deferred.

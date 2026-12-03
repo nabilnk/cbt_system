@@ -388,3 +388,8 @@ exam_periods: school_id, academic_year_id, semester_id, code, name, starts_on, e
 exam_packages: school_id, exam_period_id, subject_id, created_by, timestamps. Composite school-scoped FKs; identity immutable via application.
 exam_versions: school_id, exam_package_id, created_by, version_number, status, title, description, draft_revision, published_at, timestamps. Unique (exam_package_id, version_number), composite school-scoped FKs.
 All referenced records use restrictive deletion. All dates in exam_periods represent school-local calendar dates. Actual session/attempt timestamps will be modeled separately.
+
+## Batch 4.2 - Exam Configuration
+- exam_versions.exam_config: nullable JSON schema v1.
+- exam_version_classes: school_id, exam_version_id, school_class_id; PK (exam_version_id, school_class_id), composite restrictive FKs to exam_versions and school_classes. Year compatibility enforced by service under school lock.
+- No existing table dropped; no question/scoring schema changes.

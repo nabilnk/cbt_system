@@ -225,6 +225,17 @@ Batch 4.1 - Exam Period and Exam Foundation
 - [ ] Manual QA (pending until performed)
 - [ ] Documentation and Git push
 
+## Batch 4.2 - Exam Package Configuration
+- [ ] ExamConfigurationTest: 25 SQLite tests passed
+- [ ] ExamConfigurationTest: 25 MySQL tests passed
+- [ ] ExamFoundationTest regression: 25 passed
+- [ ] Full SQLite: 355 passed
+- [ ] Full MySQL: 355 passed
+- [ ] SQL cross-school/year verification
+- [ ] Frontend build
+- [ ] Manual QA Batch 4.2 (mark only if actually performed)
+- [ ] Documentation and Git push
+
 ## Known Issues
 
 None recorded yet.
@@ -236,9 +247,10 @@ None recorded yet.
 - Production infrastructure
 - Commercial product branding
 
-## Next Batch
-Next: Batch 4.2 - Exam Package Configuration.
 
+Manual QA debt: Batch 3.6 and 4.1 remain pending. Batch 4.2 manual status must reflect actual execution. Automated pass is not production acceptance.
+## Next Batch
+Next: Batch 4.3 - Question Assignment & Exam Versioning.
 ## Testing Baseline
 
 - SQLite: 157 automated tests passed

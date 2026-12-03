@@ -99,14 +99,16 @@ return [
             [
                 'label' => 'Periode Ujian',
                 'icon' => 'calendar',
-                'route' => null,
-                'roles' => ['admin', 'teacher'],
+                'route' => 'admin.exam-periods.index',
+                'active' => 'admin.exam-periods.*',
+                'roles' => ['admin'],
             ],
             [
-                'label' => 'Ujian',
+                'label' => 'Paket Ujian',
                 'icon' => 'clipboard',
-                'route' => null,
-                'roles' => ['admin', 'teacher'],
+                'route' => 'admin.exam-packages.index',
+                'active' => 'admin.exam-packages.*',
+                'roles' => ['admin'],
             ],
             [
                 'label' => 'Sesi Ujian',

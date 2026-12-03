@@ -856,3 +856,15 @@ Separate immutable exam package identity from versioned metadata. Create draft V
 ## ADR-069 - Exam Mutation Authorization and Concurrency
 Status: Accepted
 Admin-only exam foundation. Reuse school-wide lock and fresh actor authorization. Validate revision counter for period writes and version/revision pair for package writes. Keep teacher access scoped to later class/session assignment design.
+\
+## ADR-070 - Versioned Exam Configuration and Class Targets
+Status: Accepted
+Store validated exam configuration on the draft version and class targets in a tenant-bound pivot. No enrollment until session setup. Preserve shared optimistic revision and transactional authorization.
+
+## ADR-071 - Timer, Navigation and Security Configuration
+Status: Accepted
+Separate submission mode from navigation mode and multi-exam order. Store fixed fullscreen/device policy and configurable tolerance; enforce only through server-authoritative attempt lifecycle in later phases.
+
+## ADR-072 - Scoring Mode Separation
+Status: Accepted
+Support regular equal/type/item weights. Response-based mode stores intent only; no manual difficulty weights or unvalidated VN/IRT formula. Require validated final method before production scoring.
