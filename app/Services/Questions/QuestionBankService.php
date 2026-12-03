@@ -27,7 +27,7 @@ class QuestionBankService
     {
         abort_unless(
             $actor->canAccessSchool()
-                && ($actor->isAdmin() || $actor->isTeacher()),
+            && ($actor->isAdmin() || $actor->isTeacher()),
             403
         );
 
@@ -43,10 +43,7 @@ class QuestionBankService
         User $actor,
         Closure $callback
     ): mixed {
-        return DB::transaction(function () use (
-            $actor,
-            $callback
-        ) {
+        return DB::transaction(function () use ($actor, $callback) {
             $school = School::query()
                 ->lockForUpdate()
                 ->findOrFail($actor->school_id);
@@ -135,11 +132,11 @@ class QuestionBankService
                 $subject = $this->availableSubjects($actor)
                     ->find((int) $data['subject_id']);
 
-                if (! $subject) {
+                if (!$subject) {
                     throw ValidationException::withMessages([
                         'subject_id' =>
                             'Mata pelajaran tidak tersedia '
-                            .'atau tidak dapat Anda akses.',
+                            . 'atau tidak dapat Anda akses.',
                     ]);
                 }
 
@@ -199,11 +196,11 @@ class QuestionBankService
                     ->lockForUpdate()
                     ->firstOrFail();
 
-                if (! $version->isDraft()) {
+                if (!$version->isDraft()) {
                     throw ValidationException::withMessages([
                         'question' =>
                             'Versi yang telah dipublikasikan '
-                            .'tidak dapat diubah.',
+                            . 'tidak dapat diubah.',
                     ]);
                 }
 
@@ -217,6 +214,51 @@ class QuestionBankService
                 $question->touch();
 
                 return $question->load('latestVersion');
+            }
+        );
+    }
+
+    public function mutateDraft(
+        User $actor,
+        int $id,
+        int $expectedVersionId,
+        Closure $callback
+    ): Question {
+        return $this->mutate(
+            $actor,
+            function (User $actor) use ($id, $expectedVersionId, $callback) {
+                $question = $this->find($actor, $id);
+
+                $version = $question->versions()
+                    ->orderByDesc('version_number')
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                if (!$version->isDraft()) {
+                    throw ValidationException::withMessages([
+                        'question' =>
+                            'Versi yang telah dipublikasikan '
+                            . 'tidak dapat diubah.',
+                    ]);
+                }
+
+                if ((int) $version->id !== $expectedVersionId) {
+                    throw ValidationException::withMessages([
+                        'version_id' =>
+                            'Versi soal telah berubah. '
+                            . 'Muat ulang halaman sebelum menyimpan.',
+                    ]);
+                }
+
+                $callback($question, $version);
+
+                $question->touch();
+
+                return $question->load([
+                    'subject',
+                    'creator',
+                    'latestVersion.options',
+                ]);
             }
         );
     }

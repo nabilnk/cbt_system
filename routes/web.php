@@ -24,6 +24,8 @@ use App\Http\Controllers\Teacher\StudentController as TeacherStudentController;
 
 use App\Http\Controllers\QuestionBankController;
 
+use App\Http\Controllers\ObjectiveQuestionController;
+
 /*
 |--------------------------------------------------------------------------
 | Entry Point
@@ -405,6 +407,11 @@ Route::middleware([
                         'update',
                     ])->whereNumber('question')->name('update');
 
+                    Route::patch('/{question}/objective', [
+                        ObjectiveQuestionController::class,
+                        'update',
+                    ])->whereNumber('question')->name('objective.update');
+
                 });
 
         });
@@ -462,6 +469,10 @@ Route::middleware([
                         'update',
                     ])->whereNumber('question')->name('update');
 
+                    Route::patch('/{question}/objective', [
+                        ObjectiveQuestionController::class,
+                        'update',
+                    ])->whereNumber('question')->name('objective.update');
                 });
 
         });

@@ -245,3 +245,48 @@ Coverage:
 - Private scoring serialization
 
 Target cumulative automated tests: 180
+
+## Batch 3.2 - Objective Question Editor Testing
+
+ObjectiveQuestionEditorTest: 25 test cases.
+
+Coverage:
+
+- Single choice persistence and editor reload
+- Multiple choice proportional credit
+- Categorical question persistence and credit
+- Matching question persistence and credit
+- Distractor support
+- All or Nothing scoring
+- Half Credit scoring
+- Empty answer handling
+- Transactional option replacement
+- Answer key cardinality validation
+- Duplicate and blank content rejection
+- Unsupported credit method rejection
+- Invalid list structure rejection
+- Invalid target rejection
+- Duplicate matching pair rejection
+- Protected field validation
+- Existing data preservation on validation failure
+- Published version protection
+- Outdated version ID rejection
+- Teacher ownership authorization
+- Teacher assignment revocation
+- School isolation
+- Student access rejection
+- Unsupported question type rejection
+- Invalid answer structure rejection
+- Inconsistent scoring configuration rejection
+- Transaction rollback
+
+Target cumulative automated tests: 205
+
+Acceptance checklist:
+
+- [ ] ObjectiveQuestionEditorTest passed
+- [ ] SQLite regression tests passed
+- [ ] MySQL regression tests passed
+- [ ] Browser manual testing passed
+- [ ] Frontend build passed
+- [ ] Client-facing interface reviewed

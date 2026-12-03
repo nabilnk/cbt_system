@@ -10,6 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use App\Services\Questions\ObjectiveQuestionService;
 
 class QuestionBankController extends Controller
 {
@@ -67,13 +68,13 @@ class QuestionBankController extends Controller
 
             ->when(
                 $subjectId !== null,
-                fn ($query) => $query
+                fn($query) => $query
                     ->where('subject_id', $subjectId)
             )
 
             ->when(
                 $type !== '',
-                fn ($query) => $query
+                fn($query) => $query
                     ->where('type', $type)
             )
 
@@ -89,12 +90,12 @@ class QuestionBankController extends Controller
                                         ->where(
                                             'title',
                                             'like',
-                                            '%'.$search.'%'
+                                            '%' . $search . '%'
                                         )
                                         ->orWhere(
                                             'competency',
                                             'like',
-                                            '%'.$search.'%'
+                                            '%' . $search . '%'
                                         );
                                 }
                             );
@@ -157,7 +158,7 @@ class QuestionBankController extends Controller
 
         return redirect()
             ->route(
-                $this->routePrefix($actor).'.edit',
+                $this->routePrefix($actor) . '.edit',
                 $question->id
             )
             ->with('success', 'Draft soal berhasil dibuat.');
@@ -165,7 +166,8 @@ class QuestionBankController extends Controller
 
     public function edit(
         Request $request,
-        int $question
+        int $question,
+        ObjectiveQuestionService $editor
     ): View {
         $actor = $request->user();
 
@@ -174,15 +176,20 @@ class QuestionBankController extends Controller
             $question
         );
 
-        abort_unless(
-            $record->latestVersion !== null,
-            404
-        );
+        $version = $record->latestVersion;
+
+        abort_unless($version !== null, 404);
+
+        $objectiveData = $record->type->usesOptions()
+            && $version->isDraft()
+            ? $editor->editorData($record, $version)
+            : null;
 
         return view('question-bank.form', [
             'question' => $record,
-            'version' => $record->latestVersion,
+            'version' => $version,
             'routePrefix' => $this->routePrefix($actor),
+            'objectiveData' => $objectiveData,
         ]);
     }
 
@@ -200,7 +207,7 @@ class QuestionBankController extends Controller
 
         return redirect()
             ->route(
-                $this->routePrefix($actor).'.edit',
+                $this->routePrefix($actor) . '.edit',
                 $question
             )
             ->with(

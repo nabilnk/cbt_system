@@ -6,7 +6,7 @@ Phase 3 - Question Bank and Question Import
 
 ## Current Batch
 
-Batch 3.1 - Question Bank Architecture and Data Model
+Batch 3.2 - Objective Question Editor
 
 ## Batch 1.1 Checklist
 
@@ -137,6 +137,31 @@ Status: Completed
 - [ ] SQLite automated testing
 - [ ] MySQL automated testing
 
+## Batch 3.2 Checklist
+
+- [ ] QuestionCreditMethod enum
+- [ ] ObjectiveQuestionService
+- [ ] ObjectiveCreditService
+- [ ] ObjectiveQuestionController
+- [ ] Draft mutation authorization
+- [ ] Version ID protection
+- [ ] Objective editor Blade partial
+- [ ] Alpine.js editor component
+- [ ] Single choice editor
+- [ ] Multiple choice editor
+- [ ] Categorical question editor
+- [ ] Matching question editor
+- [ ] Dynamic item and target management
+- [ ] Answer key validation
+- [ ] Credit configuration
+- [ ] Participant-style preview
+- [ ] Database verification
+- [ ] Client-facing UI cleanup
+- [ ] Manual testing
+- [ ] SQLite automated testing
+- [ ] MySQL automated testing
+- [ ] Documentation and Git push
+
 
 ## Known Issues
 
@@ -151,7 +176,7 @@ None recorded yet.
 
 ## Next Batch
 
-Batch 3.2 - Objective Question Editor
+Batch 3.3 - Short Answer, Essay and Scoring Configuration
 
 ## Testing Baseline
 

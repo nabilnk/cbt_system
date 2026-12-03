@@ -659,3 +659,77 @@ by published question versions.
 
 Question and stimulus media management
 will be introduced in Batch 3.4.
+
+## ADR-049 - Objective Question Editor
+
+Status: Accepted
+
+Use one objective question service for single choice,
+multiple choice, categorical and matching questions.
+
+Validate content based on the question identity type.
+
+Generate option keys server-side.
+
+Replace draft options inside a database transaction.
+
+Do not modify published question versions.
+
+## ADR-050 - Objective Answer Credit
+
+Status: Accepted
+
+Evaluate objective answers through ObjectiveCreditService.
+
+All or Nothing:
+Return 1 only for a fully correct answer.
+
+Proportional:
+For multiple choice, calculate the difference between
+the true-positive and false-positive proportions.
+
+Clamp the result to the range 0 through 1.
+
+For categorical and matching questions,
+divide correctly mapped items by the total item count.
+
+Half Credit:
+Return 1 for fully correct answers.
+Return 0.5 for incomplete answers with a proportional
+credit of at least 0.5.
+Otherwise return 0.
+
+Reject malformed answer structures and invalid option keys.
+
+Objective answer credit is separate from final exam scoring.
+
+The VN/IRT algorithm remains pending client confirmation.
+
+## ADR-051 - Objective Editor Version Protection
+
+Status: Accepted
+
+Require the expected question version ID for
+objective question mutations.
+
+Reject mutations against published versions
+and outdated version IDs.
+
+Same-version concurrent editing remains
+a known limitation.
+
+## ADR-052 - Client-Facing Interface Content
+
+Status: Accepted
+
+Keep client-facing interface content concise,
+professional and relevant to user tasks.
+
+Do not display development phase names,
+batch numbers, internal implementation notes,
+or development roadmap placeholders.
+
+Maintain technical explanations in developer documentation.
+
+Provide scoring instructions only when relevant
+to the teacher's configuration choices.

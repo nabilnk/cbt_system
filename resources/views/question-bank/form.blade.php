@@ -26,7 +26,7 @@
             </h1>
 
             <p class="cbt-muted mt-1 text-sm">
-                Kelola identitas dan metadata Bank Soal.
+                Kelola informasi dan isi soal.
             </p>
 
         </div>
@@ -326,17 +326,9 @@
 
                 </x-ui.card>
 
-                @if ($editing && ! $readOnly)
+                @if ($editing && ! $readOnly && $question->type->usesOptions())
 
-                    <x-ui.card title="Isi Pertanyaan">
-
-                        <x-ui.empty-state
-                            title="Draft metadata telah tersedia"
-                            description="Editor pertanyaan dan konfigurasi jawaban akan tersedia setelah modul editor soal diaktifkan."
-                            icon="clipboard"
-                        />
-
-                    </x-ui.card>
+                    @include('question-bank.partials.objective-editor')
 
                 @endif
 
@@ -433,11 +425,52 @@
 
                 <x-ui.card title="Kesiapan Soal">
 
-                    <p class="cbt-muted text-sm leading-relaxed">
-                        Soal memerlukan isi pertanyaan dan
-                        konfigurasi jawaban yang valid sebelum
-                        dapat dipublikasikan dan digunakan dalam ujian.
-                    </p>
+                    <div class="space-y-3">
+
+                        @if ($editing && $version->prompt !== null)
+
+                            <div class="flex items-center gap-2">
+                                <x-icon
+                                    name="check"
+                                    :size="18"
+                                    class="text-emerald-500"
+                                />
+
+                                <span class="text-sm">
+                                    Isi pertanyaan tersimpan
+                                </span>
+                            </div>
+
+                            @if ($version->scoring_config !== null)
+
+                                <div class="flex items-center gap-2">
+                                    <x-icon
+                                        name="check"
+                                        :size="18"
+                                        class="text-emerald-500"
+                                    />
+
+                                    <span class="text-sm">
+                                        Konfigurasi jawaban tersimpan
+                                    </span>
+                                </div>
+
+                            @endif
+
+                        @else
+
+                            <p class="cbt-muted text-sm">
+                                Isi pertanyaan dan konfigurasi jawaban
+                                belum tersedia.
+                            </p>
+
+                        @endif
+
+                        <p class="cbt-muted text-xs">
+                            Soal berstatus draft belum dapat digunakan dalam ujian.
+                        </p>
+
+                    </div>
 
                 </x-ui.card>
 
