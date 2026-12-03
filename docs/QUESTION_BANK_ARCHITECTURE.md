@@ -204,3 +204,50 @@ and not a student-facing examination endpoint.
 Known limitations: same-version concurrent edits, participant response storage,
 actual grading authorization/persistence, broader Unicode normalization,
 rich text/media, final exam scoring and statistical scoring are pending.
+
+## Batch 3.4 - Rich Text and Question Media
+
+RichDocumentService: bounded parsing, plain projection and escaped rendering.
+RichQuestionService: draft mutations, per-field fingerprint, media reference checks,
+shared stimulus creation and selection, transactional pruning.
+QuestionMediaService: validate and re-encode images, private disk persistence,
+scoped staff image delivery and compensation on failure.
+RichQuestionController: shared Admin/Teacher routes.
+Blade toolbar and locally bundled KaTeX provide saved-content preview.
+
+Basic question editor and scoring services remain compatible.
+Option identity remains option_key; rich editing does not replace the options.
+The question bank continues to be staff-only.
+
+Known limitations / next integration:
+- No automatic semantic validation of mathematical expressions.
+- No WYSIWYG HTML import, nested marks, or arbitrary HTML rendering.
+- No media deletion, automatic orphan collection or backup/restore workflow yet.
+- Application services, not DB constraints, enforce source image references and stimulus immutability.
+- Existing objective preview is a plain-text fallback; rich page provides saved-content preview.
+- Same-version conflict detection is partial; base editor and stimulus selection still need strengthening.
+- Publication/revision must copy rich_content and stimulus_id and preserve media files.
+- Future participant projection and image authorization must bind to the exact published version and attempt;
+  do not use latestVersion or staff routes for the student exam engine.
+- DOCX/XLSX question import must apply the same parser/media validation and transactional policy.
+
+## Batch 3.4 - Rich Question Media Testing
+
+RichQuestionMediaTest: 25 cases.
+Coverage: editor readiness, escaped rich markup, XSS, scoring preservation,
+option key stability, duplicate text rejection, stale rich fingerprints,
+base editor synchronization, all six types, document limits, protected fields,
+private image storage and delivery, invalid files and dimensions,
+image references, stimulus sharing/replacement, school and subject isolation,
+published/stale version protection, teacher authorization, assignment revocation,
+student role rejection, composite foreign keys.
+Target cumulative: 255 automated tests.
+
+- [ ] 25 RichQuestionMediaTest on SQLite
+- [ ] 25 RichQuestionMediaTest on MySQL
+- [ ] Full 255 tests on SQLite
+- [ ] Full 255 tests on MySQL
+- [ ] Manual rich text, image, table, formula, stimulus testing
+- [ ] Browser dark mode and console check
+- [ ] Production build
+- [ ] Dependency and sensitive-file review

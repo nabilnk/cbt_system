@@ -174,6 +174,21 @@ Status: Completed
 - [ ] SQLite and MySQL automated testing
 - [ ] Documentation and Git push
 
+## Batch 3.4 - Rich Text and Question Media
+
+Status: Completed
+
+- [x] Rich content schema and private media model
+- [x] Safe restricted markup parser and renderer
+- [x] Rich format editor and saved-content preview
+- [x] Private image upload and delivery
+- [x] Shared immutable stimulus snapshots
+- [x] Six-type editor compatibility and scoring preservation
+- [x] Version protection and rich-field conflict detection
+- [x] SQLite and MySQL testing
+- [x] Manual and frontend regression
+- [x] Documentation and Git push
+
 
 ## Known Issues
 
@@ -187,7 +202,8 @@ None recorded yet.
 - Commercial product branding
 
 ## Next Batch
-Batch 3.4 - Rich Text and Question Media
+Testing baseline: 255 SQLite and 255 MySQL tests passed.
+Next: Batch 3.5 - Excel and Word Question Import.
 
 ## Testing Baseline
 

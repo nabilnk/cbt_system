@@ -27,7 +27,7 @@ use App\Http\Controllers\QuestionBankController;
 use App\Http\Controllers\ObjectiveQuestionController;
 
 use App\Http\Controllers\WrittenQuestionController;
-
+use App\Http\Controllers\RichQuestionController;
 /*
 |--------------------------------------------------------------------------
 | Entry Point
@@ -419,6 +419,19 @@ Route::middleware([
                         'update',
                     ])->whereNumber('question')->name('written.update');
 
+                    Route::get('/{question}/rich', [RichQuestionController::class, 'edit'])
+                        ->whereNumber('question')->name('rich.edit');
+                    Route::patch('/{question}/rich', [RichQuestionController::class, 'update'])
+                        ->whereNumber('question')->name('rich.update');
+                    Route::post('/{question}/media', [RichQuestionController::class, 'storeMedia'])
+                        ->whereNumber('question')->middleware('throttle:10,1')->name('media.store');
+                    Route::get('/{question}/media/{media}', [RichQuestionController::class, 'showMedia'])
+                        ->whereNumber('question')->whereNumber('media')->name('media.show');
+                    Route::post('/{question}/stimuli', [RichQuestionController::class, 'storeStimulus'])
+                        ->whereNumber('question')->name('stimuli.store');
+                    Route::patch('/{question}/stimulus', [RichQuestionController::class, 'updateStimulus'])
+                        ->whereNumber('question')->name('stimulus.update');
+
                 });
 
         });
@@ -485,6 +498,19 @@ Route::middleware([
                         WrittenQuestionController::class,
                         'update',
                     ])->whereNumber('question')->name('written.update');
+
+                    Route::get('/{question}/rich', [RichQuestionController::class, 'edit'])
+                        ->whereNumber('question')->name('rich.edit');
+                    Route::patch('/{question}/rich', [RichQuestionController::class, 'update'])
+                        ->whereNumber('question')->name('rich.update');
+                    Route::post('/{question}/media', [RichQuestionController::class, 'storeMedia'])
+                        ->whereNumber('question')->middleware('throttle:10,1')->name('media.store');
+                    Route::get('/{question}/media/{media}', [RichQuestionController::class, 'showMedia'])
+                        ->whereNumber('question')->whereNumber('media')->name('media.show');
+                    Route::post('/{question}/stimuli', [RichQuestionController::class, 'storeStimulus'])
+                        ->whereNumber('question')->name('stimuli.store');
+                    Route::patch('/{question}/stimulus', [RichQuestionController::class, 'updateStimulus'])
+                        ->whereNumber('question')->name('stimulus.update');
                 });
 
         });

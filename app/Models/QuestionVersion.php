@@ -18,6 +18,7 @@ class QuestionVersion extends Model
     protected $hidden = [
         'scoring_config',
         'response_config',
+        'rich_content',
     ];
 
     protected function casts(): array
@@ -29,6 +30,7 @@ class QuestionVersion extends Model
             'response_config' => 'array',
             'scoring_config' => 'array',
             'published_at' => 'immutable_datetime',
+            'rich_content' => 'array',
         ];
     }
 

@@ -757,3 +757,41 @@ Status: Accepted
 Delegate six-type evaluation to existing ObjectiveCreditService and new
 WrittenCreditService through QuestionCreditService.
 Final exam scoring and VN/IRT method and scale remain pending.
+
+## ADR-057 - Limited Rich Question Markup
+Status: Accepted
+
+Use a restricted authoring syntax with a toolbar and saved-content preview.
+Do not accept executable HTML, external image URLs, scripts or iframes.
+Escape every authored text fragment and use fixed renderer-generated HTML.
+Bundle KaTeX locally; disable trust and bound expansion/size.
+The rich editor is not a full WYSIWYG editor.
+
+## ADR-058 - Private Question Media
+Status: Accepted
+
+Use a dedicated private disk and generated immutable paths.
+Accept only actual PNG/JPEG input with size and dimension limits; re-encode with GD.
+Authorize downloads through question ownership, school, effective assignment and stimulus reference.
+Do not expose files through public storage links.
+No deletion workflow until historical references can be accounted for.
+Disk writes and database commits are not a single atomic transaction; compensate on error.
+
+## ADR-059 - Rich Content Synchronization
+Status: Accepted
+
+Preserve existing scoring and response configuration schemas.
+Store rich markup with a plain-text projection on question versions.
+Prune changed-field markup inside the existing draft transaction.
+Check field fingerprints before rich-editor writes.
+Preserve unchanged formats on basic-editor saves and normalize line endings.
+Same-version conflicts in basic editors and stimulus selection remain a limitation.
+
+## ADR-060 - Immutable Shared Stimulus Snapshots
+Status: Accepted
+
+Create a new stimulus snapshot for changed content.
+Share only within the same school and subject.
+Teachers select their own stimuli or keep the attached snapshot.
+Administrators may attach any stimulus in the same school and subject.
+Future exam packages reference explicit published versions and preserve their stimulus/media snapshots.

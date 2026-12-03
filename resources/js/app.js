@@ -8,6 +8,9 @@ import objectiveEditor from './components/objective-editor';
 
 import writtenEditor from './components/written-editor';
 
+import richEditor from './components/rich-editor';
+import { renderRichMath } from './components/rich-math';
+
 window.Alpine = Alpine;
 
 Alpine.data('loginPortal', () => ({
@@ -60,4 +63,12 @@ Alpine.data('objectiveEditor', objectiveEditor);
 
 Alpine.data('writtenEditor', writtenEditor);
 
+Alpine.data('richEditor', richEditor);
+
 Alpine.start();
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => renderRichMath(), { once: true });
+} else {
+    renderRichMath();
+}

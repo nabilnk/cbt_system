@@ -874,3 +874,30 @@
     min-height: 72px;
     line-height: 1.65;
 }
+
+.cbt-rich-content p, .cbt-rich-content ul, .cbt-rich-content ol {
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+.cbt-rich-content section > * + *, .cbt-rich-content figure > * + * {
+    margin-top: .65rem;
+}
+.cbt-rich-content figure img {
+    display: block;
+    max-height: 32rem;
+    object-fit: contain;
+}
+.cbt-rich-table {
+    border-collapse: collapse;
+    min-width: 12rem;
+    width: 100%;
+}
+.cbt-rich-table th, .cbt-rich-table td {
+    border: 1px solid var(--cbt-border);
+    padding: .6rem .75rem;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+.cbt-rich-table th { font-weight: 600; }
+.cbt-rich-content [data-cbt-math] { max-width: 100%; }

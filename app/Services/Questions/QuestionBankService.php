@@ -252,6 +252,8 @@ class QuestionBankService
 
                 $callback($question, $version);
 
+                RichQuestionService::prune($version);
+
                 $question->touch();
 
                 return $question->load([

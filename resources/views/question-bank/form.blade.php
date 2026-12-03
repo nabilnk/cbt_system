@@ -326,6 +326,20 @@
 
                 </x-ui.card>
 
+                @if ($editing)
+                    <x-ui.card title="Format & Media">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <p class="cbt-muted text-sm">
+                                Kelola format teks, gambar, tabel, rumus, dan stimulus soal.
+                            </p>
+                            <a href="{{ route($routePrefix.'.rich.edit', $question->id) }}"
+                            class="cbt-button cbt-button-secondary">
+                                {{ $readOnly ? 'Lihat Format & Media' : 'Kelola Format & Media' }}
+                            </a>
+                        </div>
+                    </x-ui.card>
+                @endif
+
                 @if ($editing && ! $readOnly)
                     @if ($question->type->usesOptions())
                         @include('question-bank.partials.objective-editor')

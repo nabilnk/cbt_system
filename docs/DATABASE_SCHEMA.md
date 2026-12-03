@@ -338,3 +338,24 @@ within the same school and subject.
 
 Future stimulus editing must preserve material
 referenced by published question versions.
+
+## Batch 3.4 - Rich Question Content and Media
+
+question_versions.rich_content (nullable JSON):
+- Map keyed by prompt or stable option_key.
+- Each entry stores source and plain fallback.
+- Serialized model hides rich_content.
+- Only the latest draft is mutable through the editor.
+
+question_stimuli.rich_source (nullable longText):
+- Limited rich markup. Existing content remains plain fallback.
+- New snapshots are created instead of updating existing stimulus content.
+
+question_media:
+- id, school_id, subject_id, origin_question_id, created_by
+- path (unique), mime, bytes, width, height
+- created_at, updated_at
+- Composite foreign keys scope origin question and creator to the school.
+- Immutable encoded PNG/JPEG files on the private question_media disk.
+- Origin question images may be referenced by a stimulus shared with other same-subject questions.
+- References are validated at the application layer; JSON/source references are not database foreign keys.
