@@ -261,6 +261,21 @@ Batch 4.1 - Exam Period and Exam Foundation
 - [ ] SQL and security audit
 - [ ] Documentation and Git push
 
+## Batch 4.5 - Multi-Exam Sessions & Enrollment
+
+- [ ] Session migration/models
+- [ ] Ordered multi-exam draft plans
+- [ ] Local timezone and UTC schedule validation
+- [ ] All-students and selected-students enrollment
+- [ ] Assigned supervisors
+- [ ] Conflict and stale revision protection
+- [ ] Token issuance, rotation and invalidation
+- [ ] Draft cancellation
+- [ ] Admin UI/navigation
+- [ ] 25 new tests and 430 total tests on both databases
+- [ ] SQL and security review
+- [ ] Documentation / Git push
+
 
 
 ## Known Issues
@@ -275,8 +290,7 @@ None recorded yet.
 - Commercial product branding
 
 
-Manual QA Batch 3.6, 4.1, 4.2, 4.3: pending.
-Manual QA Batch 4.4: pending unless performed.
+Manual QA pending from Batch 3.6, 4.1, 4.2, 4.3, 4.4. Batch 4.5 manual QA: pending until actually performed. Do not record manual passed unless observed. Next: Batch 4.6 - Exam Management Integration & Testing (exam publication, revision, scheduling activation gate, final phase QA).
 
 
 ## Next Batch

@@ -113,8 +113,9 @@ return [
             [
                 'label' => 'Sesi Ujian',
                 'icon' => 'clock',
-                'route' => null,
-                'roles' => ['admin', 'teacher'],
+                'route' => 'admin.exam-sessions.index',
+                'active' => 'admin.exam-sessions.*',
+                'roles' => ['admin'],
             ],
             [
                 'label' => 'Monitoring',

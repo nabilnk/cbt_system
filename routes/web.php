@@ -41,6 +41,8 @@ use App\Http\Controllers\Admin\ExamConfigurationController;
 
 use App\Http\Controllers\Admin\ExamQuestionController;
 use App\Http\Controllers\Admin\ExamPracticeController;
+
+use App\Http\Controllers\Admin\ExamSessionController;
 /*
 |--------------------------------------------------------------------------
 | Entry Point
@@ -495,6 +497,17 @@ Route::middleware([
                     ->whereNumber('package')->name('practice.catalog');
                 Route::patch('/{package}/practice', [ExamPracticeController::class, 'update'])
                     ->whereNumber('package')->name('practice.update');
+            });
+
+            Route::prefix('sesi-ujian')->name('exam-sessions.')->group(function () {
+                Route::get('/', [ExamSessionController::class, 'index'])->name('index');
+                Route::get('/tambah', [ExamSessionController::class, 'create'])->name('create');
+                Route::post('/', [ExamSessionController::class, 'store'])->name('store');
+                Route::get('/{session}/edit', [ExamSessionController::class, 'edit'])->whereNumber('session')->name('edit');
+                Route::patch('/{session}', [ExamSessionController::class, 'update'])->whereNumber('session')->name('update');
+                Route::patch('/{session}/cancel', [ExamSessionController::class, 'cancel'])->whereNumber('session')->name('cancel');
+                Route::post('/{session}/token', [ExamSessionController::class, 'issueToken'])->whereNumber('session')
+                    ->middleware('throttle:10,1')->name('token');
             });
 
         });

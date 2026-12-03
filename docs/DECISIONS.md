@@ -903,3 +903,15 @@ Historical versions remain pinned; separate identities can still contain similar
 Status: Accepted
 Practice updates use the same transactional version_id and draft_revision checks
 as metadata, configuration and main assignments. Store configuration and rows atomically.
+
+## ADR-079 - Planned Multi-Exam Sessions
+
+Use an ordered set of exact package version references with planned revisions and duration snapshots. A draft plan never grants admission. Require explicit revalidation when packages change and before scheduling.
+
+## ADR-080 - Participant and Supervisor Enrollment
+
+Store a roster snapshot from active current enrollments in selected classes, optionally a selected subset. Require common class eligibility across packages and active same-school teacher supervision. Reject overlapping participants/supervisors and repeated package enrollment for the same student in the period. Cancellation retains history and releases conflicts.
+
+## ADR-081 - Session Timing and Token Security
+
+Freeze school timezone per session, persist UTC window, include mandatory practice in allocation. Generate token server-side, store hash and bounded validity, show plaintext only at issuance, invalidate on draft mutation/cancellation. Token admission and automatic rotation remain future work. Use school lock and session revision guard for all changes.

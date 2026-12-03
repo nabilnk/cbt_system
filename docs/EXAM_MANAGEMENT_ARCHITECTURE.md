@@ -72,3 +72,13 @@ Session scheduling must budget practice plus main duration separately.
 Participant practice attempts, completion enforcement, instructions display,
 answer storage, timers and scoring isolation in the engine are not yet implemented.
 Practice must not enter main scores or statistical scoring cohorts.
+
+## Batch 4.5 - Multi-Exam Sessions and Enrollment
+
+Admin-only session planning. A session belongs to one exam period and contains ordered exam version references, class targets, an explicit participant roster and assigned active teachers. Draft package versions are permitted for planning only. `planned_revision` and duration snapshots detect stale plans; no automatic upgrade of pinned package version IDs. Status draft/cancelled supported; scheduled reserved for the publication and scheduling gate.
+
+Schedule uses school-local input with frozen timezone and UTC storage. Window must fit period and cover sum of practice and main durations. Overlap is checked per student and supervisor, using half-open intervals. The same student cannot register for the same package across non-cancelled sessions in the period. All chosen classes must be eligible for every package. Enrollment can include all active students in selected classes or a selected subset; class splitting across sessions is supported. Roster refresh is explicit on saving a draft. School lock, revision guard and atomic replacement protect mutations.
+
+Token is manually issued/rotated, random 12-character hexadecimal, password hash only in persistent session model, valid from max(start, issue time) to min(valid_from+TTL, end). A change/cancellation clears token. Token is only a planning token; no student admission in Batch 4.5. Scheduled state must be gated by complete publication and revalidation in Batch 4.6. Admission, automatic rotation, rate limits on guesses, and attempt state are future exam engine work.
+
+Limits: 10 exams, 500 students, 100 classes, 20 supervisors, 24-hour window, 5–120 min TTL. Selected roster list is loaded for the period; optimize for large schools later. No live monitoring, actual session start, attempt persistence, automatic rollover, or retake workflow yet.

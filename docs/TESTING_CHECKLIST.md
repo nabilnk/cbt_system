@@ -387,3 +387,16 @@ exclusion and overlap, filter/random, historical pinning, duplicate identity,
 invalid versions, reorder, concurrent revision, published version protection,
 invalid replacement and rollback, tenant isolation, FK, teacher/student rejection.
 Manual QA backlog: Batch 3.6, 4.1, 4.2, 4.3 remain pending unless performed.
+
+## Batch 4.5 - Exam Sessions
+
+25 ExamSessionTest methods: route and form availability, ordered pinned versions and UTC timing, enrollment and class splitting, schedule bounds including practice, code and input validation, package readiness, target class/teacher eligibility, participant/supervisor conflicts, duplicate enrollment, roster refresh, stale revision and protected field rejection, stale package detection, token hash/rotation/expiry/invalidation/no-store, cancellation, isolation, rollback and composite FK.
+
+- [ ] ExamSessionTest SQLite 25 passed
+- [ ] ExamSessionTest MySQL 25 passed
+- [ ] Full SQLite regression 430 passed
+- [ ] Full MySQL regression 430 passed
+- [ ] SQL schema/audit
+- [ ] Blade and Vite build
+- [ ] Manual browser QA (pending if skipped)
+- [ ] Documentation and Git push

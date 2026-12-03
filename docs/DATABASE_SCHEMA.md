@@ -414,3 +414,13 @@ Composite foreign keys (school_id, exam_version_id) and
 Unique (exam_version_id, question_version_id), (exam_version_id, position).
 Application validates subject, publication, distinct identity, and cross-list overlap.
 No weight_points column, no attempts or student answers in this table.
+
+## Batch 4.5 - Exam Session Tables
+
+- exam_sessions: period, code/name, school timezone, UTC start/end, draft/scheduled/cancelled status, revision, enrollment_mode, token TTL/hash/valid window, creator, timestamps.
+- exam_session_exams: ordered exam_version_id references, planned_revision, main_minutes and practice_minutes.
+- exam_session_classes: selected class references.
+- exam_session_participants: explicit student and class snapshot per session.
+- exam_session_supervisors: assigned teacher references.
+
+School-scoped composite foreign keys and unique keys prevent cross-school references and duplicate child rows. Service validates class year, user role/activity, package identity, published question composition, schedule and enrollment. Rows are retained for cancelled plans; no hard delete.
