@@ -350,3 +350,22 @@ Coverage: admin routes, empty states, calendar validation, duplicate codes, over
 - [ ] Documentation and Git push
 
 Outstanding: Batch 3.6 manual QA; real concurrent requests/load testing; master-data referential UI guard and semester date governance integration.
+
+## Batch 4.3 - Exam Question Assignment
+
+25 ExamQuestionAssignmentTest methods: catalog scope and pagination, latest
+published versions, random selection, all six types and credit integrity,
+ordering and clear, weight persistence, invalid JSON and protected fields,
+duplicate identity, max count, invalid subject/draft/version, pinned history,
+composition warnings, scoring mode isolation, stale revision, read-only exam,
+rollback, cross-school/role isolation and composite FK.
+Target cumulative tests: 380 SQLite and 380 MySQL.
+
+- [ ] New suite SQLite passed
+- [ ] New suite MySQL passed
+- [ ] Full regression SQLite passed
+- [ ] Full regression MySQL passed
+- [ ] SQL verification
+- [ ] UI / browser manual testing (mark only if performed)
+- [ ] Production build
+- [ ] Git push

@@ -11,6 +11,8 @@ import writtenEditor from './components/written-editor';
 import richEditor from './components/rich-editor';
 import { renderRichMath } from './components/rich-math';
 
+import examQuestions from './components/exam-questions';
+
 window.Alpine = Alpine;
 
 Alpine.data('loginPortal', () => ({
@@ -64,6 +66,8 @@ Alpine.data('objectiveEditor', objectiveEditor);
 Alpine.data('writtenEditor', writtenEditor);
 
 Alpine.data('richEditor', richEditor);
+
+Alpine.data('examQuestions', examQuestions);
 
 Alpine.start();
 

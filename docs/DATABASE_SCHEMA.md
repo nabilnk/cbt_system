@@ -393,3 +393,13 @@ All referenced records use restrictive deletion. All dates in exam_periods repre
 - exam_versions.exam_config: nullable JSON schema v1.
 - exam_version_classes: school_id, exam_version_id, school_class_id; PK (exam_version_id, school_class_id), composite restrictive FKs to exam_versions and school_classes. Year compatibility enforced by service under school lock.
 - No existing table dropped; no question/scoring schema changes.
+
+## Batch 4.3 - Exam Version Questions
+
+- exam_version_questions: id, school_id, exam_version_id,
+  question_version_id, position, weight_points (default 1), timestamps.
+- Unique (exam_version_id, question_version_id) and (exam_version_id, position).
+- Composite restrictive FK (school_id, exam_version_id) -> exam_versions(school_id,id).
+- Composite restrictive FK (school_id, question_version_id) -> question_versions(school_id,id).
+- Subject match, published status, unique question identity and contiguous positions
+  are validated in ExamQuestionService. No duplicate question content storage.

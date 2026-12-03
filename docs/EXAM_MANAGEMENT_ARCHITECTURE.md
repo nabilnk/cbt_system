@@ -23,3 +23,31 @@ Submit modes: flexible, minimum (strictly below duration), blocking. Navigation:
 Randomization settings are for attempt ordering. show_result permits access only after authorized release. Fullscreen, desktop-only and single active device are fixed policies. Tolerance 0–20 means allowed unique violations before blocking. Actual enforcement, deduplication and attempt lifecycle are pending.
 
 Publication still unavailable. Selected question types and weights must be reconciled before publication. Target IDs do not freeze class membership or display labels; enrollment and class snapshot policy are deferred.
+
+## Batch 4.3 - Question Assignment and Version Pinning
+
+ExamVersion::questionAssignments returns ordered ExamVersionQuestion rows.
+Each assignment pins a published question_version_id. It does not follow
+Question::latestVersion. Existing historical versions stay assigned when
+new question drafts or publications appear. No scoring or media is copied.
+Catalog is scoped to school and package subject; latest published version
+per question is shown even if a newer draft exists. Catalog returns only
+staff metadata and a protected historical detail link.
+
+Search and type filters, pagination (25 rows), add page and random selection
+across the filtered pool are supported. Random assembly is distinct from
+per-attempt shuffle. Maximum 200 assignments per version. Only one version
+per question identity is accepted. Position is server-derived (1..N).
+Individual weights are positive relative integer points (1..1000; default 1).
+They are retained across configuration mode changes, but used only in
+regular/per_question. Equal and by_type scoring ignore individual points.
+By_type draft warnings identify missing weighted types and selected zero-weight types.
+Response-based scoring is not implemented here.
+
+All writes reuse ExamFoundationService::mutateDraft, school lock,
+version_id and draft_revision. Validate before replace; atomic transaction.
+Published exam versions are read-only. Package publication/revision lifecycle,
+final composition validation and class/media revalidation are deferred to 4.6.
+No student delivery, scoring persistence or participant attempts exist yet.
+Database FKs enforce school identity, not subject or question identity
+uniqueness across versions; these are additionally enforced by the service.

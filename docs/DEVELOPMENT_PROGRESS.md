@@ -236,6 +236,18 @@ Batch 4.1 - Exam Period and Exam Foundation
 - [ ] Manual QA Batch 4.2 (mark only if actually performed)
 - [ ] Documentation and Git push
 
+## Batch 4.3 - Question Assignment & Exam Versioning
+
+- [ ] Version-scoped assignment migration and model
+- [ ] Published question catalog with search, type filter and pagination
+- [ ] Bulk and random selection
+- [ ] Ordering, individual weight and composition warnings
+- [ ] Published question pinning and historical version preservation
+- [ ] Shared revision guard and transactional replacement
+- [ ] 25 new tests passed on SQLite and MySQL
+- [ ] 380 total tests passed on SQLite and MySQL
+- [ ] Documentation and Git push
+
 ## Known Issues
 
 None recorded yet.
@@ -248,9 +260,15 @@ None recorded yet.
 - Commercial product branding
 
 
-Manual QA debt: Batch 3.6 and 4.1 remain pending. Batch 4.2 manual status must reflect actual execution. Automated pass is not production acceptance.
+Manual QA debt:
+- Batch 3.6: pending
+- Batch 4.1: pending
+- Batch 4.2: pending
+- Batch 4.3: pending (mark passed only after browser checks)
+
 ## Next Batch
-Next: Batch 4.3 - Question Assignment & Exam Versioning.
+
+Next: Batch 4.4 - Practice Mode
 ## Testing Baseline
 
 - SQLite: 157 automated tests passed

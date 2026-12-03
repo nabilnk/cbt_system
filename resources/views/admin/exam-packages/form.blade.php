@@ -94,6 +94,21 @@
                 </div>
             </x-ui.card>
         @endif
+
+        @if($editing)
+            <x-ui.card title="Daftar Soal">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <p class="font-medium">{{ $version->questionAssignments()->count() }} soal dipilih</p>
+                        @if($version->exam_config === null)
+                            <p class="cbt-muted text-sm">Simpan pengaturan ujian sebelum menyusun soal.</p>
+                        @endif
+                    </div>
+                    <a class="cbt-button cbt-button-secondary" href="{{ route('admin.exam-packages.questions.edit',$package->id) }}">{{ $readOnly ? 'Lihat Daftar Soal' : 'Kelola Daftar Soal' }}</a>
+                </div>
+            </x-ui.card>
+        @endif
+
         @if($editing && $version->isDraft())
         <p class="cbt-muted text-sm">Paket berstatus draft belum dapat digunakan dalam ujian.</p>@endif
     </div>

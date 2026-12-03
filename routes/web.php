@@ -38,6 +38,8 @@ use App\Http\Controllers\Admin\ExamPeriodController;
 use App\Http\Controllers\Admin\ExamPackageController;
 
 use App\Http\Controllers\Admin\ExamConfigurationController;
+
+use App\Http\Controllers\Admin\ExamQuestionController;
 /*
 |--------------------------------------------------------------------------
 | Entry Point
@@ -478,6 +480,13 @@ Route::middleware([
                     ->whereNumber('package')->name('configuration.edit');
                 Route::patch('/{package}/configuration', [ExamConfigurationController::class, 'update'])
                     ->whereNumber('package')->name('configuration.update');
+
+                Route::get('/{package}/questions', [ExamQuestionController::class, 'edit'])
+                    ->whereNumber('package')->name('questions.edit');
+                Route::get('/{package}/questions/catalog', [ExamQuestionController::class, 'catalog'])
+                    ->whereNumber('package')->name('questions.catalog');
+                Route::patch('/{package}/questions', [ExamQuestionController::class, 'update'])
+                    ->whereNumber('package')->name('questions.update');
             });
 
         });

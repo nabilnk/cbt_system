@@ -868,3 +868,21 @@ Separate submission mode from navigation mode and multi-exam order. Store fixed 
 ## ADR-072 - Scoring Mode Separation
 Status: Accepted
 Support regular equal/type/item weights. Response-based mode stores intent only; no manual difficulty weights or unvalidated VN/IRT formula. Require validated final method before production scoring.
+
+## ADR-073 - Pin Published Question Versions
+Status: Accepted
+Use explicit published question_version IDs in each exam version. Do not
+follow latest draft or overwrite historical assignments automatically.
+
+## ADR-074 - Transactional Exam Composition
+Status: Accepted
+Validate and replace the complete ordered assignment list under the shared
+exam draft revision guard and school transaction lock. Catalog/random selection
+are read-only. Enforce school and subject scope plus one version per question.
+
+## ADR-075 - Relative Individual Weights and Composition Warnings
+Status: Accepted
+Retain positive integer relative weights, used only for regular per-question
+scoring. Do not require their sum to equal 100. Allow incomplete draft composition
+and warn for type-weight mismatches; enforce final consistency at publication.
+Do not implement statistical scoring or attempt randomization at this stage.
