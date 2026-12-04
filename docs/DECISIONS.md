@@ -915,3 +915,12 @@ Store a roster snapshot from active current enrollments in selected classes, opt
 ## ADR-081 - Session Timing and Token Security
 
 Freeze school timezone per session, persist UTC window, include mandatory practice in allocation. Generate token server-side, store hash and bounded validity, show plaintext only at issuance, invalidate on draft mutation/cancellation. Token admission and automatic rotation remain future work. Use school lock and session revision guard for all changes.
+
+## ADR-082 — Immutable Exam Publication and Revision
+Publish only complete exam versions. Reuse question publication validator and canonical stored configuration validation. Increment revision on publish; copy rows by explicit allowlist for revisions. Preserve pinned versions and historical reads.
+
+## ADR-083 — Explicit Session Scheduling Gate
+Plan on drafts, schedule only published exact versions. Recompute and compare roster/duration, check conflicts, period, eligibility and current revision under school lock. Freeze scheduled sessions; cancel before start only. Clear planning token at transition.
+
+## ADR-084 — License and Token Boundaries
+Require license through scheduled end date and scheduled token issuance; allow preparation and historical reads. No quota mutation. Runtime admission and ongoing attempt handling belong to Phase 5; no abrupt termination. Manual rotation retained. No student admission routes in Phase 4.

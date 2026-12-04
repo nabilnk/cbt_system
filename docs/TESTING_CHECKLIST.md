@@ -400,3 +400,20 @@ Manual QA backlog: Batch 3.6, 4.1, 4.2, 4.3 remain pending unless performed.
 - [ ] Blade and Vite build
 - [ ] Manual browser QA (pending if skipped)
 - [ ] Documentation and Git push
+
+## Batch 4.6 — Exam Management Integration
+- [ ] 25 ExamManagementIntegrationTest SQLite passed
+- [ ] 25 ExamManagementIntegrationTest MySQL passed
+- [ ] 455 full regression SQLite passed
+- [ ] 455 full regression MySQL passed
+- [ ] Route, syntax, Blade, Vite and SQL audit
+- [ ] Manual QA Batch 3.6 (pending until performed)
+- [ ] Manual QA Batch 4.1 (pending until performed)
+- [ ] Manual QA Batch 4.2 (pending until performed)
+- [ ] Manual QA Batch 4.3 (pending until performed)
+- [ ] Manual QA Batch 4.4 (pending until performed)
+- [ ] Manual QA Batch 4.5 (pending until performed)
+- [ ] Manual QA Batch 4.6 (pending until performed)
+- [ ] Documentation and phase milestone
+
+Before production: browser QA backlog, full participant lifecycle, load/concurrency tests, active exam license policy, supervisor authorization, security and deployment audit. Automated tests are not equivalent to full acceptance testing.

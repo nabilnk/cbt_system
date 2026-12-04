@@ -276,6 +276,17 @@ Batch 4.1 - Exam Period and Exam Foundation
 - [ ] SQL and security review
 - [ ] Documentation / Git push
 
+## Batch 4.6 — Exam Management Integration & Testing
+- [ ] Exam publication and canonical readiness validation
+- [ ] Version revision and read-only history
+- [ ] Exact published session scheduling and roster revalidation
+- [ ] License coverage and frozen scheduled plan
+- [ ] Token invalidation/rotation and safe cancellation
+- [ ] 25 additional tests and 455 cumulative tests on both databases
+- [ ] SQL, security review, documentation, Git commit/push and tag
+
+
+
 
 
 ## Known Issues
@@ -294,8 +305,7 @@ Manual QA pending from Batch 3.6, 4.1, 4.2, 4.3, 4.4. Batch 4.5 manual QA: pendi
 
 
 ## Next Batch
-
-Next: Batch 4.5 - Multi-Exam Sessions & Enrollment.
+Phase 4 implementation milestone after automated verification. Manual QA Batch 3.6 and 4.1–4.5 remains pending; Batch 4.6 pending unless actually tested. Not production ready. Next: Phase 5 — Exam Engine, starting with Student Exam Admission & Attempt Foundation.
 
 ## Testing Baseline
 

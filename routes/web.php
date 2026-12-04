@@ -43,6 +43,8 @@ use App\Http\Controllers\Admin\ExamQuestionController;
 use App\Http\Controllers\Admin\ExamPracticeController;
 
 use App\Http\Controllers\Admin\ExamSessionController;
+
+use App\Http\Controllers\Admin\ExamLifecycleController;
 /*
 |--------------------------------------------------------------------------
 | Entry Point
@@ -497,6 +499,11 @@ Route::middleware([
                     ->whereNumber('package')->name('practice.catalog');
                 Route::patch('/{package}/practice', [ExamPracticeController::class, 'update'])
                     ->whereNumber('package')->name('practice.update');
+
+                Route::post('/{package}/publish', [ExamLifecycleController::class, 'publish'])->whereNumber('package')->name('publish');
+                Route::post('/{package}/revise', [ExamLifecycleController::class, 'revise'])->whereNumber('package')->name('revise');
+                Route::get('/{package}/versions', [ExamLifecycleController::class, 'index'])->whereNumber('package')->name('versions.index');
+                Route::get('/{package}/versions/{version}', [ExamLifecycleController::class, 'show'])->whereNumber('package')->whereNumber('version')->name('versions.show');
             });
 
             Route::prefix('sesi-ujian')->name('exam-sessions.')->group(function () {
@@ -508,6 +515,7 @@ Route::middleware([
                 Route::patch('/{session}/cancel', [ExamSessionController::class, 'cancel'])->whereNumber('session')->name('cancel');
                 Route::post('/{session}/token', [ExamSessionController::class, 'issueToken'])->whereNumber('session')
                     ->middleware('throttle:10,1')->name('token');
+                Route::post('/{session}/schedule', [ExamSessionController::class, 'schedule'])->whereNumber('session')->name('schedule');
             });
 
         });

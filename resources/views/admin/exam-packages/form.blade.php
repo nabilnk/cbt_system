@@ -120,7 +120,8 @@
                     <div>
                         @if($version->practice_config !== null)
                             <p class="font-medium">{{ $version->practiceAssignments()->count() }} soal ·
-                                {{ $version->practice_config['duration_minutes'] }} menit</p>
+                                {{ $version->practice_config['duration_minutes'] }} menit
+                            </p>
                             <p class="cbt-muted text-sm">Latihan wajib sebelum ujian utama.</p>
                         @else
                             <p class="cbt-muted text-sm">Pengaturan latihan belum disimpan.</p>
@@ -128,6 +129,40 @@
                     </div>
                     <a class="cbt-button cbt-button-secondary"
                         href="{{ route('admin.exam-packages.practice.edit', $package->id) }}">{{ $readOnly ? 'Lihat Latihan' : 'Kelola Latihan' }}</a>
+                </div>
+            </x-ui.card>
+        @endif
+
+        @if($editing)
+            <x-ui.card title="Publikasi dan Riwayat Versi">
+                <div class="space-y-3">
+                    <a class="cbt-button cbt-button-secondary"
+                        href="{{ route('admin.exam-packages.versions.index', $package->id) }}">Riwayat Versi</a>
+                    @if(!$package->period->isArchived() && $package->subject->is_active)
+                        @if($version->isDraft())
+                            <p class="cbt-muted text-sm">Periksa pengaturan ujian, soal utama, latihan, dan kelas sebelum publikasi.
+                                Paket yang dipublikasikan tidak dapat diubah.</p>
+                            <form method="POST" action="{{ route('admin.exam-packages.publish', $package->id) }}" class="space-y-3">
+                                @csrf
+                                <input type="hidden" name="version_id" value="{{ $version->id }}">
+                                <input type="hidden" name="draft_revision" value="{{ $version->draft_revision }}">
+                                <label class="flex items-center gap-2"><input type="checkbox" name="confirm" value="1" required> Saya
+                                    telah memeriksa kelengkapan paket.</label>
+                                <x-ui.button type="submit">Publikasikan Paket</x-ui.button>
+                            </form>
+                        @elseif($version->status === 'published' && $version->published_at !== null)
+                            <p class="cbt-muted text-sm">Untuk melakukan perubahan, buat draft revisi baru. Sesi yang menggunakan versi
+                                ini tetap menggunakan versi sebelumnya.</p>
+                            <form method="POST" action="{{ route('admin.exam-packages.revise', $package->id) }}" class="space-y-3">
+                                @csrf
+                                <input type="hidden" name="version_id" value="{{ $version->id }}">
+                                <input type="hidden" name="draft_revision" value="{{ $version->draft_revision }}">
+                                <label class="flex items-center gap-2"><input type="checkbox" name="confirm" value="1" required> Buat
+                                    draft revisi dari versi ini.</label>
+                                <x-ui.button type="submit">Buat Revisi</x-ui.button>
+                            </form>
+                        @endif
+                    @endif
                 </div>
             </x-ui.card>
         @endif

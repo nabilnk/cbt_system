@@ -3,64 +3,79 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Services\Exams\{ExamFoundationService,ExamSessionService};
-use Illuminate\Http\{Request,RedirectResponse};
+use App\Services\Exams\{ExamFoundationService, ExamSessionService};
+use Illuminate\Http\{Request, RedirectResponse};
 use Illuminate\View\View;
 
 class ExamSessionController extends Controller
 {
-    public function __construct(private readonly ExamSessionService $sessions,private readonly ExamFoundationService $foundation) {}
+    public function __construct(private readonly ExamSessionService $sessions, private readonly ExamFoundationService $foundation)
+    {
+    }
     public function index(Request $request): View
     {
-        $actor=$request->user();
-        $filters=$request->validate(['q'=>['nullable','string','max:150'],'period_id'=>['nullable','integer','min:1'],
-            'state'=>['nullable','in:draft,scheduled,cancelled']]);
-        $q=trim($filters['q']??''); $periodId=$filters['period_id']??null; $state=$filters['state']??null;
-        $periods=$this->foundation->periods($actor)->orderByDesc('starts_on')->get();
-        $records=$this->sessions->sessions($actor)->with('period')->withCount(['exams','participants','supervisors'])
-            ->when($periodId!==null,fn($b)=>$b->where('exam_period_id',$periodId))
-            ->when($state!==null,fn($b)=>$b->where('status',$state))
-            ->when($q!=='',fn($b)=>$b->where(fn($w)=>$w->where('name','like','%'.$q.'%')->orWhere('code','like','%'.$q.'%')))
+        $actor = $request->user();
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:150'],
+            'period_id' => ['nullable', 'integer', 'min:1'],
+            'state' => ['nullable', 'in:draft,scheduled,cancelled']
+        ]);
+        $q = trim($filters['q'] ?? '');
+        $periodId = $filters['period_id'] ?? null;
+        $state = $filters['state'] ?? null;
+        $periods = $this->foundation->periods($actor)->orderByDesc('starts_on')->get();
+        $records = $this->sessions->sessions($actor)->with('period')->withCount(['exams', 'participants', 'supervisors'])
+            ->when($periodId !== null, fn($b) => $b->where('exam_period_id', $periodId))
+            ->when($state !== null, fn($b) => $b->where('status', $state))
+            ->when($q !== '', fn($b) => $b->where(fn($w) => $w->where('name', 'like', '%' . $q . '%')->orWhere('code', 'like', '%' . $q . '%')))
             ->orderBy('starts_at')->orderBy('id')->paginate(15)->withQueryString();
-        return view('admin.exam-sessions.index',compact('records','periods','periodId','state','q'));
+        return view('admin.exam-sessions.index', compact('records', 'periods', 'periodId', 'state', 'q'));
     }
     public function create(Request $request): View
     {
-        $actor=$request->user();
-        $data=$request->validate(['period_id'=>['nullable','integer','min:1']]);
-        $periods=$this->foundation->periods($actor)->whereNull('archived_at')->orderByDesc('starts_on')->get();
-        $period=isset($data['period_id'])?$this->foundation->periods($actor)->findOrFail((int)$data['period_id']):null;
-        $record=null;
-        $choices=$period?$this->sessions->choices($actor,$period):['versions'=>collect(),'classes'=>collect(),'teachers'=>collect(),'roster'=>collect()];
-        $timezone=$actor->school->timezone;
-        return view('admin.exam-sessions.form',compact('record','period','periods','timezone')+$choices);
+        $actor = $request->user();
+        $data = $request->validate(['period_id' => ['nullable', 'integer', 'min:1']]);
+        $periods = $this->foundation->periods($actor)->whereNull('archived_at')->orderByDesc('starts_on')->get();
+        $period = isset($data['period_id']) ? $this->foundation->periods($actor)->findOrFail((int) $data['period_id']) : null;
+        $record = null;
+        $choices = $period ? $this->sessions->choices($actor, $period) : ['versions' => collect(), 'classes' => collect(), 'teachers' => collect(), 'roster' => collect()];
+        $timezone = $actor->school->timezone;
+        return view('admin.exam-sessions.form', compact('record', 'period', 'periods', 'timezone') + $choices);
     }
     public function store(Request $request): RedirectResponse
     {
-        $s=$this->sessions->save($request->user(),null,$request->all());
-        return redirect()->route('admin.exam-sessions.edit',$s->id)->with('success','Rencana sesi berhasil disimpan.');
+        $s = $this->sessions->save($request->user(), null, $request->all());
+        return redirect()->route('admin.exam-sessions.edit', $s->id)->with('success', 'Rencana sesi berhasil disimpan.');
     }
-    public function edit(Request $request,int $session): View
+    public function edit(Request $request, int $session): View
     {
-        $record=$this->sessions->find($request->user(),$session);
-        $period=$record->period; $periods=collect(); $timezone=$record->timezone;
-        $choices=$record->isDraft()?$this->sessions->choices($request->user(),$period):['versions'=>collect(),'classes'=>collect(),'teachers'=>collect(),'roster'=>collect()];
-        return view('admin.exam-sessions.form',compact('record','period','periods','timezone')+$choices);
+        $record = $this->sessions->find($request->user(), $session);
+        $period = $record->period;
+        $periods = collect();
+        $timezone = $record->timezone;
+        $choices = $record->isDraft() ? $this->sessions->choices($request->user(), $period) : ['versions' => collect(), 'classes' => collect(), 'teachers' => collect(), 'roster' => collect()];
+        return view('admin.exam-sessions.form', compact('record', 'period', 'periods', 'timezone') + $choices);
     }
-    public function update(Request $request,int $session): RedirectResponse
+    public function update(Request $request, int $session): RedirectResponse
     {
-        $this->sessions->save($request->user(),$session,$request->all());
-        return redirect()->route('admin.exam-sessions.edit',$session)->with('success','Rencana sesi berhasil diperbarui.');
+        $this->sessions->save($request->user(), $session, $request->all());
+        return redirect()->route('admin.exam-sessions.edit', $session)->with('success', 'Rencana sesi berhasil diperbarui.');
     }
-    public function cancel(Request $request,int $session): RedirectResponse
+
+    public function schedule(Request $request, int $session): RedirectResponse
     {
-        $this->sessions->cancel($request->user(),$session,$request->all());
-        return redirect()->route('admin.exam-sessions.edit',$session)->with('success','Rencana sesi dibatalkan.');
+        $this->sessions->schedule($request->user(), $session, $request->all());
+        return redirect()->route('admin.exam-sessions.edit', $session)->with('success', 'Jadwal sesi berhasil ditetapkan.');
     }
-    public function issueToken(Request $request,int $session): View
+    public function cancel(Request $request, int $session): RedirectResponse
     {
-        $result=$this->sessions->issueToken($request->user(),$session,$request->all());
+        $this->sessions->cancel($request->user(), $session, $request->all());
+        return redirect()->route('admin.exam-sessions.edit', $session)->with('success', 'Rencana sesi dibatalkan.');
+    }
+    public function issueToken(Request $request, int $session): View
+    {
+        $result = $this->sessions->issueToken($request->user(), $session, $request->all());
         // Do not put the plaintext token in flash, query string or persistent storage.
-        return view('admin.exam-sessions.token',$result);
+        return view('admin.exam-sessions.token', $result);
     }
 }

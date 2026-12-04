@@ -424,3 +424,7 @@ No weight_points column, no attempts or student answers in this table.
 - exam_session_supervisors: assigned teacher references.
 
 School-scoped composite foreign keys and unique keys prevent cross-school references and duplicate child rows. Service validates class year, user role/activity, package identity, published question composition, schedule and enrollment. Rows are retained for cancelled plans; no hard delete.
+
+## Batch 4.6 — Lifecycle integration
+
+No new tables or columns. Reuse exam_versions status/published_at/draft_revision; exam_version_classes, exam_version_questions, exam_version_practice_questions; exam_sessions status/revision and token fields; exact exam_session_exams version IDs, planned revisions and durations. Existing FKs and unique keys unchanged. All invariants beyond FK enforcement are checked by application transactions; direct privileged DB writes are outside immutability guarantees.

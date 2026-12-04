@@ -179,12 +179,19 @@ class ExamFoundationService
             'published_at' => ['missing'],
             'question_ids' => ['missing'],
             'scoring_config' => ['missing'],
-            'exam_config' => ['missing'], 'class_ids' => ['missing'],
-            'duration_minutes' => ['missing'], 'submit_mode' => ['missing'],
-            'minimum_submit_minutes' => ['missing'], 'navigation_mode' => ['missing'],
-            'scoring_mode' => ['missing'], 'weight_mode' => ['missing'], 'type_weights' => ['missing'],
-            'shuffle_questions' => ['missing'], 'shuffle_answers' => ['missing'],
-            'show_result' => ['missing'], 'violation_tolerance' => ['missing'],
+            'exam_config' => ['missing'],
+            'class_ids' => ['missing'],
+            'duration_minutes' => ['missing'],
+            'submit_mode' => ['missing'],
+            'minimum_submit_minutes' => ['missing'],
+            'navigation_mode' => ['missing'],
+            'scoring_mode' => ['missing'],
+            'weight_mode' => ['missing'],
+            'type_weights' => ['missing'],
+            'shuffle_questions' => ['missing'],
+            'shuffle_answers' => ['missing'],
+            'show_result' => ['missing'],
+            'violation_tolerance' => ['missing'],
         ];
     }
 
@@ -242,6 +249,56 @@ class ExamFoundationService
             $operation($actor, $package, $version, $period);
             $version->draft_revision++;
             $version->save();
+            $package->touch();
+            return $package->load('latestVersion');
+        });
+    }
+
+    public function revisePublished(User $actor, int $id, array $input): ExamPackage
+    {
+        return $this->mutate($actor, function (User $actor) use ($id, $input) {
+            $data = Validator::make($input, [
+                'version_id' => ['required', 'integer', 'min:1'],
+                'draft_revision' => ['required', 'integer', 'min:0'],
+                'confirm' => ['accepted']
+            ])->validate();
+            $package = $this->packages($actor)->lockForUpdate()->findOrFail($id);
+            $period = $this->periods($actor)->lockForUpdate()->findOrFail($package->exam_period_id);
+            $this->assertUsablePeriod($actor, $period);
+            $this->subjects($actor)->findOrFail($package->subject_id);
+            $old = $package->versions()->orderByDesc('version_number')->lockForUpdate()->firstOrFail();
+            abort_if(
+                $old->status !== 'published' || $old->published_at === null ||
+                (int) $old->id !== (int) $data['version_id'] || $old->draft_revision !== (int) $data['draft_revision'],
+                409,
+                'Versi telah berubah atau masih ada draft. Muat ulang halaman.'
+            );
+            $next = new ExamVersion;
+            $next->school_id = $actor->school_id;
+            $next->exam_package_id = $package->id;
+            $next->created_by = $actor->id;
+            $next->version_number = $old->version_number + 1;
+            $next->title = $old->title;
+            $next->description = $old->description;
+            $next->exam_config = $old->exam_config;
+            $next->practice_config = $old->practice_config;
+            $next->status = 'draft';
+            $next->draft_revision = 0;
+            $next->published_at = null;
+            $next->save();
+            $base = ['school_id' => $actor->school_id, 'exam_version_id' => $next->id];
+            $now = now();
+            foreach ([
+                'exam_version_classes' => ['school_class_id'],
+                'exam_version_questions' => ['question_version_id', 'position', 'weight_points'],
+                'exam_version_practice_questions' => ['question_version_id', 'position']
+            ] as $table => $fields) {
+                $rows = DB::table($table)->where('school_id', $actor->school_id)->where('exam_version_id', $old->id)->get($fields);
+                foreach ($rows->chunk(100) as $chunk) {
+                    $copy = $chunk->map(fn($r) => $base + (array) $r + ($table === 'exam_version_classes' ? [] : ['created_at' => $now, 'updated_at' => $now]))->all();
+                    DB::table($table)->insert($copy);
+                }
+            }
             $package->touch();
             return $package->load('latestVersion');
         });
