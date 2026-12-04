@@ -936,3 +936,24 @@ Pin exact session version and planned revision; unique per student/exam/session,
 
 ## ADR-088 — Audited Pre-Attempt Browser Recovery
 Request from authenticated target browser, 10-minute bounded ticket, max five live requests and throttled endpoint. Explicit same-school admin or assigned active supervisor decision; verify identity/reference, reason and confirmation; compare old binding, atomically transfer existing grant, supersede others. Preserve attempt and admission time, no token or cookie in response. Active attempt transfer is intentionally blocked until continuation policy, timers and answer recovery are implemented.
+
+## Practice engine decisions
+- Server-owned immutable UTC deadline; no pause/reset on refresh or approved recovery.
+- Isolated unscored practice; explicit per-item save with global practice revision. No practice data in scoring cohorts.
+- practice_completed is non-terminal for main exam. No main start until main UI and gate exist.
+- Effective timeout enforced on every content/answer/media request; browser submits completion opportunistically, server finalizer deferred. Recovery is permitted for consistent practice state without extending schedule.
+- Same school-level transaction lock for correctness; benchmark contention before production.
+
+## Batch 5.3 — Practice Engine
+- [ ] 25 PracticeEngineTest SQLite / MySQL
+- [ ] 530 full regression SQLite / MySQL
+- [ ] Syntax, route, Blade and Vite
+- [ ] Manual practice: six question types, rich media, deadline, stale tab, offline, browser transfer, manual/timeout finish
+- [ ] Pending manual QA: 3.6, 4.1–4.6, 5.1–5.2 (and 5.3 if skipped).
+
+## Batch 5.3 — Practice Engine
+- [ ] 25 PracticeEngineTest SQLite / MySQL
+- [ ] 530 full regression SQLite / MySQL
+- [ ] Syntax, route, Blade and Vite
+- [ ] Manual practice: six question types, rich media, deadline, stale tab, offline, browser transfer, manual/timeout finish
+- [ ] Pending manual QA: 3.6, 4.1–4.6, 5.1–5.2 (and 5.3 if skipped).

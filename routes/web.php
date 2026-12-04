@@ -50,6 +50,8 @@ use App\Http\Controllers\Student\ExamAdmissionController;
 use App\Http\Controllers\Student\ExamAttemptController;
 use App\Http\Controllers\Student\StudentRecoveryController;
 use App\Http\Controllers\Staff\ExamRecoveryController;
+
+use App\Http\Controllers\Student\PracticeEngineController;
 /*
 |--------------------------------------------------------------------------
 | Entry Point
@@ -654,6 +656,16 @@ Route::middleware([
                     ->whereNumber('session')->name('preparation');
                 Route::post('/{session}/attempt', [ExamAttemptController::class, 'prepare'])
                     ->whereNumber('session')->name('attempt.prepare');
+                Route::get('/{session}/latihan', [PracticeEngineController::class, 'show'])
+                    ->whereNumber('session')->name('practice');
+                Route::post('/{session}/latihan/mulai', [PracticeEngineController::class, 'start'])
+                    ->whereNumber('session')->name('practice.start');
+                Route::post('/{session}/latihan/soal/{question}/jawaban', [PracticeEngineController::class, 'answer'])
+                    ->whereNumber(['session', 'question'])->name('practice.answer');
+                Route::post('/{session}/latihan/selesai', [PracticeEngineController::class, 'finish'])
+                    ->whereNumber('session')->name('practice.finish');
+                Route::get('/{session}/latihan/soal/{question}/media/{media}', [PracticeEngineController::class, 'media'])
+                    ->whereNumber(['session', 'question', 'media'])->name('practice.media');
                 Route::get('/{session}/attempt', [ExamAttemptController::class, 'show'])
                     ->whereNumber('session')->name('attempt');
                 Route::get('/{session}/pemulihan', [StudentRecoveryController::class, 'show'])

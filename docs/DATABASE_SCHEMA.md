@@ -435,3 +435,6 @@ Columns: id, school_id, exam_session_id, student_id, browser_hash (HMAC-SHA256, 
 
 ## Batch 5.2 — exam_attempts, exam_admission_recoveries
 exam_attempts: id, school_id, exam_session_id, student_id, exam_version_id, planned_revision, status, prepared_at, submitted_at nullable, timestamps. Unique session/student/version; same-school FK to session/student/version, composite FK to admission session/student and scheduled exam session/version. Only prepared produced in 5.2. Recovery: id, school_id, exam_session_admission_id, unique reference, hidden from/to HMAC, reason, pending/approved/rejected/superseded, expires_at, decided_by, decision_reason, decided_at, timestamps. Expired computed at read/decision. Composite school FKs to grant and deciding user. Restrict deletes. All times UTC.
+
+## Batch 5.3 — Practice storage
+exam_attempts gains nullable practice_started_at, practice_deadline_at, practice_finished_at, practice_finish_reason and practice_revision (default 0). exam_practice_answers has school_id, exam_attempt_id, question_version_id, nullable JSON answer, saved_at and timestamps. Unique attempt/question, school-composite restrictive foreign keys. Practice membership and state checked transactionally in service. No score or IRT data.

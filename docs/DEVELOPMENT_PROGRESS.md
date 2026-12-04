@@ -299,7 +299,8 @@ Batch 4.1 - Exam Period and Exam Foundation
 - Known limits: no actual start/timer/questions/answers/submit, recovery only pre-attempt, no physical device identity, no load validation. Token rotation remains manual.
 - Next: Batch 5.3 — Practice Engine & Server-Side Timer.
 
-
+## Batch 5.3 — Practice Engine & Server-Side Timer
+Implementation: mandatory practice, authoritative deadline, six-type question delivery, explicit answer save, revision/rollback, manual and timeout completion, authorized media, active practice recovery, isolation. Automated tests: record actual results, target 530 each. Manual QA: pending unless actually completed. Known limitations: no main timer/UI, no autosave, no scheduler-driven finalizer, no anti-cheat or scoring. Next: Batch 5.4 — Six-Type Exam Interface & Question Randomization.
 
 ## Known Issues
 

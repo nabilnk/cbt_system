@@ -7,9 +7,11 @@ use Illuminate\Validation\ValidationException;
 
 class ExamAttemptService
 {
-    public function __construct(private readonly ExamAdmissionService $admission) {}
+    public function __construct(private readonly ExamAdmissionService $admission,
+        private readonly PracticeClock $clock) {}
 
-    private function current(User $actor,ExamSession $session,bool $create): array
+    // Internal resolver. Caller must have an authorized session and hold the school lock.
+    public function resolve(User $actor,ExamSession $session,bool $create=false,bool $allowAbsent=false): array
     {
         $rows=$session->exams()->with('examVersion')->get();
         $attempts=ExamAttempt::query()->where('school_id',$actor->school_id)
@@ -27,8 +29,7 @@ class ExamAttemptService
             if ($current === null) {
                 $current=$row;
                 $existing=$attempt;
-                abort_if($existing && ($existing->status !== ExamAttempt::PREPARED || $existing->submitted_at !== null),409,
-                    'Pengerjaan ujian belum dapat dilanjutkan pada halaman ini.');
+                if ($existing) $this->clock->assertState($existing,$session,$row->practice_minutes);
             } else {
                 abort_if($attempt !== null,409,'Urutan attempt tidak sesuai jadwal.');
             }
@@ -36,7 +37,7 @@ class ExamAttemptService
         }
         abort_if($attempts->isNotEmpty(),409,'Referensi attempt tidak sesuai jadwal.');
         abort_unless($current,409,'Seluruh ujian pada sesi telah diselesaikan.');
-        if (now('UTC')->addMinutes($remaining) > $session->ends_at) {
+        if ((!$existing || $existing->status===ExamAttempt::PREPARED) && now('UTC')->addMinutes($remaining) > $session->ends_at) {
             throw ValidationException::withMessages(['session'=>'Waktu tersisa tidak cukup untuk ujian dan latihan yang belum diselesaikan.']);
         }
         if (!$existing && $create) {
@@ -50,7 +51,13 @@ class ExamAttemptService
             $existing->prepared_at=now('UTC');
             $existing->save();
         }
-        abort_unless($existing,404,'Persiapan ujian belum dibuat.');
+        abort_unless($existing || $allowAbsent,404,'Persiapan ujian belum dibuat.');
+        return [$current,$existing,$rows,$remaining];
+    }
+
+    private function current(User $actor,ExamSession $session,bool $create): array
+    {
+        [$current,$existing,$rows]=$this->resolve($actor,$session,$create);
         // Explicit projection. Never return full ExamVersion or QuestionVersion.
         return ['id'=>(int)$existing->id,'session_id'=>(int)$session->id,'session_name'=>$session->name,
             'position'=>$current->position,'total_exams'=>$rows->count(),'title'=>$current->examVersion->title,

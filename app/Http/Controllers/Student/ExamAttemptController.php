@@ -28,8 +28,9 @@ class ExamAttemptController extends Controller
     public function show(Request $request,int $session,ExamAttemptService $attempts): View|RedirectResponse
     {
         try {
-            return view('student.exam-sessions.attempt',['record'=>$attempts->show(
-                $request->user(),$session,$request->session()->getId(),$request->userAgent())]);
+            $record=$attempts->show($request->user(),$session,$request->session()->getId(),$request->userAgent());
+            if ($record['status']!=='prepared') return redirect()->route('student.exam-sessions.practice',$session);
+            return view('student.exam-sessions.attempt',['record'=>$record]);
         } catch (ValidationException $e) {
             if ($request->expectsJson()) throw $e;
             return redirect()->route('student.exam-sessions.show',$session)->withErrors($e->errors());

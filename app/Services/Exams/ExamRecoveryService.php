@@ -11,7 +11,8 @@ use Illuminate\Validation\ValidationException;
 
 class ExamRecoveryService
 {
-    public function __construct(private readonly ExamAdmissionService $admission) {}
+    public function __construct(private readonly ExamAdmissionService $admission,
+        private readonly ExamAttemptService $attempts) {}
 
     private function reason(array $input,bool $staff=false): string
     {
@@ -29,15 +30,9 @@ class ExamRecoveryService
 
     private function assertRecoverable(User $student,ExamSession $session,int $minutes): void
     {
-        // Batch 5.2 handles pre-attempt recovery only. Later engine must extend policy
-        // for started attempts without resetting timers or answers.
-        abort_if(ExamAttempt::query()->where('school_id',$student->school_id)
-            ->where('exam_session_id',$session->id)->where('student_id',$student->id)
-            ->where(fn($q)=>$q->where('status','!=',ExamAttempt::PREPARED)->orWhereNotNull('submitted_at'))->exists(),409,
-            'Pemulihan untuk ujian yang telah dimulai memerlukan penanganan petugas.');
-        if (now('UTC')->addMinutes($minutes)>$session->ends_at) {
-            throw ValidationException::withMessages(['session'=>'Waktu tersisa tidak cukup untuk latihan dan ujian.']);
-        }
+        // Same ordered resolver as the student engine. No creation or timer mutation.
+        // A synthetic or corrupt practice status without timestamps remains rejected.
+        $this->attempts->resolve($student,$session,false,true);
     }
 
     private function queue(ExamSessionAdmission $grant): Builder
