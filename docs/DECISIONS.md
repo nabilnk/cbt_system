@@ -930,3 +930,9 @@ A student must be an explicit enrolled participant of a scheduled session. Admis
 
 ## ADR-086 — Browser Session Binding and Token Continuity
 Use a unique session/student admission bound to HMAC of Laravel session ID, under school lock. Verify token hash/window for new grants only, throttle per actor, no raw token/cookie storage or old input. Same-session refresh/retry remains authorized after rotation; other browser/session denied. Audited recovery/transfer is required before attempt starts. Browser UA is only a compatibility heuristic, not hardware identity. No unauthorized reset endpoint.
+
+## ADR-087 — Attempt Identity and Sequential Preparation
+Pin exact session version and planned revision; unique per student/exam/session, backend decides first unfinished. No client selection or arbitrary status changes. Prepared is not started; no deadline yet. Require revalidated bound grant in transaction and enough remaining time.
+
+## ADR-088 — Audited Pre-Attempt Browser Recovery
+Request from authenticated target browser, 10-minute bounded ticket, max five live requests and throttled endpoint. Explicit same-school admin or assigned active supervisor decision; verify identity/reference, reason and confirmation; compare old binding, atomically transfer existing grant, supersede others. Preserve attempt and admission time, no token or cookie in response. Active attempt transfer is intentionally blocked until continuation policy, timers and answer recovery are implemented.

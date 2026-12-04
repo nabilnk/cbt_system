@@ -292,6 +292,13 @@ Batch 4.1 - Exam Period and Exam Foundation
 - Known limits: no attempt/answers/timer, no transfer/recovery endpoint yet, no hardware identification, manual token rotation only, no production load validation.
 - Next: Batch 5.2 — Exam Attempt Foundation & Controlled Recovery.
 
+## Batch 5.2 — Exam Attempt Foundation & Controlled Recovery
+- Implementation: exact attempt identity and version pin, sequential resolver, idempotent preparation, student/staff recovery request and decision, audit and old-browser revocation, runtime pre-attempt eligibility and school isolation.
+- Automated tests: record actual SQLite/MySQL results after Step 15 (target 505 each).
+- Manual QA: pending unless Step 12 completed. Prior backlog: 3.6, 4.1–4.6, 5.1 pending.
+- Known limits: no actual start/timer/questions/answers/submit, recovery only pre-attempt, no physical device identity, no load validation. Token rotation remains manual.
+- Next: Batch 5.3 — Practice Engine & Server-Side Timer.
+
 
 
 ## Known Issues

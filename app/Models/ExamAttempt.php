@@ -1,0 +1,31 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class ExamAttempt extends Model
+{
+    protected $guarded = ['*'];
+    protected $attributes = ['status'=>'prepared'];
+    public const PREPARED = 'prepared';
+    public const PRACTICE = 'practice';
+    public const IN_PROGRESS = 'in_progress';
+    public const SUBMITTED = 'submitted';
+    public const AUTO_SUBMITTED = 'auto_submitted';
+
+    protected function casts(): array
+    {
+        return ['planned_revision'=>'integer','prepared_at'=>'immutable_datetime',
+            'submitted_at'=>'immutable_datetime'];
+    }
+    public function session(): BelongsTo { return $this->belongsTo(ExamSession::class,'exam_session_id'); }
+    public function student(): BelongsTo { return $this->belongsTo(User::class,'student_id'); }
+    public function examVersion(): BelongsTo { return $this->belongsTo(ExamVersion::class); }
+    public function isSubmitted(): bool
+    {
+        return in_array($this->status,[self::SUBMITTED,self::AUTO_SUBMITTED],true)
+            && $this->submitted_at !== null;
+    }
+}

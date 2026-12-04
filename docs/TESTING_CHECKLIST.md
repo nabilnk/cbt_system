@@ -428,3 +428,13 @@ Before production: browser QA backlog, full participant lifecycle, load/concurre
 - [ ] Manual browser QA: pending unless Step 12 actually executed
 - [ ] Prior manual backlog: Batch 3.6, 4.1–4.6 still pending unless separately executed
 - [ ] Future: browser handoff/recovery, E2E attempt, multi-device, automatic rotation, security and load tests before production
+
+## Batch 5.2 — Attempt Foundation and Controlled Recovery
+- [ ] ExamAttemptRecoveryTest: 25 SQLite passed
+- [ ] ExamAttemptRecoveryTest: 25 MySQL passed
+- [ ] Full regression: 505 SQLite passed
+- [ ] Full regression: 505 MySQL passed
+- [ ] Blade compile / Vite build / read-only SQL audit
+- [ ] Manual browser recovery QA: pending unless Step 12 actually done
+- [ ] Previous manual backlog: 3.6, 4.1–4.6, 5.1 pending
+- [ ] Future: ongoing attempt transfer with timer/answers preserved, end-to-end, concurrency, load and browser/device QA

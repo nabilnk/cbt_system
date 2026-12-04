@@ -11,14 +11,19 @@ use Illuminate\Validation\ValidationException;
 
 class ExamAdmissionService
 {
-    public function __construct(private readonly ExamReadinessService $readiness) {}
+    public function __construct(private readonly ExamReadinessService $readiness)
+    {
+    }
 
     private function authorize(User $actor): void
     {
         abort_unless($actor->isStudent() && $actor->canAccessSchool(), 403);
         // Keep the UTC persistence contract of Phase 4. Fail closed if misconfigured.
-        abort_unless(config('app.timezone') === 'UTC' && date_default_timezone_get() === 'UTC',
-            503, 'Konfigurasi waktu server belum sesuai. Hubungi administrator.');
+        abort_unless(
+            config('app.timezone') === 'UTC' && date_default_timezone_get() === 'UTC',
+            503,
+            'Konfigurasi waktu server belum sesuai. Hubungi administrator.'
+        );
     }
 
     private function invalid(string $field, string $message): never
@@ -43,7 +48,7 @@ class ExamAdmissionService
         $this->authorize($actor);
         return ExamSession::query()->where('school_id', $actor->school_id)
             ->where('status', 'scheduled')
-            ->whereHas('participants', fn ($q) => $q
+            ->whereHas('participants', fn($q) => $q
                 ->where('school_id', $actor->school_id)->where('student_id', $actor->id));
     }
 
@@ -56,8 +61,11 @@ class ExamAdmissionService
     private function browserHash(string $browserSessionId): string
     {
         $key = (string) config('app.key');
-        abort_unless($key !== '' && strlen($browserSessionId) >= 32, 503,
-            'Sesi browser tidak tersedia. Hubungi administrator.');
+        abort_unless(
+            $key !== '' && strlen($browserSessionId) >= 32,
+            503,
+            'Sesi browser tidak tersedia. Hubungi administrator.'
+        );
         return hash_hmac('sha256', $browserSessionId, $key);
     }
 
@@ -72,8 +80,10 @@ class ExamAdmissionService
     private function window(ExamSession $session): string
     {
         $now = now('UTC');
-        if ($now < $session->starts_at) return 'upcoming';
-        if ($now >= $session->ends_at) return 'ended';
+        if ($now < $session->starts_at)
+            return 'upcoming';
+        if ($now >= $session->ends_at)
+            return 'ended';
         return 'open';
     }
 
@@ -96,16 +106,18 @@ class ExamAdmissionService
     {
         return $this->sessions($actor)->with('period')
             ->orderByDesc('starts_at')->orderByDesc('id')->paginate(10)
-            ->through(fn (ExamSession $s) => $this->summary($s));
+            ->through(fn(ExamSession $s) => $this->summary($s));
     }
 
     public function detail(User $actor, int $id, string $browserSessionId): array
     {
         $session = $this->sessions($actor)->with(['period', 'exams.examVersion'])->findOrFail($id);
         $grant = $this->grants($actor)->where('exam_session_id', $id)->first();
-        $state = !$grant ? 'none' : (hash_equals($grant->browser_hash,
-            $this->browserHash($browserSessionId)) ? 'authorized' : 'other_browser');
-        $exams = $session->exams->map(fn ($row) => [
+        $state = !$grant ? 'none' : (hash_equals(
+            $grant->browser_hash,
+            $this->browserHash($browserSessionId)
+        ) ? 'authorized' : 'other_browser');
+        $exams = $session->exams->map(fn($row) => [
             'position' => $row->position,
             'title' => $row->examVersion->title,
             'main_minutes' => $row->main_minutes,
@@ -123,14 +135,18 @@ class ExamAdmissionService
         $period = $session->period()->with('semester')->firstOrFail();
         $startDate = $session->starts_at->setTimezone($session->timezone)->format('Y-m-d');
         $lastDate = $session->ends_at->subSecond()->setTimezone($session->timezone)->format('Y-m-d');
-        if ($period->isArchived() || $startDate < $period->starts_on->format('Y-m-d') ||
+        if (
+            $period->isArchived() || $startDate < $period->starts_on->format('Y-m-d') ||
             $lastDate > $period->ends_on->format('Y-m-d') ||
             $startDate < $period->semester->starts_on->format('Y-m-d') ||
-            $lastDate > $period->semester->ends_on->format('Y-m-d')) {
+            $lastDate > $period->semester->ends_on->format('Y-m-d')
+        ) {
             $this->invalid('session', 'Periode sesi tidak lagi tersedia.');
         }
-        $this->readiness->assertLicense($actor,
-            $session->ends_at->subSecond()->setTimezone($actor->school->timezone)->format('Y-m-d'));
+        $this->readiness->assertLicense(
+            $actor,
+            $session->ends_at->subSecond()->setTimezone($actor->school->timezone)->format('Y-m-d')
+        );
 
         $participant = ExamSessionParticipant::query()->where('school_id', $actor->school_id)
             ->where('exam_session_id', $session->id)->where('student_id', $actor->id)->firstOrFail();
@@ -144,8 +160,10 @@ class ExamAdmissionService
         if (!$current || !$session->targetClasses()->where('school_classes.id', $class)->exists()) {
             $this->invalid('enrollment', 'Data kelas peserta berubah. Hubungi administrator.');
         }
-        if (!$session->supervisors()->where('users.school_id', $actor->school_id)
-            ->where('users.role', 'teacher')->where('users.is_active', true)->exists()) {
+        if (
+            !$session->supervisors()->where('users.school_id', $actor->school_id)
+                ->where('users.role', 'teacher')->where('users.is_active', true)->exists()
+        ) {
             $this->invalid('session', 'Belum tersedia pengawas aktif untuk sesi ini.');
         }
 
@@ -158,7 +176,8 @@ class ExamAdmissionService
         foreach ($rows as $index => $row) {
             $v = $row->examVersion;
             $p = $v?->examPackage;
-            if (!$p || (int) $v->school_id !== (int) $actor->school_id ||
+            if (
+                !$p || (int) $v->school_id !== (int) $actor->school_id ||
                 (int) $p->school_id !== (int) $actor->school_id ||
                 (int) $p->exam_period_id !== (int) $period->id || !$p->subject?->is_active ||
                 $v->status !== 'published' || $v->published_at === null ||
@@ -172,7 +191,8 @@ class ExamAdmissionService
                 ($v->practice_config['duration_minutes'] ?? null) !== $row->practice_minutes ||
                 $row->main_minutes < 1 || $row->main_minutes > 480 ||
                 $row->practice_minutes < 1 || $row->practice_minutes > 60 ||
-                !$v->questionAssignments()->exists() || !$v->practiceAssignments()->exists()) {
+                !$v->questionAssignments()->exists() || !$v->practiceAssignments()->exists()
+            ) {
                 $this->invalid('session', 'Versi atau konfigurasi ujian tidak lagi sesuai jadwal.');
             }
             $packages[] = (int) $p->id;
@@ -193,8 +213,11 @@ class ExamAdmissionService
             $minutes = $this->eligible($actor, $session);
             $existing = $this->grants($actor)->where('exam_session_id', $id)->lockForUpdate()->first();
             if ($existing) {
-                abort_unless(hash_equals($existing->browser_hash, $hash), 409,
-                    'Sesi telah diotorisasi pada browser lain. Hubungi pengawas.');
+                abort_unless(
+                    hash_equals($existing->browser_hash, $hash),
+                    409,
+                    'Sesi telah diotorisasi pada browser lain. Hubungi pengawas.'
+                );
                 // Same browser retry: do not re-check a rotated or expired token.
                 return $existing;
             }
@@ -203,16 +226,18 @@ class ExamAdmissionService
                 $this->invalid('session', 'Waktu tersisa tidak cukup untuk seluruh latihan dan ujian.');
             }
             $another = $this->grants($actor)->where('exam_session_id', '!=', $id)
-                ->whereHas('session', fn ($q) => $q->where('school_id', $actor->school_id)
+                ->whereHas('session', fn($q) => $q->where('school_id', $actor->school_id)
                     ->where('status', 'scheduled')->where('starts_at', '<=', $now)->where('ends_at', '>', $now))->exists();
             abort_if($another, 409, 'Anda masih memiliki akses pada sesi lain yang sedang berlangsung.');
             $normalized = is_string($token) ? strtoupper(trim($token)) : '';
-            if (!preg_match('/\A[0-9A-F]{12}\z/', $normalized) || !$session->token_hash ||
+            if (
+                !preg_match('/\A[0-9A-F]{12}\z/', $normalized) || !$session->token_hash ||
                 !$session->token_valid_from || !$session->token_expires_at ||
                 $session->token_valid_from < $session->starts_at || $session->token_expires_at > $session->ends_at ||
                 $session->token_expires_at <= $session->token_valid_from ||
                 $now < $session->token_valid_from || $now >= $session->token_expires_at ||
-                !Hash::check($normalized, $session->token_hash)) {
+                !Hash::check($normalized, $session->token_hash)
+            ) {
                 $this->invalid('token', 'Token tidak valid atau sudah tidak berlaku.');
             }
             $grant = new ExamSessionAdmission();
@@ -226,13 +251,60 @@ class ExamAdmissionService
         });
     }
 
+    // Internal service contract: caller must already hold the school lock.
+    public function assertPreAttemptEligibility(User $actor, ExamSession $session): int
+    {
+        $this->authorize($actor);
+        abort_unless((int) $session->school_id === (int) $actor->school_id && $session->status === 'scheduled', 404);
+        return $this->eligible($actor, $session);
+    }
+
+    // Both admission context variants acquire the same school lock used by admit().
+    private function withGrant(
+        User $actor,
+        int $id,
+        string $browserSessionId,
+        ?string $agent,
+        bool $bound,
+        Closure $callback
+    ): mixed {
+        return $this->mutate($actor, function (User $actor) use ($id, $browserSessionId, $agent, $bound, $callback) {
+            $session = $this->sessions($actor)->lockForUpdate()->findOrFail($id);
+            $grant = $this->grants($actor)->where('exam_session_id', $id)->lockForUpdate()->first();
+            abort_unless($grant, 403, 'Anda belum memiliki akses sesi.');
+            $hash = $this->browserHash($browserSessionId);
+            $same = hash_equals($grant->browser_hash, $hash);
+            if ($bound)
+                abort_unless($same, 403, 'Akses tidak terikat pada browser ini.');
+            else
+                abort_if($same, 409, 'Browser ini sudah memiliki akses sesi.');
+            $this->desktop($agent);
+            $minutes = $this->eligible($actor, $session);
+            return $callback($actor, $session, $grant, $hash, $minutes);
+        });
+    }
+
+    public function withBoundGrant(User $actor, int $id, string $browserSessionId, ?string $agent, Closure $callback): mixed
+    {
+        return $this->withGrant($actor, $id, $browserSessionId, $agent, true, $callback);
+    }
+
+    // Only recovery requests/status may use this method. Never use it for question/answer access.
+    public function withRecoveryCandidate(User $actor, int $id, string $browserSessionId, ?string $agent, Closure $callback): mixed
+    {
+        return $this->withGrant($actor, $id, $browserSessionId, $agent, false, $callback);
+    }
+
     public function preparation(User $actor, int $id, string $browserSessionId, ?string $agent): array
     {
         return $this->mutate($actor, function (User $actor) use ($id, $browserSessionId, $agent) {
             $session = $this->sessions($actor)->lockForUpdate()->findOrFail($id);
             $grant = $this->grants($actor)->where('exam_session_id', $id)->first();
-            abort_unless($grant && hash_equals($grant->browser_hash, $this->browserHash($browserSessionId)), 403,
-                'Anda belum memiliki akses pada browser ini.');
+            abort_unless(
+                $grant && hash_equals($grant->browser_hash, $this->browserHash($browserSessionId)),
+                403,
+                'Anda belum memiliki akses pada browser ini.'
+            );
             $this->desktop($agent);
             $this->eligible($actor, $session);
             $first = $session->exams()->with('examVersion')->firstOrFail();

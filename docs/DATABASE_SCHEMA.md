@@ -432,3 +432,6 @@ No new tables or columns. Reuse exam_versions status/published_at/draft_revision
 ## Batch 5.1 — exam_session_admissions
 
 Columns: id, school_id, exam_session_id, student_id, browser_hash (HMAC-SHA256, hidden), admitted_at (UTC), timestamps. Unique (exam_session_id, student_id), unique (school_id,id), composite school FKs to exam_sessions/users and FK (exam_session_id,student_id) to the existing participant snapshot. Restrict deletes; no plaintext token/session ID; no attempt row. Grant does not depend on session revision, because token rotation increments revision without changing authorization eligibility.
+
+## Batch 5.2 — exam_attempts, exam_admission_recoveries
+exam_attempts: id, school_id, exam_session_id, student_id, exam_version_id, planned_revision, status, prepared_at, submitted_at nullable, timestamps. Unique session/student/version; same-school FK to session/student/version, composite FK to admission session/student and scheduled exam session/version. Only prepared produced in 5.2. Recovery: id, school_id, exam_session_admission_id, unique reference, hidden from/to HMAC, reason, pending/approved/rejected/superseded, expires_at, decided_by, decision_reason, decided_at, timestamps. Expired computed at read/decision. Composite school FKs to grant and deciding user. Restrict deletes. All times UTC.

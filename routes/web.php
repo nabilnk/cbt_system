@@ -46,6 +46,10 @@ use App\Http\Controllers\Admin\ExamSessionController;
 
 use App\Http\Controllers\Admin\ExamLifecycleController;
 use App\Http\Controllers\Student\ExamAdmissionController;
+
+use App\Http\Controllers\Student\ExamAttemptController;
+use App\Http\Controllers\Student\StudentRecoveryController;
+use App\Http\Controllers\Staff\ExamRecoveryController;
 /*
 |--------------------------------------------------------------------------
 | Entry Point
@@ -134,6 +138,14 @@ Route::middleware([
 
             Route::get('/dashboard', DashboardController::class)
                 ->name('dashboard');
+
+            Route::prefix('pemulihan-ujian')->name('exam-recoveries.')->group(function () {
+                Route::get('/', [ExamRecoveryController::class, 'index'])->name('index');
+                Route::post('/{recovery}/approve', [ExamRecoveryController::class, 'approve'])
+                    ->whereNumber('recovery')->name('approve');
+                Route::post('/{recovery}/reject', [ExamRecoveryController::class, 'reject'])
+                    ->whereNumber('recovery')->name('reject');
+            });
 
             Route::get('/pengaturan', [
                 SchoolSettingsController::class,
@@ -530,6 +542,14 @@ Route::middleware([
             Route::get('/dashboard', DashboardController::class)
                 ->name('dashboard');
 
+            Route::prefix('pemulihan-ujian')->name('exam-recoveries.')->group(function () {
+                Route::get('/', [ExamRecoveryController::class, 'index'])->name('index');
+                Route::post('/{recovery}/approve', [ExamRecoveryController::class, 'approve'])
+                    ->whereNumber('recovery')->name('approve');
+                Route::post('/{recovery}/reject', [ExamRecoveryController::class, 'reject'])
+                    ->whereNumber('recovery')->name('reject');
+            });
+
             Route::get('/mata-pelajaran', [
                 TeachingController::class,
                 'subjects',
@@ -632,6 +652,14 @@ Route::middleware([
                     ->whereNumber('session')->middleware('throttle:5,1,cbt-student-admission:')->name('admit');
                 Route::get('/{session}/persiapan', [ExamAdmissionController::class, 'preparation'])
                     ->whereNumber('session')->name('preparation');
+                Route::post('/{session}/attempt', [ExamAttemptController::class, 'prepare'])
+                    ->whereNumber('session')->name('attempt.prepare');
+                Route::get('/{session}/attempt', [ExamAttemptController::class, 'show'])
+                    ->whereNumber('session')->name('attempt');
+                Route::get('/{session}/pemulihan', [StudentRecoveryController::class, 'show'])
+                    ->whereNumber('session')->name('recovery');
+                Route::post('/{session}/pemulihan', [StudentRecoveryController::class, 'store'])
+                    ->whereNumber('session')->middleware('throttle:5,1,cbt-student-recovery:')->name('recovery.store');
             });
         });
 });
