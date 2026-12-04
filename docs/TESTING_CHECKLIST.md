@@ -417,3 +417,14 @@ Manual QA backlog: Batch 3.6, 4.1, 4.2, 4.3 remain pending unless performed.
 - [ ] Documentation and phase milestone
 
 Before production: browser QA backlog, full participant lifecycle, load/concurrency tests, active exam license policy, supervisor authorization, security and deployment audit. Automated tests are not equivalent to full acceptance testing.
+
+## Batch 5.1 — Student Admission
+- [ ] ExamAdmissionTest: 25 SQLite passed
+- [ ] ExamAdmissionTest: 25 MySQL passed
+- [ ] Full regression: 480 SQLite passed
+- [ ] Full regression: 480 MySQL passed
+- [ ] Blade compile and Vite build
+- [ ] UTC verification and read-only SQL audit
+- [ ] Manual browser QA: pending unless Step 12 actually executed
+- [ ] Prior manual backlog: Batch 3.6, 4.1–4.6 still pending unless separately executed
+- [ ] Future: browser handoff/recovery, E2E attempt, multi-device, automatic rotation, security and load tests before production

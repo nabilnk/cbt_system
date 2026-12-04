@@ -428,3 +428,7 @@ School-scoped composite foreign keys and unique keys prevent cross-school refere
 ## Batch 4.6 — Lifecycle integration
 
 No new tables or columns. Reuse exam_versions status/published_at/draft_revision; exam_version_classes, exam_version_questions, exam_version_practice_questions; exam_sessions status/revision and token fields; exact exam_session_exams version IDs, planned revisions and durations. Existing FKs and unique keys unchanged. All invariants beyond FK enforcement are checked by application transactions; direct privileged DB writes are outside immutability guarantees.
+
+## Batch 5.1 — exam_session_admissions
+
+Columns: id, school_id, exam_session_id, student_id, browser_hash (HMAC-SHA256, hidden), admitted_at (UTC), timestamps. Unique (exam_session_id, student_id), unique (school_id,id), composite school FKs to exam_sessions/users and FK (exam_session_id,student_id) to the existing participant snapshot. Restrict deletes; no plaintext token/session ID; no attempt row. Grant does not depend on session revision, because token rotation increments revision without changing authorization eligibility.

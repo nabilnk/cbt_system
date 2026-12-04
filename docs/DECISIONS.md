@@ -924,3 +924,9 @@ Plan on drafts, schedule only published exact versions. Recompute and compare ro
 
 ## ADR-084 — License and Token Boundaries
 Require license through scheduled end date and scheduled token issuance; allow preparation and historical reads. No quota mutation. Runtime admission and ongoing attempt handling belong to Phase 5; no abrupt termination. Manual rotation retained. No student admission routes in Phase 4.
+
+## ADR-085 — Separate Session Admission from Attempt
+A student must be an explicit enrolled participant of a scheduled session. Admission is a grant, not a start. Enforce UTC; validate runtime readiness and remaining session duration; do not use client clocks. Preserve exact published package references.
+
+## ADR-086 — Browser Session Binding and Token Continuity
+Use a unique session/student admission bound to HMAC of Laravel session ID, under school lock. Verify token hash/window for new grants only, throttle per actor, no raw token/cookie storage or old input. Same-session refresh/retry remains authorized after rotation; other browser/session denied. Audited recovery/transfer is required before attempt starts. Browser UA is only a compatibility heuristic, not hardware identity. No unauthorized reset endpoint.

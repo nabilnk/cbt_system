@@ -285,7 +285,12 @@ Batch 4.1 - Exam Period and Exam Foundation
 - [ ] 25 additional tests and 455 cumulative tests on both databases
 - [ ] SQL, security review, documentation, Git commit/push and tag
 
-
+## Batch 5.1 — Student Exam Admission & Browser Binding
+- Implementation: student session list/detail, token admission, browser session binding, preparation instructions, UTC and runtime eligibility checks, throttle, tenant isolation.
+- Automated tests: record actual SQLite/MySQL results after Step 15 (target 480 each).
+- Manual QA: pending unless Step 12 completed. Previous pending: 3.6, 4.1–4.6.
+- Known limits: no attempt/answers/timer, no transfer/recovery endpoint yet, no hardware identification, manual token rotation only, no production load validation.
+- Next: Batch 5.2 — Exam Attempt Foundation & Controlled Recovery.
 
 
 

@@ -45,6 +45,7 @@ use App\Http\Controllers\Admin\ExamPracticeController;
 use App\Http\Controllers\Admin\ExamSessionController;
 
 use App\Http\Controllers\Admin\ExamLifecycleController;
+use App\Http\Controllers\Student\ExamAdmissionController;
 /*
 |--------------------------------------------------------------------------
 | Entry Point
@@ -622,5 +623,15 @@ Route::middleware([
 
             Route::get('/dashboard', DashboardController::class)
                 ->name('dashboard');
+
+            Route::prefix('sesi-ujian')->name('exam-sessions.')->group(function () {
+                Route::get('/', [ExamAdmissionController::class, 'index'])->name('index');
+                Route::get('/{session}', [ExamAdmissionController::class, 'show'])
+                    ->whereNumber('session')->name('show');
+                Route::post('/{session}/admission', [ExamAdmissionController::class, 'admit'])
+                    ->whereNumber('session')->middleware('throttle:5,1,cbt-student-admission:')->name('admit');
+                Route::get('/{session}/persiapan', [ExamAdmissionController::class, 'preparation'])
+                    ->whereNumber('session')->name('preparation');
+            });
         });
 });
