@@ -671,6 +671,8 @@ Route::middleware([
                     ->whereNumber('session')->name('main.start');
                 Route::post('/{session}/ujian/soal/{position}/jawaban', [MainExamEngineController::class, 'answer'])
                     ->whereNumber(['session', 'position'])->name('main.answer');
+                Route::post('/{session}/ujian/soal/{position}/sinkronisasi', [MainExamEngineController::class, 'sync'])
+                    ->whereNumber(['session', 'position'])->name('main.sync');
                 Route::get('/{session}/ujian/soal/{question}/media/{media}', [MainExamEngineController::class, 'media'])
                     ->whereNumber(['session', 'question', 'media'])->name('main.media');
                 Route::get('/{session}/ujian/{position?}', [MainExamEngineController::class, 'show'])

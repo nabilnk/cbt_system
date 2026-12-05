@@ -13,6 +13,8 @@ import { renderRichMath } from './components/rich-math';
 
 import examQuestions from './components/exam-questions';
 
+import examAutosave from './components/exam-autosave';
+
 window.Alpine = Alpine;
 
 Alpine.data('loginPortal', () => ({
@@ -68,6 +70,8 @@ Alpine.data('writtenEditor', writtenEditor);
 Alpine.data('richEditor', richEditor);
 
 Alpine.data('examQuestions', examQuestions);
+
+Alpine.data('examAutosave', examAutosave);
 
 Alpine.start();
 

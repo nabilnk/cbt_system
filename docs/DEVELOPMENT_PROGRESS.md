@@ -305,6 +305,9 @@ Implementation: mandatory practice, authoritative deadline, six-type question de
 ## Batch 5.4 — Six-Type Exam Interface & Question Randomization
 Implementation: mandatory practice gate, main server timer, pinned per-attempt question/option snapshot, six-type safe rendering, manual save, free/sequential navigation foundation, scoped media, deadline protection, active main recovery. Automated tests: record actual counts, target 555 each. Manual QA: pending unless performed. Limitations: no autosave, retry/idempotency key, ragu-ragu, anti-cheat, final submission/auto-submit or IRT; full production policy and load QA pending. Next: Batch 5.5 — Answer Autosave, Navigation & Recovery.
 
+## Batch 5.5 — Answer Autosave, Navigation & Recovery
+Implementation: JSON sync, receipt idempotency, global revision, serialized autosave/debounce, ACK indicators, capped retry, review flag, save-and-navigate atomic, confirmed position/answer recovery, preserved browser grant and timer. Automated tests: record actual counts, target 580 per database, 7 Node mock tests separately. Manual QA: pending unless performed. Limitations: no durable unconfirmed offline drafts, no production capacity claim, no anti-cheat or final submission yet. Next: Batch 5.6 — Anti-Cheat, Fullscreen & Device Control.
+
 ## Known Issues
 
 None recorded yet.

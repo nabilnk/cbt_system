@@ -445,3 +445,11 @@ Before production: browser QA backlog, full participant lifecycle, load/concurre
 - [ ] Syntax, routes, Blade and Vite
 - [ ] Manual: six types, shuffle on/off, refresh, free/sequential navigation, deadline, media, stale tab, recovery
 - [ ] Pending manual QA: 3.6, 4.1–4.6, 5.1–5.3 (and 5.4 if skipped)
+
+## Batch 5.5 — Autosave
+- [ ] 25 ExamAutosaveTest SQLite / MySQL
+- [ ] 580 full regression SQLite / MySQL
+- [ ] 7 Node mock queue tests (separate from PHPUnit)
+- [ ] Syntax/routes/Blade/Vite
+- [ ] Manual: actual browser debounce, six types, offline/reconnect, timeout/retry, flag, navigation, stale tabs, recovery, private media, BFCache, accessibility and dark mode
+- [ ] Pending manual QA 3.6, 4.1–4.6, 5.1–5.4 (and 5.5 if skipped)

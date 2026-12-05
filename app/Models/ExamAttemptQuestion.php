@@ -9,7 +9,7 @@ class ExamAttemptQuestion extends Model
     protected function casts(): array
     {
         return ['position'=>'integer','weight_points'=>'integer','option_order'=>'array',
-            'answer'=>'json','saved_at'=>'immutable_datetime'];
+            'answer'=>'json','saved_at'=>'immutable_datetime','flagged'=>'boolean'];
     }
     public function questionVersion(): BelongsTo
     { return $this->belongsTo(QuestionVersion::class); }

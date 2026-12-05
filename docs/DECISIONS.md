@@ -964,3 +964,10 @@ Request from authenticated target browser, 10-minute bounded ticket, max five li
 - Manual answer save + global revision and one-way sequential navigation as foundation; autosave, idempotency keys, offline retry, review flags and richer position recovery deferred to 5.5.
 - Reuse existing rich renderer and browser recovery, with phase-specific authorized media. No scoring or exposure of correct answers.
 - Main timeout blocks content/writes but is not submission; finalizer and progression later. Active eligibility rechecks and coarse school lock require production policy/load review.
+
+## Main autosave decisions
+- Keep Batch 5.4 manual save route; add main.sync JSON for backwards compatibility. One global revision across both routes.
+- Retry immutable request ID/body, HMAC payload fingerprint, committed receipt; replays never overwrite later revisions, current_revision distinguishes stale acknowledgement. Authorization and deadline before replay.
+- Debounce 600ms; one in-flight per page; 12s fetch timeout and 1–15s exponential backoff. Unknown results retry; definitive conflict blocks until explicit reload. No localStorage/sessionStorage answer persistence.
+- Save answer + review flag + destination atomically before navigation. Sequential flag cannot reopen prior question. GET remains read-only. Confirmed state survives recovery; unconfirmed RAM drafts can be lost when page closes. No extra time.
+- Existing school lock and snapshot verification maintained; load test and receipt retention needed before production. No final submit/auto-submit or violation policy yet.

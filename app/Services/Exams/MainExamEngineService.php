@@ -1,6 +1,6 @@
 <?php
 namespace App\Services\Exams;
-use App\Models\{ExamAttempt,ExamSession,User};
+use App\Models\{ExamAttempt,ExamMainSyncReceipt,ExamSession,User};
 use Closure;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
@@ -68,7 +68,7 @@ class MainExamEngineService
             $rows=$this->questions->snapshot($a); $c=$this->questions->config($a);
             $pos=$this->position($a,$rows,$position,$c['navigation_mode']);
             $now=now('UTC'); $open=$now < $a->main_deadline_at;
-            $navigation=$rows->map(fn($q)=>['position'=>$q->position,'answered'=>$q->answer!==null])->all();
+            $navigation=$rows->map(fn($q)=>['position'=>$q->position,'answered'=>$q->answer!==null,'flagged'=>$q->flagged])->all();
             return ['attempt_id'=>(int)$a->id,'session_id'=>(int)$s->id,'title'=>$row->examVersion->title,
                 'revision'=>$a->main_revision,'position'=>$pos,'total'=>$rows->count(),
                 'answered'=>count(array_filter($navigation,fn($q)=>$q['answered'])),'navigation'=>$navigation,
@@ -76,7 +76,7 @@ class MainExamEngineService
                 'duration_minutes'=>$row->main_minutes,
                 'remaining_seconds'=>$open?max(0,$a->main_deadline_at->getTimestamp()-$now->getTimestamp()):0,
                 'deadline_at'=>$a->main_deadline_at->toIso8601String(),'server_now'=>$now->toIso8601String(),
-                'question'=>$open?$this->questions->project($rows[$pos-1],$s->id):null];
+                'question'=>$open?($this->questions->project($rows[$pos-1],$s->id)+['flagged'=>$rows[$pos-1]->flagged]):null];
         });
     }
     public function save(User $actor,int $session,int $position,string $browser,?string $agent,array $input): array
@@ -98,6 +98,69 @@ class MainExamEngineService
             $a->main_revision++; $a->save();
             return ['revision'=>$a->main_revision,'position'=>$a->current_position];
         });
+    }
+    // The receipt is committed with the answer and revision under withBoundGrant's transaction.
+    // An identical retry is checked before the revision/position guard, but never before authorization/deadline.
+    public function sync(User $actor,int $session,int $position,string $browser,?string $agent,array $input): array
+    {
+        $data=$this->input($input,[
+            'attempt_id'=>['required','integer','min:1'],
+            'revision'=>['required','integer','min:1'],
+            'request_id'=>['required','string','regex:/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/D'],
+            'answer'=>['present','nullable'], 'flagged'=>['required','boolean'],
+            'action'=>['required','in:save,next,go'],
+            'target'=>['required_if:action,go','nullable','integer','min:1','max:200'],
+        ]);
+        if ($data['action']!=='go' && ($data['target']??null)!==null) {
+            throw ValidationException::withMessages(['target'=>'Tujuan perpindahan tidak valid.']);
+        }
+        return $this->context($actor,$session,$browser,$agent,function($s,$row,$a) use($position,$data) {
+            $this->assertId($a,$data); $this->active($a);
+            $payload=['attempt_id'=>(int)$data['attempt_id'],'revision'=>(int)$data['revision'],
+                'position'=>$position,'answer'=>$data['answer'],'flagged'=>(bool)$data['flagged'],
+                'action'=>$data['action'],'target'=>isset($data['target'])?(int)$data['target']:null];
+            // Sort object keys, preserve array order, including the submitted option list.
+            // No raw answer is stored in the receipt. Use a keyed digest, not a public answer hash.
+            $fingerprint=hash_hmac('sha256',json_encode($this->canonical($payload),JSON_THROW_ON_ERROR),(string)config('app.key'));
+            $receipt=ExamMainSyncReceipt::query()->where('school_id',$a->school_id)
+                ->where('exam_attempt_id',$a->id)->where('request_id',$data['request_id'])->first();
+            if ($receipt) {
+                abort_unless(hash_equals($receipt->fingerprint,$fingerprint),409,'Permintaan berbeda menggunakan referensi yang sama.');
+                $this->active($a);
+                return $receipt->ack+['replayed'=>true,'current_revision'=>$a->main_revision];
+            }
+            abort_unless((int)$data['revision']===$a->main_revision,409,'Jawaban telah berubah. Muat ulang halaman.');
+            $rows=$this->questions->snapshot($a); $c=$this->questions->config($a);
+            $pos=$this->position($a,$rows,$position,$c['navigation_mode']);
+            $destination=$pos;
+            if ($data['action']==='next') {
+                if ($pos===$rows->count()) throw ValidationException::withMessages(['action'=>'Ini soal terakhir.']);
+                $destination=$pos+1;
+            } elseif ($data['action']==='go') {
+                abort_unless($c['navigation_mode']==='free',409,'Navigasi ujian ini harus berurutan tanpa kembali.');
+                $destination=(int)$data['target'];
+                abort_unless($destination>=1 && $destination<=$rows->count(),404);
+            }
+            $q=$rows[$pos-1]; $answer=$this->questions->normalize($q,$data['answer']);
+            $this->active($a);
+            $q->answer=$answer; $q->flagged=(bool)$data['flagged']; $q->saved_at=now('UTC'); $q->save();
+            $a->current_position=$destination; $a->main_revision++; $a->save();
+            $navigation=$rows->map(fn($r)=>['position'=>$r->position,'answered'=>$r->answer!==null,'flagged'=>$r->flagged])->all();
+            $ack=['request_id'=>$data['request_id'],'attempt_id'=>(int)$a->id,'revision'=>$a->main_revision,
+                'position'=>$destination,'answered'=>count(array_filter($navigation,fn($r)=>$r['answered'])),
+                'question_position'=>$pos,'question_answered'=>$q->answer!==null,'question_flagged'=>$q->flagged];
+            $receipt=new ExamMainSyncReceipt();
+            $receipt->school_id=$a->school_id; $receipt->exam_attempt_id=$a->id;
+            $receipt->request_id=$data['request_id']; $receipt->fingerprint=$fingerprint; $receipt->ack=$ack; $receipt->save();
+            return $ack+['replayed'=>false,'current_revision'=>$a->main_revision];
+        });
+    }
+    private function canonical(mixed $value): mixed
+    {
+        if (!is_array($value)) return $value;
+        if (!array_is_list($value)) ksort($value,SORT_STRING);
+        foreach ($value as $k=>$v) $value[$k]=$this->canonical($v);
+        return $value;
     }
     public function media(User $actor,int $session,int $question,int $media,string $browser,?string $agent): StreamedResponse
     {

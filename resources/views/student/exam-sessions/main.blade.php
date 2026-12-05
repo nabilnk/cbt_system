@@ -2,19 +2,14 @@
 @section('title','Ujian - '.auth()->user()->school->displayAppName())
 @section('page-title','Ujian')
 @section('content')
-<div class="mx-auto max-w-6xl space-y-5" x-data="{
-    initial: {{ (int)$record['remaining_seconds'] }}, remaining: {{ (int)$record['remaining_seconds'] }}, anchor: 0, timer: null,
-    init() {
-        this.anchor=performance.now();
-        if (this.remaining===0) return;
-        this.timer=setInterval(()=>{
-            this.remaining=Math.max(0,Math.ceil(this.initial-(performance.now()-this.anchor)/1000));
-            if(this.remaining===0) clearInterval(this.timer);
-        },250);
-    },
-    destroy(){ if(this.timer!==null) clearInterval(this.timer); },
-    display(){ return String(Math.floor(this.remaining/60)).padStart(2,'0')+':'+String(this.remaining%60).padStart(2,'0'); }
-}">
+<div class="mx-auto max-w-6xl space-y-5" x-data="examAutosave"
+    data-remaining="{{ $record['remaining_seconds'] }}" data-attempt="{{ $record['attempt_id'] }}"
+    data-revision="{{ $record['revision'] }}" data-position="{{ $record['position'] }}"
+    data-total="{{ $record['total'] }}" data-answered="{{ $record['answered'] }}"
+    data-question-type="{{ $record['question']['type'] ?? '' }}"
+    data-saved="{{ ($record['question']['answer'] ?? null)!==null ? '1' : '0' }}"
+    data-endpoint="{{ route('student.exam-sessions.main.sync',[$record['session_id'],$record['position']]) }}"
+    data-base-url="{{ route('student.exam-sessions.main',$record['session_id']) }}">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div><h1 class="text-2xl font-bold">{{ $record['title'] }}</h1><p class="cbt-muted text-sm">Ujian utama · {{ $record['duration_minutes'] }} menit</p></div>
         <div class="rounded-xl border border-gray-200 p-3 dark:border-gray-700" role="timer"><p class="cbt-muted text-sm">Sisa waktu</p>
@@ -26,6 +21,13 @@
         </div>
     @endif
     <div x-show="remaining===0" role="status" class="rounded-xl border border-amber-500/50 p-4 text-sm">Waktu ujian telah berakhir. Jawaban yang sudah tersimpan tetap tercatat. Hubungi pengawas.</div>
+    <div x-show="ready" style="display:none" class="rounded-xl border border-gray-200 p-3 text-sm dark:border-gray-700">
+        <p role="status" aria-live="polite" x-text="message"></p>
+        <p x-show="offline" class="text-amber-600 dark:text-amber-400">Koneksi terputus. Waktu tetap berjalan.</p>
+        <button type="button" x-show="pending() && !busy && !fatal && remaining>0" @click="retryNow()"
+            class="cbt-button cbt-button-secondary mt-2">Coba Simpan Lagi</button>
+        <a x-show="fatal" class="cbt-button cbt-button-secondary mt-2" href="{{ route('student.exam-sessions.main',$record['session_id']) }}">Muat Ulang dari Server</a>
+    </div>
     @if(!$record['expired'])
         <div x-show="remaining>0" class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_16rem]">
             <div class="space-y-4 min-w-0">
@@ -35,10 +37,11 @@
                 <div class="cbt-rich-content mb-4 rounded-lg border border-gray-200 p-3 dark:border-gray-700">{!! $q['stimulus_html'] !!}</div>
             @endif
             <div class="cbt-rich-content mb-4 break-words">{!! $q['prompt_html'] !!}</div>
-            <form method="POST" action="{{ route('student.exam-sessions.main.answer',[$record['session_id'],$record['position']]) }}" class="space-y-3">
+            <form method="POST" action="{{ route('student.exam-sessions.main.answer',[$record['session_id'],$record['position']]) }}" class="space-y-3" x-ref="answerForm" @submit="submit($event)" @input="changed()">
                 @csrf
                 <input type="hidden" name="attempt_id" value="{{ $record['attempt_id'] }}">
-                <input type="hidden" name="revision" value="{{ $record['revision'] }}">
+                <input type="hidden" name="revision" value="{{ $record['revision'] }}" :value="revision">
+                <fieldset class="space-y-3" :disabled="locked()">
                 @if(in_array($q['type'],['single_choice','multiple_choice'],true))
                     <p class="cbt-muted text-sm">{{ $q['type']==='single_choice'?'Pilih satu jawaban.':'Pilih satu atau lebih jawaban.' }}</p>
                     @foreach($q['items'] as $o)
@@ -72,33 +75,46 @@
                     <label class="cbt-field-label" for="main-text-{{ $q['id'] }}">{{ $q['type']==='short_answer'?'Tulis jawaban singkat.':'Tulis jawaban uraian.' }}</label>
                     <textarea class="cbt-input" id="main-text-{{ $q['id'] }}" name="answer" rows="{{ $q['type']==='short_answer'?3:8 }}" maxlength="{{ $q['type']==='short_answer'?1000:20000 }}">{{ $q['answer'] }}</textarea>
                 @endif
+                <label x-show="ready" style="display:none" class="flex items-center gap-2 text-sm">
+                    <input type="checkbox" x-ref="flag" @checked($q['flagged'])> Tandai ragu-ragu
+                </label>
+                </fieldset>
                 <div class="flex flex-wrap gap-2">
-                    <button name="action" value="save" type="submit" class="cbt-button cbt-button-secondary" :disabled="remaining===0">Simpan Jawaban</button>
+                    <button name="action" value="save" type="submit" class="cbt-button cbt-button-secondary" :disabled="locked()">Simpan Jawaban</button>
                     @if($record['position']<$record['total'])
-                        <button name="action" value="next" type="submit" class="cbt-button cbt-button-primary" :disabled="remaining===0">Simpan &amp; Berikutnya</button>
+                        <button name="action" value="next" type="submit" class="cbt-button cbt-button-primary" :disabled="locked()">Simpan &amp; Berikutnya</button>
                     @endif
                 </div>
-                @if($q['answer']!==null)<p class="cbt-muted text-xs">Jawaban tersimpan.</p>@endif
+                @if($q['answer']!==null)<p x-show="!ready" class="cbt-muted text-xs">Jawaban tersimpan.</p>@endif
             </form>
                 </x-ui.card>
                 @if($record['navigation_mode']==='free' && $record['position']>1)
-                    <a class="cbt-button cbt-button-secondary" href="{{ route('student.exam-sessions.main',[$record['session_id'],$record['position']-1]) }}">Sebelumnya</a>
+                    <a class="cbt-button cbt-button-secondary" @click="go($event,{{ $record['position']-1 }})" href="{{ route('student.exam-sessions.main',[$record['session_id'],$record['position']-1]) }}">Sebelumnya</a>
                 @endif
-                <p class="cbt-muted text-xs">Simpan jawaban sebelum berpindah soal atau memuat ulang halaman.</p>
+                <p class="cbt-muted text-xs" x-show="ready" style="display:none">Tunggu konfirmasi penyimpanan sebelum menutup halaman.</p>
+                <p class="cbt-muted text-xs" x-show="!ready">Simpan jawaban sebelum berpindah soal atau memuat ulang halaman.</p>
             </div>
             <x-ui.card title="Nomor Soal">
-                <p class="cbt-muted mb-3 text-sm">{{ $record['answered'] }} / {{ $record['total'] }} dijawab</p>
+                <p class="cbt-muted mb-3 text-sm"><span x-text="answered">{{ $record['answered'] }}</span> / {{ $record['total'] }} dijawab</p>
                 <div class="grid grid-cols-5 gap-2">
                     @foreach($record['navigation'] as $n)
-                        @php($classes='rounded-lg border p-2 text-center text-sm font-medium '.($n['position']===$record['position']?'border-indigo-500 ring-2 ring-indigo-500/30':($n['answered']?'border-emerald-500 bg-emerald-500/10':'border-gray-300 dark:border-gray-700')))
+                        @php($classes='rounded-lg border p-2 text-center text-sm font-medium border-gray-300 dark:border-gray-700 data-[answered=1]:border-emerald-500 data-[answered=1]:bg-emerald-500/10 data-[flagged=1]:border-amber-500 '.($n['position']===$record['position']?'ring-2 ring-indigo-500/40':''))
+                        @php($label='Soal '.$n['position'].($n['answered']?', terjawab':'').($n['flagged']?', ragu-ragu':''))
                         @if($record['navigation_mode']==='free')
-                            <a class="{{ $classes }}" aria-label="Soal {{ $n['position'] }}{{ $n['answered']?', terjawab':'' }}" @if($n['position']===$record['position']) aria-current="step" @endif href="{{ route('student.exam-sessions.main',[$record['session_id'],$n['position']]) }}">{{ $n['position'] }}</a>
+                            <a class="{{ $classes }}" data-question-position="{{ $n['position'] }}" data-answered="{{ $n['answered']?'1':'0' }}" data-flagged="{{ $n['flagged']?'1':'0' }}"
+                                aria-label="{{ $label }}" @if($n['position']===$record['position']) aria-current="step" @endif
+                                @click="go($event,{{ $n['position'] }})" href="{{ route('student.exam-sessions.main',[$record['session_id'],$n['position']]) }}">
+                                {{ $n['position'] }} <span data-flag-label class="text-amber-600 dark:text-amber-400" @if(!$n['flagged']) hidden @endif>?</span>
+                            </a>
                         @else
-                            <span class="{{ $classes }}" @if($n['position']===$record['position']) aria-current="step" @endif>{{ $n['position'] }}</span>
+                            <span class="{{ $classes }}" data-question-position="{{ $n['position'] }}" data-answered="{{ $n['answered']?'1':'0' }}" data-flagged="{{ $n['flagged']?'1':'0' }}" aria-label="{{ $label }}" @if($n['position']===$record['position']) aria-current="step" @endif>
+                                {{ $n['position'] }} <span data-flag-label class="text-amber-600 dark:text-amber-400" @if(!$n['flagged']) hidden @endif>?</span>
+                            </span>
                         @endif
                     @endforeach
                 </div>
-                <p class="cbt-muted mt-3 text-xs">{{ $record['navigation_mode']==='free'?'Navigasi bebas.':'Navigasi berurutan tanpa kembali.' }}</p>
+                <p class="cbt-muted mt-3 text-xs">Hijau: terjawab · ?: ragu-ragu</p>
+                <p class="cbt-muted mt-1 text-xs">{{ $record['navigation_mode']==='free'?'Navigasi bebas.':'Navigasi berurutan tanpa kembali.' }}</p>
             </x-ui.card>
         </div>
     @endif

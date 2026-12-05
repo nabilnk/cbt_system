@@ -441,3 +441,6 @@ exam_attempts gains nullable practice_started_at, practice_deadline_at, practice
 
 ## Batch 5.4 — Main engine snapshot
 exam_attempts adds nullable main_started_at, main_deadline_at, main_revision default 0, current_position default 0. exam_attempt_questions: school_id, exam_attempt_id, question_version_id, position, weight_points, JSON option_order {items, targets}, nullable JSON answer, nullable saved_at and timestamps. Unique attempt/position and attempt/question, school-composite restrictive FKs. Service verifies pinned assignment membership and permutations. Practice answers remain in exam_practice_answers. No score columns.
+
+## Batch 5.5 — Autosave support
+exam_attempt_questions adds flagged BOOLEAN default false. exam_main_sync_receipts stores school_id, exam_attempt_id, request_id (36-char UUIDv4), fingerprint (64-char keyed SHA256 digest), ack JSON and timestamps. Unique attempt/request_id and restrictive school-composite attempt FK. Ack contains only request/attempt IDs, revision, destination, changed question position/answered/flagged and answered count; no raw answer, scoring or token. Receipt and mutation atomic. Keep receipts while active; retention and load sizing pending.
