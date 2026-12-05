@@ -971,3 +971,8 @@ Request from authenticated target browser, 10-minute bounded ticket, max five li
 - Debounce 600ms; one in-flight per page; 12s fetch timeout and 1–15s exponential backoff. Unknown results retry; definitive conflict blocks until explicit reload. No localStorage/sessionStorage answer persistence.
 - Save answer + review flag + destination atomically before navigation. Sequential flag cannot reopen prior question. GET remains read-only. Confirmed state survives recovery; unconfirmed RAM drafts can be lost when page closes. No extra time.
 - Existing school lock and snapshot verification maintained; load test and receipt retention needed before production. No final submit/auto-submit or violation policy yet.
+
+## Batch 5.6 security decisions
+- N allowed, N+1 blocks; per-unblock cycle resets, historical total retained; epoch invalidates delayed reports; main_revision increments on block/unblock.
+- Client incident latch, 300ms navigation grace, server receipt-time 3s dedup, report UUID, 60/min rate limit, report timeout 8s/retry 2s. Offline alone never counted.
+- Fullscreen UI only, not attestation; physical-device identity not guaranteed. No JS/persistent answer storage changes. Same school lock for all mutations. Staff review before unblock, no time extension. Full page navigation may require reentry. Monitor and test browser limitations and load.

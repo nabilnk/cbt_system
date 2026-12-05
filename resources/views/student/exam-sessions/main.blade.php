@@ -9,6 +9,10 @@
     data-question-type="{{ $record['question']['type'] ?? '' }}"
     data-saved="{{ ($record['question']['answer'] ?? null)!==null ? '1' : '0' }}"
     data-endpoint="{{ route('student.exam-sessions.main.sync',[$record['session_id'],$record['position']]) }}"
+    data-security-required="1" data-blocked="{{ $record['security']['blocked']?'1':'0' }}"
+    data-security-epoch="{{ $record['security']['epoch'] }}" data-violation-total="{{ $record['security']['total'] }}"
+    data-violation-cycle="{{ $record['security']['cycle'] }}" data-tolerance="{{ $record['security']['tolerance'] }}"
+    data-security-endpoint="{{ route('student.exam-sessions.main.security.report',$record['session_id']) }}"
     data-base-url="{{ route('student.exam-sessions.main',$record['session_id']) }}">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div><h1 class="text-2xl font-bold">{{ $record['title'] }}</h1><p class="cbt-muted text-sm">Ujian utama · {{ $record['duration_minutes'] }} menit</p></div>
@@ -29,7 +33,17 @@
         <a x-show="fatal" class="cbt-button cbt-button-secondary mt-2" href="{{ route('student.exam-sessions.main',$record['session_id']) }}">Muat Ulang dari Server</a>
     </div>
     @if(!$record['expired'])
-        <div x-show="remaining>0" class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_16rem]">
+        <x-ui.card title="Pengawasan Ujian">
+            <p class="text-sm">Laporan tercatat: <span x-text="violationTotal">{{ $record['security']['total'] }}</span></p>
+            <p class="cbt-muted text-sm">Laporan pada putaran ini: <span x-text="violationCycle">{{ $record['security']['cycle'] }}</span> · Toleransi: <span x-text="tolerance">{{ $record['security']['tolerance'] }}</span></p>
+            <p class="mt-2 text-sm" role="status" aria-live="polite" x-text="securityMessage">{{ $record['security']['blocked']?'Akses ujian diblokir. Hubungi pengawas.':'Masuk fullscreen untuk melanjutkan.' }}</p>
+            <button type="button" class="cbt-button cbt-button-primary mt-3" x-show="securityRequired && !securityBlocked && !securityError && !securityFullscreen && remaining>0" style="display:none" @click="enterFullscreen()">Masuk Fullscreen</button>
+            <p x-show="securityBlocked" class="mt-2 text-sm text-red-600" @if(!$record['security']['blocked']) style="display:none" @endif>Jawaban tersimpan tetap tercatat. Waktu ujian tetap berjalan. Minta bantuan pengawas.</p>
+            <a class="cbt-button cbt-button-secondary mt-3" x-show="securityBlocked || securityError || fatal" @if(!$record['security']['blocked']) style="display:none" @endif href="{{ route('student.exam-sessions.main',$record['session_id']) }}">Muat Ulang dari Server</a>
+        </x-ui.card>
+    @endif
+    @if(!$record['expired'] && !$record['security']['blocked'])
+        <div x-show="remaining>0 && !securityLocked()" style="display:none" class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_16rem]">
             <div class="space-y-4 min-w-0">
                 @php($q=$record['question'])
                 <x-ui.card title="Soal {{ $record['position'] }} — {{ $q['type_label'] }}">
@@ -118,6 +132,6 @@
             </x-ui.card>
         </div>
     @endif
-    <noscript><p class="cbt-muted text-sm">JavaScript tidak aktif. Muat ulang halaman untuk melihat sisa waktu. Server tetap memeriksa batas waktu.</p></noscript>
+    <noscript><p class="cbt-muted text-sm">JavaScript harus aktif untuk mode fullscreen dan pengawasan ujian. Hubungi pengawas.</p></noscript>
 </div>
 @endsection

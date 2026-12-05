@@ -23,7 +23,9 @@ class ExamAttempt extends Model
             'practice_started_at'=>'immutable_datetime','practice_deadline_at'=>'immutable_datetime',
             'practice_finished_at'=>'immutable_datetime',
             'main_started_at'=>'immutable_datetime','main_deadline_at'=>'immutable_datetime',
-            'main_revision'=>'integer','current_position'=>'integer'];
+            'main_revision'=>'integer','current_position'=>'integer',
+            'violation_total'=>'integer','violation_cycle'=>'integer','security_epoch'=>'integer',
+            'blocked_at'=>'immutable_datetime','last_violation_at'=>'immutable_datetime'];
     }
     public function session(): BelongsTo { return $this->belongsTo(ExamSession::class,'exam_session_id'); }
     public function student(): BelongsTo { return $this->belongsTo(User::class,'student_id'); }

@@ -308,6 +308,9 @@ Implementation: mandatory practice gate, main server timer, pinned per-attempt q
 ## Batch 5.5 — Answer Autosave, Navigation & Recovery
 Implementation: JSON sync, receipt idempotency, global revision, serialized autosave/debounce, ACK indicators, capped retry, review flag, save-and-navigate atomic, confirmed position/answer recovery, preserved browser grant and timer. Automated tests: record actual counts, target 580 per database, 7 Node mock tests separately. Manual QA: pending unless performed. Limitations: no durable unconfirmed offline drafts, no production capacity claim, no anti-cheat or final submission yet. Next: Batch 5.6 — Anti-Cheat, Fullscreen & Device Control.
 
+## Batch 5.6 — Anti-Cheat, Fullscreen & Device Control
+Implementation: security gate, server reports, dedup, tolerance, blocked access, scoped staff audit/unblock, browser recovery preserves block. Regression target 605 PHPUnit on each DB and 13 JS tests. Manual QA: pending unless performed. Next Batch 5.7 — Submission, Auto-Submit & Multi-Exam Progression. Do not use real exams until integration, finalization, manual QA and load/security tests complete.
+
 ## Known Issues
 
 None recorded yet.

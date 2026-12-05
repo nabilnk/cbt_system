@@ -444,3 +444,6 @@ exam_attempts adds nullable main_started_at, main_deadline_at, main_revision def
 
 ## Batch 5.5 — Autosave support
 exam_attempt_questions adds flagged BOOLEAN default false. exam_main_sync_receipts stores school_id, exam_attempt_id, request_id (36-char UUIDv4), fingerprint (64-char keyed SHA256 digest), ack JSON and timestamps. Unique attempt/request_id and restrictive school-composite attempt FK. Ack contains only request/attempt IDs, revision, destination, changed question position/answered/flagged and answered count; no raw answer, scoring or token. Receipt and mutation atomic. Keep receipts while active; retention and load sizing pending.
+
+## Batch 5.6 — Security state and audit
+exam_attempts adds violation_total, violation_cycle, security_epoch (default 0), nullable blocked_at/last_violation_at UTC. exam_security_events stores scoped attempt/actor, nullable event_id UUID unique per attempt, security_epoch, kind, counted, blocked_after, total_after, cycle_after, nullable reason, occurred_at UTC, timestamps. Composite restrictive FKs; no answer, token or browser hash in audit. Unblock events have null event_id and reason. Suppressed events retained without increment.

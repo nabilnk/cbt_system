@@ -53,6 +53,9 @@ use App\Http\Controllers\Staff\ExamRecoveryController;
 
 use App\Http\Controllers\Student\PracticeEngineController;
 use App\Http\Controllers\Student\MainExamEngineController;
+
+use App\Http\Controllers\Student\StudentExamSecurityController;
+use App\Http\Controllers\Staff\ExamSecurityController;
 /*
 |--------------------------------------------------------------------------
 | Entry Point
@@ -148,6 +151,12 @@ Route::middleware([
                     ->whereNumber('recovery')->name('approve');
                 Route::post('/{recovery}/reject', [ExamRecoveryController::class, 'reject'])
                     ->whereNumber('recovery')->name('reject');
+            });
+
+            Route::prefix('pengawasan-ujian')->name('exam-security.')->group(function () {
+                Route::get('/', [ExamSecurityController::class, 'index'])->name('index');
+                Route::get('/{attempt}', [ExamSecurityController::class, 'show'])->whereNumber('attempt')->name('show');
+                Route::post('/{attempt}/unblock', [ExamSecurityController::class, 'unblock'])->whereNumber('attempt')->name('unblock');
             });
 
             Route::get('/pengaturan', [
@@ -553,6 +562,12 @@ Route::middleware([
                     ->whereNumber('recovery')->name('reject');
             });
 
+            Route::prefix('pengawasan-ujian')->name('exam-security.')->group(function () {
+                Route::get('/', [ExamSecurityController::class, 'index'])->name('index');
+                Route::get('/{attempt}', [ExamSecurityController::class, 'show'])->whereNumber('attempt')->name('show');
+                Route::post('/{attempt}/unblock', [ExamSecurityController::class, 'unblock'])->whereNumber('attempt')->name('unblock');
+            });
+
             Route::get('/mata-pelajaran', [
                 TeachingController::class,
                 'subjects',
@@ -675,6 +690,8 @@ Route::middleware([
                     ->whereNumber(['session', 'position'])->name('main.sync');
                 Route::get('/{session}/ujian/soal/{question}/media/{media}', [MainExamEngineController::class, 'media'])
                     ->whereNumber(['session', 'question', 'media'])->name('main.media');
+                Route::post('/{session}/ujian/pengawasan/laporan', [StudentExamSecurityController::class, 'report'])
+                    ->whereNumber('session')->middleware('throttle:60,1')->name('main.security.report');
                 Route::get('/{session}/ujian/{position?}', [MainExamEngineController::class, 'show'])
                     ->whereNumber(['session', 'position'])->name('main');
                 Route::get('/{session}/attempt', [ExamAttemptController::class, 'show'])

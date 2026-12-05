@@ -29,7 +29,10 @@ class MainExamEngineService
     private function assertId(ExamAttempt $a,array $data): void
     { abort_unless((int)$data['attempt_id']===(int)$a->id,409,'Attempt sudah berubah. Muat ulang halaman.'); }
     private function active(ExamAttempt $a): void
-    { abort_unless($a->status===ExamAttempt::IN_PROGRESS && now('UTC') < $a->main_deadline_at,409,'Ujian belum dimulai atau waktu telah berakhir.'); }
+    {
+        abort_unless($a->status===ExamAttempt::IN_PROGRESS && now('UTC') < $a->main_deadline_at,409,'Ujian belum dimulai atau waktu telah berakhir.');
+        abort_if($a->blocked_at!==null,423,'Akses ujian diblokir. Hubungi pengawas.');
+    }
     private function position(ExamAttempt $a,$rows,?int $position,string $mode): int
     {
         $pos=$position??$a->current_position;
@@ -43,6 +46,7 @@ class MainExamEngineService
         return $this->context($actor,$session,$browser,$agent,function($s,$row,$a,$remaining) use($data) {
             $this->assertId($a,$data);
             if ($a->status===ExamAttempt::IN_PROGRESS) {
+                abort_if($a->blocked_at!==null,423,'Akses ujian diblokir. Hubungi pengawas.');
                 $this->questions->snapshot($a);
                 return ['attempt_id'=>(int)$a->id,'position'=>$a->current_position];
             }
@@ -68,6 +72,7 @@ class MainExamEngineService
             $rows=$this->questions->snapshot($a); $c=$this->questions->config($a);
             $pos=$this->position($a,$rows,$position,$c['navigation_mode']);
             $now=now('UTC'); $open=$now < $a->main_deadline_at;
+            $security=ExamSecurityService::state($a);
             $navigation=$rows->map(fn($q)=>['position'=>$q->position,'answered'=>$q->answer!==null,'flagged'=>$q->flagged])->all();
             return ['attempt_id'=>(int)$a->id,'session_id'=>(int)$s->id,'title'=>$row->examVersion->title,
                 'revision'=>$a->main_revision,'position'=>$pos,'total'=>$rows->count(),
@@ -76,7 +81,8 @@ class MainExamEngineService
                 'duration_minutes'=>$row->main_minutes,
                 'remaining_seconds'=>$open?max(0,$a->main_deadline_at->getTimestamp()-$now->getTimestamp()):0,
                 'deadline_at'=>$a->main_deadline_at->toIso8601String(),'server_now'=>$now->toIso8601String(),
-                'question'=>$open?($this->questions->project($rows[$pos-1],$s->id)+['flagged'=>$rows[$pos-1]->flagged]):null];
+                'security'=>$security,
+                'question'=>($open&&!$security['blocked'])?($this->questions->project($rows[$pos-1],$s->id)+['flagged'=>$rows[$pos-1]->flagged]):null];
         });
     }
     public function save(User $actor,int $session,int $position,string $browser,?string $agent,array $input): array

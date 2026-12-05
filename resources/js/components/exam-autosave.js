@@ -9,6 +9,10 @@ export default function examAutosave() {
         leaving: false, offline: false, message: '', debounce: null, retry: null,
         retryDelay: 1000, controller: null, stopped: false,
         onOnline: null, onOffline: null, onUnload: null, onPageShow: null,
+        securityRequired:false,securityBlocked:false,securityEpoch:0,violationTotal:0,violationCycle:0,tolerance:0,
+        securityEndpoint:'',securityMessage:'',securityArmed:false,securityFullscreen:false,securityVisible:true,
+        securityIncident:false,securityPending:null,securityBusy:false,securityError:false,securityLeaving:false,
+        securityTimer:null,securityController:null,onFullscreen:null,onVisibility:null,onPageHide:null,
 
         init() {
             const d = this.$el.dataset;
@@ -19,8 +23,9 @@ export default function examAutosave() {
             this.answered = Number(d.answered); this.endpoint = d.endpoint;
             this.baseUrl = d.baseUrl; this.type = d.questionType;
             this.offline = !navigator.onLine;
+            this.initSecurity(d);
             this.message = d.saved === '1' ? 'Jawaban tersimpan.' : 'Belum ada jawaban tersimpan.';
-            this.onOnline = () => { this.offline = false; if (!this.invalid && !this.fatal) this.pump(); };
+            this.onOnline = () => { this.offline = false; this.sendSecurity(); if (!this.invalid && !this.fatal) this.pump(); };
             this.onOffline = () => { this.offline = true; if (this.pending()) this.message = 'Koneksi terputus. Jawaban menunggu pengiriman.'; };
             this.onUnload = e => { if (this.pending() && !this.leaving) { e.preventDefault(); e.returnValue = ''; } };
             // BFCache must not resurrect an old revision after moving to another question.
@@ -40,6 +45,10 @@ export default function examAutosave() {
             this.stopped = true;
             clearInterval(this.timer); clearTimeout(this.debounce); clearTimeout(this.retry);
             this.controller?.abort();
+            clearTimeout(this.securityTimer); this.securityController?.abort();
+            if (this.onFullscreen) document.removeEventListener('fullscreenchange',this.onFullscreen);
+            if (this.onVisibility) document.removeEventListener('visibilitychange',this.onVisibility);
+            if (this.onPageHide) window.removeEventListener('pagehide',this.onPageHide);
             window.removeEventListener('online', this.onOnline);
             window.removeEventListener('offline', this.onOffline);
             window.removeEventListener('beforeunload', this.onUnload);
@@ -54,7 +63,97 @@ export default function examAutosave() {
         },
         display() { return String(Math.floor(this.remaining / 60)).padStart(2,'0') + ':' + String(this.remaining % 60).padStart(2,'0'); },
         pending() { return this.dirty || this.flight !== null || this.intent !== null; },
-        locked() { return this.remaining === 0 || this.fatal || this.intent !== null || this.leaving; },
+        locked() { return this.securityLocked() || this.remaining === 0 || this.fatal || this.intent !== null || this.leaving; },
+        // Browser observations are signals, not trusted proof of the student's intent.
+        initSecurity(d) {
+            this.securityRequired = d.securityRequired === '1';
+            if (!this.securityRequired) return;
+            this.securityBlocked = d.blocked === '1';
+            this.securityEpoch = Number(d.securityEpoch);
+            this.violationTotal = Number(d.violationTotal);
+            this.violationCycle = Number(d.violationCycle);
+            this.tolerance = Number(d.tolerance);
+            this.securityEndpoint = d.securityEndpoint;
+            this.securityMessage = this.securityBlocked ? 'Akses ujian diblokir. Hubungi pengawas.' : 'Masuk fullscreen untuk melanjutkan.';
+            if (this.securityBlocked || this.remaining === 0) return;
+            this.onFullscreen = () => this.observeSecurity();
+            this.onVisibility = () => this.observeSecurity();
+            this.onPageHide = () => { this.securityLeaving = true; clearTimeout(this.securityTimer); };
+            document.addEventListener('fullscreenchange', this.onFullscreen);
+            document.addEventListener('visibilitychange', this.onVisibility);
+            window.addEventListener('pagehide', this.onPageHide);
+        },
+        securityLocked() {
+            return this.securityRequired && (this.securityBlocked || this.securityError || !this.securityArmed || !this.securityFullscreen || !this.securityVisible || this.securityPending !== null);
+        },
+        async enterFullscreen() {
+            if (!this.securityRequired || this.securityBlocked || this.securityError || this.remaining===0) return;
+            if (!this.ready || !document.fullscreenEnabled || !document.documentElement.requestFullscreen) {
+                this.securityMessage = 'Browser tidak mendukung persyaratan ujian. Gunakan browser yang didukung dan hubungi pengawas.';
+                return;
+            }
+            try {
+                if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+                this.observeSecurity();
+            } catch (_) { this.securityMessage = 'Fullscreen belum aktif. Coba lagi atau hubungi pengawas.'; }
+        },
+        observeSecurity() {
+            if (!this.securityRequired || this.securityBlocked || this.securityError || this.remaining===0 || this.leaving || this.securityLeaving || this.stopped) return;
+            this.securityFullscreen = !!document.fullscreenElement;
+            this.securityVisible = document.visibilityState === 'visible';
+            if (this.securityFullscreen && this.securityVisible) {
+                this.securityArmed = true;
+                if (!this.securityPending) {
+                    this.securityIncident = false;
+                    this.securityMessage = 'Fullscreen aktif.';
+                    this.pump();
+                }
+                return;
+            }
+            // Do not punish initial loading or a denied fullscreen permission.
+            if (!this.securityArmed) return;
+            if (!this.securityIncident) {
+                this.securityIncident = true;
+                this.securityPending = {attempt_id:this.attemptId,epoch:this.securityEpoch,event_id:this.uuid(),
+                    kind:this.securityVisible?'fullscreen_exit':'visibility_hidden'};
+                this.securityMessage = 'Aktivitas terdeteksi. Tunggu konfirmasi dan kembali ke fullscreen.';
+                // Full-page navigation in 5.5 may cause fullscreen/visibility events.
+                // Short grace lets a deliberate acknowledged navigation or pagehide cancel a false report.
+                this.securityTimer = setTimeout(() => this.sendSecurity(), 300);
+            }
+        },
+        async sendSecurity() {
+            if (!this.securityPending || this.securityBusy || this.securityBlocked || this.securityError || this.leaving || this.securityLeaving || this.stopped || this.remaining===0) return;
+            if (!navigator.onLine) { this.securityMessage='Koneksi terputus. Laporan menunggu pengiriman.'; return; }
+            clearTimeout(this.securityTimer);
+            const event=this.securityPending;
+            this.securityBusy=true;
+            this.securityController=new AbortController();
+            const timer=setTimeout(()=>this.securityController?.abort(),8000);
+            try {
+                const r=await fetch(this.securityEndpoint,{method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',
+                    headers:{'Accept':'application/json','Content-Type':'application/json','X-CSRF-TOKEN':this.csrf},
+                    body:JSON.stringify(event),signal:this.securityController.signal});
+                if (this.stopped || this.securityLeaving) return;
+                if (r.status===429 || r.status===408 || r.status>=500) throw new Error('retry');
+                if (!r.ok) { this.securityError=true; this.stop('Akses telah berubah. Muat ulang halaman atau hubungi pengawas.'); return; }
+                const ack=await r.json();
+                if (ack.event_id!==event.event_id || ack.epoch!==event.epoch || typeof ack.blocked!=='boolean' ||
+                    !Number.isInteger(ack.total) || !Number.isInteger(ack.cycle) || !Number.isInteger(ack.tolerance)) {
+                    this.securityError=true; this.stop('Konfirmasi pengawasan tidak sesuai. Muat ulang halaman.'); return;
+                }
+                this.violationTotal=ack.total; this.violationCycle=ack.cycle; this.tolerance=ack.tolerance;
+                this.securityPending=null; this.securityBlocked=ack.blocked;
+                if (ack.blocked) { this.securityMessage='Akses ujian diblokir. Hubungi pengawas.'; this.stop(this.securityMessage); return; }
+                this.securityMessage=ack.counted?'Peringatan tercatat. Kembali ke fullscreen untuk melanjutkan.':'Laporan digabung. Kembali ke fullscreen untuk melanjutkan.';
+                if (this.securityFullscreen && this.securityVisible) { this.securityIncident=false; this.pump(); }
+            } catch (_) {
+                if (!this.stopped && !this.securityLeaving && this.remaining>0) {
+                    this.securityMessage='Konfirmasi belum diterima. Laporan akan dikirim kembali.';
+                    this.securityTimer=setTimeout(()=>this.sendSecurity(),2000);
+                }
+            } finally { clearTimeout(timer); this.securityController=null; this.securityBusy=false; }
+        },
         uuid() {
             const bytes = crypto.getRandomValues(new Uint8Array(16));
             bytes[6] = (bytes[6] & 15) | 64; bytes[8] = (bytes[8] & 63) | 128;
@@ -83,6 +182,7 @@ export default function examAutosave() {
             this.debounce = setTimeout(() => this.pump(), 600);
         },
         submit(event) {
+            if (this.securityLocked()) { event.preventDefault(); return; }
             if (!this.ready) return; // existing HTML POST fallback
             event.preventDefault();
             if (this.locked()) return;
@@ -91,6 +191,7 @@ export default function examAutosave() {
             clearTimeout(this.debounce); this.pump();
         },
         go(event, target) {
+            if (this.securityLocked()) { event.preventDefault(); return; }
             if (!this.ready) return; // existing GET fallback
             // Do not navigate away with unsaved edits, even on Ctrl+click.
             event.preventDefault();
@@ -116,7 +217,7 @@ export default function examAutosave() {
         },
         async pump() {
             this.tick();
-            if (!this.ready || this.stopped || this.busy || this.fatal || this.invalid || this.leaving || this.remaining === 0) return;
+            if (this.securityLocked() || !this.ready || this.stopped || this.busy || this.fatal || this.invalid || this.leaving || this.remaining === 0) return;
             if (!this.pending()) return;
             if (!navigator.onLine) { this.offline = true; this.message = 'Koneksi terputus. Jawaban menunggu pengiriman.'; return; }
             clearTimeout(this.retry); clearTimeout(this.debounce);
@@ -147,6 +248,7 @@ export default function examAutosave() {
                     return;
                 }
                 if (!response.ok) {
+                    if (response.status === 423) { this.securityBlocked=true; this.securityMessage='Akses ujian diblokir. Hubungi pengawas.'; }
                     this.stop(response.status === 409 ? 'Data atau waktu ujian telah berubah. Muat ulang halaman; perubahan belum dikonfirmasi.' : 'Akses tidak tersedia. Hubungi pengawas atau muat ulang halaman.');
                     return;
                 }
@@ -169,6 +271,9 @@ export default function examAutosave() {
                     const label = tile.querySelector('[data-flag-label]'); if (label) label.hidden = !ack.question_flagged;
                 }
                 this.flight = null; this.retryDelay = 1000;
+                if (sent.moves && this.securityLocked()) {
+                    this.intent=null; this.stop('Posisi telah tersimpan. Muat ulang halaman untuk melanjutkan.'); return;
+                }
                 if (sent.moves) {
                     this.intent = null; this.leaving = true;
                     this.message = 'Tersimpan. Membuka soal…';

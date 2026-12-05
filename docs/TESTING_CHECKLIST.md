@@ -453,3 +453,11 @@ Before production: browser QA backlog, full participant lifecycle, load/concurre
 - [ ] Syntax/routes/Blade/Vite
 - [ ] Manual: actual browser debounce, six types, offline/reconnect, timeout/retry, flag, navigation, stale tabs, recovery, private media, BFCache, accessibility and dark mode
 - [ ] Pending manual QA 3.6, 4.1–4.6, 5.1–5.4 (and 5.5 if skipped)
+
+## Batch 5.6 — Security
+- [ ] ExamSecurityTest 25/25 SQLite
+- [ ] ExamSecurityTest 25/25 MySQL
+- [ ] Full suite 605/605 SQLite and MySQL
+- [ ] 13 JavaScript mock tests (7 autosave + 6 security)
+- [ ] Manual QA fullscreen/visibility, navigation false positives, network, tolerance, block/unblock, recovery, browser compatibility, deadline, accessibility
+- [ ] Pending manual QA 3.6, 4.1–4.6, 5.1–5.5 remains tracked
