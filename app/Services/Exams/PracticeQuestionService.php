@@ -37,30 +37,30 @@ class PracticeQuestionService
     {
         foreach ($versions as $v) $this->publication->validate($v->question,$v);
     }
-    private function renderField(QuestionVersion $v,string $field,string $plain,int $session): string
+    private function renderField(QuestionVersion $v,string $field,string $plain,int $session,string $mediaRoute): string
     {
         $source=$this->rich->source($v,$field,$plain);
         return (string)($source===null ? $this->documents->literal($plain) : $this->documents->render($source,
-            fn(int $id)=>route('student.exam-sessions.practice.media',[$session,$v->id,$id])));
+            fn(int $id)=>route($mediaRoute,[$session,$v->id,$id])));
     }
-    public function project(QuestionVersion $v,int $session,mixed $answer): array
+    public function project(QuestionVersion $v,int $session,mixed $answer,string $mediaRoute='student.exam-sessions.practice.media'): array
     {
         $fields=RichQuestionService::fields($v);
         $items=[]; $targets=[];
         foreach ($v->options as $o) {
-            $option=['key'=>$o->option_key,'html'=>$this->renderField($v,$o->option_key,$fields[$o->option_key],$session),
+            $option=['key'=>$o->option_key,'html'=>$this->renderField($v,$o->option_key,$fields[$o->option_key],$session,$mediaRoute),
                 'text'=>(string)$o->content];
             if ($o->group_key==='target') $targets[]=$option; else $items[]=$option;
         }
         $stim=$v->stimulus;
         $html=$stim===null ? null : (string)($stim->rich_source===null ? $this->documents->literal($stim->content)
-            : $this->documents->render($stim->rich_source,fn(int $id)=>route('student.exam-sessions.practice.media',[$session,$v->id,$id])));
+            : $this->documents->render($stim->rich_source,fn(int $id)=>route($mediaRoute,[$session,$v->id,$id])));
         return ['id'=>(int)$v->id,'type'=>$v->question->type->value,'type_label'=>$v->question->type->label(),
-            'prompt_html'=>$this->renderField($v,'prompt',$fields['prompt'],$session),'stimulus_html'=>$html,
+            'prompt_html'=>$this->renderField($v,'prompt',$fields['prompt'],$session,$mediaRoute),'stimulus_html'=>$html,
             'items'=>$items,'targets'=>$targets,'answer'=>$answer,'max_length'=>$v->response_config['max_length']??null];
     }
     private function invalid(): never
-    { throw ValidationException::withMessages(['answer'=>'Format atau pilihan jawaban latihan tidak valid.']); }
+    { throw ValidationException::withMessages(['answer'=>'Format atau pilihan jawaban tidak valid.']); }
     // Normalize only response shape. Do NOT evaluate credit or expose correctness.
     public function normalize(QuestionVersion $v,mixed $answer): array|string|null
     {

@@ -10,7 +10,11 @@ class PracticeEngineController extends Controller
 {
     public function show(Request $r,int $session,PracticeEngineService $engine): View|RedirectResponse
     {
-        try { return view('student.exam-sessions.practice',['record'=>$engine->show($r->user(),$session,$r->session()->getId(),$r->userAgent())]); }
+        try {
+            $record=$engine->show($r->user(),$session,$r->session()->getId(),$r->userAgent());
+            if ($record['status']==='in_progress') return redirect()->route('student.exam-sessions.main',$session);
+            return view('student.exam-sessions.practice',['record'=>$record]);
+        }
         catch (ValidationException $e) { if ($r->expectsJson()) throw $e; return redirect()->route('student.exam-sessions.show',$session)->withErrors($e->errors()); }
     }
     public function start(Request $r,int $session,PracticeEngineService $engine): RedirectResponse

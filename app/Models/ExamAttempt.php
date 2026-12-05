@@ -21,7 +21,9 @@ class ExamAttempt extends Model
         return ['planned_revision'=>'integer','prepared_at'=>'immutable_datetime',
             'submitted_at'=>'immutable_datetime','practice_revision'=>'integer',
             'practice_started_at'=>'immutable_datetime','practice_deadline_at'=>'immutable_datetime',
-            'practice_finished_at'=>'immutable_datetime'];
+            'practice_finished_at'=>'immutable_datetime',
+            'main_started_at'=>'immutable_datetime','main_deadline_at'=>'immutable_datetime',
+            'main_revision'=>'integer','current_position'=>'integer'];
     }
     public function session(): BelongsTo { return $this->belongsTo(ExamSession::class,'exam_session_id'); }
     public function student(): BelongsTo { return $this->belongsTo(User::class,'student_id'); }

@@ -29,6 +29,7 @@ class ExamAttemptController extends Controller
     {
         try {
             $record=$attempts->show($request->user(),$session,$request->session()->getId(),$request->userAgent());
+            if ($record['status']==='in_progress') return redirect()->route('student.exam-sessions.main',$session);
             if ($record['status']!=='prepared') return redirect()->route('student.exam-sessions.practice',$session);
             return view('student.exam-sessions.attempt',['record'=>$record]);
         } catch (ValidationException $e) {

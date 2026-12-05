@@ -957,3 +957,10 @@ Request from authenticated target browser, 10-minute bounded ticket, max five li
 - [ ] Syntax, route, Blade and Vite
 - [ ] Manual practice: six question types, rich media, deadline, stale tab, offline, browser transfer, manual/timeout finish
 - [ ] Pending manual QA: 3.6, 4.1–4.6, 5.1–5.2 (and 5.3 if skipped).
+
+## Main engine decisions
+- Separate authoritative main deadline, exclusive end. Use Carbon copy for calculations; never mutate captured start time.
+- Snapshot order once transactionally per attempt, preserve stable option identity; random permutations need not differ between participants.
+- Manual answer save + global revision and one-way sequential navigation as foundation; autosave, idempotency keys, offline retry, review flags and richer position recovery deferred to 5.5.
+- Reuse existing rich renderer and browser recovery, with phase-specific authorized media. No scoring or exposure of correct answers.
+- Main timeout blocks content/writes but is not submission; finalizer and progression later. Active eligibility rechecks and coarse school lock require production policy/load review.

@@ -8,7 +8,7 @@ use Illuminate\Validation\ValidationException;
 class ExamAttemptService
 {
     public function __construct(private readonly ExamAdmissionService $admission,
-        private readonly PracticeClock $clock) {}
+        private readonly PracticeClock $clock,private readonly MainExamClock $mainClock) {}
 
     // Internal resolver. Caller must have an authorized session and hold the school lock.
     public function resolve(User $actor,ExamSession $session,bool $create=false,bool $allowAbsent=false): array
@@ -29,7 +29,10 @@ class ExamAttemptService
             if ($current === null) {
                 $current=$row;
                 $existing=$attempt;
-                if ($existing) $this->clock->assertState($existing,$session,$row->practice_minutes);
+                if ($existing) {
+                    $this->clock->assertState($existing,$session,$row->practice_minutes);
+                    $this->mainClock->assertState($existing,$session,$row->main_minutes);
+                }
             } else {
                 abort_if($attempt !== null,409,'Urutan attempt tidak sesuai jadwal.');
             }

@@ -26,7 +26,16 @@
         <x-ui.card title="Latihan selesai">
             <x-ui.badge variant="success">Latihan selesai</x-ui.badge>
             <p class="mt-3 text-sm">{{ $record['finish_reason']==='timeout'?'Waktu latihan telah berakhir.':'Latihan telah dikumpulkan.' }} Jawaban latihan tidak masuk nilai ujian.</p>
-            <p class="cbt-muted mt-2 text-sm">Durasi ujian utama: {{ $record['main_minutes'] }} menit. Tunggu petunjuk pengawas.</p>
+           <p class="cbt-muted mt-2 text-sm">Durasi ujian utama: {{ $record['main_minutes'] }} menit.</p>
+    <form method="POST" action="{{ route('student.exam-sessions.main.start',$record['session_id']) }}" class="mt-4 space-y-3">
+        @csrf
+        <input type="hidden" name="attempt_id" value="{{ $record['attempt_id'] }}">
+        <label class="flex items-start gap-2 text-sm">
+            <input type="checkbox" name="confirm" value="1" required>
+            Saya siap memulai ujian utama. Waktu akan berjalan setelah ujian dimulai.
+        </label>
+        <button type="submit" class="cbt-button cbt-button-primary">Mulai Ujian Utama</button>
+    </form>
         </x-ui.card>
     @else
         <div class="space-y-5" x-data="{

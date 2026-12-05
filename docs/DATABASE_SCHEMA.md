@@ -438,3 +438,6 @@ exam_attempts: id, school_id, exam_session_id, student_id, exam_version_id, plan
 
 ## Batch 5.3 — Practice storage
 exam_attempts gains nullable practice_started_at, practice_deadline_at, practice_finished_at, practice_finish_reason and practice_revision (default 0). exam_practice_answers has school_id, exam_attempt_id, question_version_id, nullable JSON answer, saved_at and timestamps. Unique attempt/question, school-composite restrictive foreign keys. Practice membership and state checked transactionally in service. No score or IRT data.
+
+## Batch 5.4 — Main engine snapshot
+exam_attempts adds nullable main_started_at, main_deadline_at, main_revision default 0, current_position default 0. exam_attempt_questions: school_id, exam_attempt_id, question_version_id, position, weight_points, JSON option_order {items, targets}, nullable JSON answer, nullable saved_at and timestamps. Unique attempt/position and attempt/question, school-composite restrictive FKs. Service verifies pinned assignment membership and permutations. Practice answers remain in exam_practice_answers. No score columns.

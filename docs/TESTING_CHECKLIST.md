@@ -438,3 +438,10 @@ Before production: browser QA backlog, full participant lifecycle, load/concurre
 - [ ] Manual browser recovery QA: pending unless Step 12 actually done
 - [ ] Previous manual backlog: 3.6, 4.1–4.6, 5.1 pending
 - [ ] Future: ongoing attempt transfer with timer/answers preserved, end-to-end, concurrency, load and browser/device QA
+
+## Batch 5.4 — Main Exam Engine
+- [ ] 25 MainExamEngineTest SQLite / MySQL
+- [ ] 555 full regression SQLite / MySQL
+- [ ] Syntax, routes, Blade and Vite
+- [ ] Manual: six types, shuffle on/off, refresh, free/sequential navigation, deadline, media, stale tab, recovery
+- [ ] Pending manual QA: 3.6, 4.1–4.6, 5.1–5.3 (and 5.4 if skipped)

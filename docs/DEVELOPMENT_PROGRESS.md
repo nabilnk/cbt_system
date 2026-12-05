@@ -302,6 +302,9 @@ Batch 4.1 - Exam Period and Exam Foundation
 ## Batch 5.3 — Practice Engine & Server-Side Timer
 Implementation: mandatory practice, authoritative deadline, six-type question delivery, explicit answer save, revision/rollback, manual and timeout completion, authorized media, active practice recovery, isolation. Automated tests: record actual results, target 530 each. Manual QA: pending unless actually completed. Known limitations: no main timer/UI, no autosave, no scheduler-driven finalizer, no anti-cheat or scoring. Next: Batch 5.4 — Six-Type Exam Interface & Question Randomization.
 
+## Batch 5.4 — Six-Type Exam Interface & Question Randomization
+Implementation: mandatory practice gate, main server timer, pinned per-attempt question/option snapshot, six-type safe rendering, manual save, free/sequential navigation foundation, scoped media, deadline protection, active main recovery. Automated tests: record actual counts, target 555 each. Manual QA: pending unless performed. Limitations: no autosave, retry/idempotency key, ragu-ragu, anti-cheat, final submission/auto-submit or IRT; full production policy and load QA pending. Next: Batch 5.5 — Answer Autosave, Navigation & Recovery.
+
 ## Known Issues
 
 None recorded yet.
