@@ -506,3 +506,40 @@ Before production: browser QA backlog, full participant lifecycle, load/concurre
 ## Batch 6.2 — Connection Monitoring & Supervisor Actions
 
 Target 25 ExamSupervisorActionsTest per DB, 705 total, 28 JS. Verify M01–M25, audit, finalizer, no old test changes. Manual QA 3.6, 4.1–4.6, 5.1–5.8, 6.1–6.2 PENDING unless actually verified.
+
+## Batch 6.4 — Manual Essay Grading
+
+Automated test coverage:
+
+- Admin and teacher grading authorization
+- Pinned question version and rubric
+- Initial grading and regrading
+- Revision conflict protection
+- Regrade reason validation
+- Invalid rubric points rejection
+- Empty answer handling
+- Teacher assignment revocation
+- School and role isolation
+- Closed session eligibility
+- Automatic evaluation prerequisite
+- Objective question protection
+- Grading completion filters
+- Transaction rollback
+- Private media authorization
+- Student answer escaping
+- Evaluation idempotency
+- Original answer preservation
+
+### Regression Results
+
+- [x] 20 new automated test cases passed
+- [x] SQLite: 748 tests passed
+- [x] MySQL: 748 tests passed
+- [x] JavaScript: 28 tests passed
+- [x] Frontend production build passed
+- [ ] Manual browser QA — deferred
+- [ ] Multi-process concurrency testing — deferred
+- [ ] Production load testing — deferred
+
+Results confirmed by the developer.
+Manual QA will be executed during the final QA phase.

@@ -14,11 +14,13 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 use Tests\Support\ExamAnswerEvaluationCases;
+use Tests\Support\EssayGradingCases;
 
 class ExamSubmissionTest extends TestCase
 {
     use RefreshDatabase;
     use ExamAnswerEvaluationCases;
+    use EssayGradingCases;
     private School $school;
     private User $admin;
     private User $teacher;

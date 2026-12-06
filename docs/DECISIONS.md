@@ -1005,3 +1005,7 @@ Use staff read-only polling rather than new WebSocket infrastructure. Keep 15s c
 - Preserve student-facing payloads.
 - Maintain school-first locking.
 - Defer final scoring and result publication.
+
+## Batch 6.4 — Manual essay grading
+
+Reuse pinned rubric and existing credit service. Grade after the session ends. Authorize administrators within their school and teachers by active subject/year/semester/historical roster class assignment. Keep automatic evaluation status separate from manual completion. Use append-only application-level revision ledger with optimistic revision checks and atomic projection updates. No grade publication or scoring mode change. Policy choices require client confirmation before acceptance.

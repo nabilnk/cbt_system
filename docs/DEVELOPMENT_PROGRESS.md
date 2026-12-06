@@ -4,7 +4,8 @@
 Phase 6 — Monitoring & Scoring
 ## Current Batch
 
-Batch 6.2 selesai. Batch 6.3 — Answer Evaluation Engine & Partial Credit adalah batch berikutnya dan belum dimulai.
+Batch 6.4 — Manual Essay Grading completed.
+Next: Batch 6.5 — Regular Scoring Engine.
 
 ## Batch 1.1 Checklist
 
@@ -335,6 +336,32 @@ Batch 6.2 implementation and automated testing: record actual SQLite/MySQL/JS co
 - Sebanyak 122 kasus [QA Backlog](QA_BACKLOG.md) berstatus **PENDING**. Gap dokumentasi tetap terbuka.
 - Lingkungan E2E khusus dan Playwright Test tetap **PENDING** untuk tahap final QA.
 - Batch 6.3 — Answer Evaluation Engine & Partial Credit siap dilanjutkan sebagai batch pengembangan berikutnya.
+
+## Batch 6.4 — Manual Essay Grading
+
+Status: Completed (implementation and automated testing).
+
+- [x] Essay grading database migration
+- [x] Assignment-based authorization
+- [x] Manual essay grading service
+- [x] Rubric and point validation
+- [x] Grading revision protection
+- [x] Correction audit trail
+- [x] Admin and teacher grading dashboard
+- [x] Question and answer preview
+- [x] Private media protection
+- [x] Grading completion status
+- [x] School isolation
+- [x] SQLite regression: 748 tests passed
+- [x] MySQL regression: 748 tests passed
+- [x] JavaScript regression: 28 tests passed
+- [x] Frontend production build
+- [ ] Manual browser QA — deferred
+- [ ] Production concurrency and load testing — deferred
+
+Automated test results confirmed by the developer.
+
+Next: Batch 6.5 — Regular Scoring Engine.
 
 ## Known Issues
 

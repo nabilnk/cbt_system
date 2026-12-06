@@ -44,17 +44,17 @@
         <!-- Welcome Card -->
 
         <section class="relative overflow-hidden rounded-2xl
-                                           bg-gradient-to-br from-slate-900
-                                           via-indigo-950 to-indigo-800
-                                           p-7 text-white sm:p-9">
+                                               bg-gradient-to-br from-slate-900
+                                               via-indigo-950 to-indigo-800
+                                               p-7 text-white sm:p-9">
 
             <div class="pointer-events-none absolute
-                                               -right-16 -top-20 h-64 w-64
-                                               rounded-full bg-indigo-400/10"></div>
+                                                   -right-16 -top-20 h-64 w-64
+                                                   rounded-full bg-indigo-400/10"></div>
 
             <div class="pointer-events-none absolute
-                                               -bottom-28 right-24 h-60 w-60
-                                               rounded-full bg-violet-400/10"></div>
+                                                   -bottom-28 right-24 h-60 w-60
+                                                   rounded-full bg-violet-400/10"></div>
 
             <div class="relative z-10">
 
@@ -93,7 +93,7 @@
                 </h2>
 
                 <p class="mt-3 max-w-xl text-sm leading-relaxed
-                                                  text-indigo-100">
+                                                      text-indigo-100">
 
                     @if ($user->isStudent())
 
@@ -662,6 +662,14 @@
                         class="cbt-button cbt-button-primary">
                         Buka Monitoring Ujian
                     </a>
+                </x-ui.card>
+            @endif
+
+            @if ($user->isAdmin() || $user->isTeacher())
+                <x-ui.card title="Koreksi Uraian">
+                    <p class="cbt-muted mb-4 text-sm">Periksa jawaban peserta dan simpan penilaian berdasarkan rubrik soal.</p>
+                    <a href="{{ route($user->isAdmin() ? 'admin.essay-grading.index' : 'teacher.essay-grading.index') }}"
+                        class="cbt-button cbt-button-primary">Buka Koreksi Uraian</a>
                 </x-ui.card>
             @endif
 

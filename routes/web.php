@@ -61,6 +61,7 @@ use App\Http\Controllers\Student\ExamSubmissionController;
 use App\Http\Controllers\Staff\ExamMonitoringController;
 
 use App\Http\Controllers\Student\StudentExamHeartbeatController;
+use App\Http\Controllers\Staff\EssayGradingController;
 /*
 |--------------------------------------------------------------------------
 | Entry Point
@@ -171,6 +172,15 @@ Route::middleware([
                 Route::get('/{session}/data', [ExamMonitoringController::class, 'poll'])->whereNumber('session')->middleware('throttle:60,1')->name('poll');
                 Route::get('/{session}/peserta/{student}', [ExamMonitoringController::class, 'participant'])->whereNumber(['session', 'student'])->name('participant');
                 Route::get('/{session}', [ExamMonitoringController::class, 'show'])->whereNumber('session')->name('show');
+            });
+
+            Route::prefix('koreksi-uraian')->name('essay-grading.')->group(function () {
+                Route::get('/', [EssayGradingController::class, 'index'])->name('index');
+                Route::get('/{attempt}', [EssayGradingController::class, 'show'])->whereNumber('attempt')->name('show');
+                Route::get('/{attempt}/soal/{version}/media/{media}', [EssayGradingController::class, 'media'])
+                    ->whereNumber(['attempt', 'version', 'media'])->name('media');
+                Route::post('/{attempt}/soal/{version}', [EssayGradingController::class, 'store'])
+                    ->whereNumber(['attempt', 'version'])->middleware('throttle:60,1,essay-grading')->name('store');
             });
 
             Route::get('/pengaturan', [
@@ -589,6 +599,15 @@ Route::middleware([
                 Route::get('/{session}/data', [ExamMonitoringController::class, 'poll'])->whereNumber('session')->middleware('throttle:60,1')->name('poll');
                 Route::get('/{session}/peserta/{student}', [ExamMonitoringController::class, 'participant'])->whereNumber(['session', 'student'])->name('participant');
                 Route::get('/{session}', [ExamMonitoringController::class, 'show'])->whereNumber('session')->name('show');
+            });
+
+            Route::prefix('koreksi-uraian')->name('essay-grading.')->group(function () {
+                Route::get('/', [EssayGradingController::class, 'index'])->name('index');
+                Route::get('/{attempt}', [EssayGradingController::class, 'show'])->whereNumber('attempt')->name('show');
+                Route::get('/{attempt}/soal/{version}/media/{media}', [EssayGradingController::class, 'media'])
+                    ->whereNumber(['attempt', 'version', 'media'])->name('media');
+                Route::post('/{attempt}/soal/{version}', [EssayGradingController::class, 'store'])
+                    ->whereNumber(['attempt', 'version'])->middleware('throttle:60,1,essay-grading')->name('store');
             });
 
             Route::get('/mata-pelajaran', [
