@@ -55,31 +55,38 @@ final class ResultPublicationService
         return DB::transaction(function () use ($school,$period,$package,$version) {
             School::query()->lockForUpdate()->findOrFail($school);
             $c = $this->candidate($school,$period,$package,$version,false);
-            return ['count'=>count($c['rows']),'fingerprint'=>$c['fingerprint']];
+            $latest = $this->latest($school,$version,(int)$c['key']['planned_revision']);
+            return ['count'=>count($c['rows']),'fingerprint'=>$c['fingerprint'],
+                'previous_id'=>$latest ? (int)$latest->id : null,
+                'changed'=>$latest && !hash_equals($latest->publication_fingerprint,$c['fingerprint'])];
         },3);
     }
 
-    public function publish(User $actor,int $period,int $package,int $version,string $expected): int
+    public function publish(User $actor,int $period,int $package,int $version,string $expected, ?int $previous = null, ?string $reason = null): int
     {
         $school = $this->access->requireRole($actor,'admin');
-        return DB::transaction(function () use ($actor,$school,$period,$package,$version,$expected) {
+        return DB::transaction(function () use ($actor,$school,$period,$package,$version,$expected,$previous,$reason) {
             School::query()->lockForUpdate()->findOrFail($school);
             $fresh = User::query()->where('school_id',$school)->findOrFail($actor->id);
             $this->access->requireRole($fresh,'admin');
             $c = $this->candidate($school,$period,$package,$version,true);
             $this->requireReady(hash_equals($c['fingerprint'],$expected));
             $revision = $c['key']['planned_revision'];
-            $old = DB::table('exam_result_publications')->where('school_id',$school)
-                ->where('exam_version_id',$version)->where('planned_revision',$revision)->first();
-            if ($old) {
-                $this->requireReady(hash_equals($old->publication_fingerprint,$c['fingerprint']));
+            $old = $this->latest($school,$version,(int)$revision);
+            if ($old && hash_equals($old->publication_fingerprint,$c['fingerprint'])) {
                 return (int)$old->id;
             }
+            $this->requireReady($old ? ($previous === (int)$old->id
+                && is_string($reason) && mb_strlen(trim($reason)) >= 5 && mb_strlen($reason) <= 500
+                && (int)$old->publication_revision < 2147483647) : ($previous === null && $reason === null));
             $id = DB::table('exam_result_publications')->insertGetId([
                 'school_id'=>$school,'exam_period_id'=>$period,'exam_package_id'=>$package,
                 'exam_version_id'=>$version,'planned_revision'=>$revision,
                 'cohort_fingerprint'=>$c['cohort'],'publication_fingerprint'=>$c['fingerprint'],
                 'published_by'=>$fresh->id,'published_at'=>now('UTC')->startOfSecond(),
+                'publication_revision'=>$old ? (int)$old->publication_revision + 1 : 1,
+                'previous_publication_id'=>$old ? (int)$old->id : null,
+                'revision_reason'=>$old ? trim($reason) : null,
             ]);
             foreach (array_chunk($c['rows'],100) as $chunk) {
                 DB::table('exam_published_results')->insert(array_map(fn($row)=>$row+[
@@ -90,16 +97,64 @@ final class ResultPublicationService
         },3);
     }
 
+    private function latest(int $school,int $version,int $revision): ?object
+    {
+        return DB::table('exam_result_publications')->where('school_id',$school)
+            ->where('exam_version_id',$version)->where('planned_revision',$revision)
+            ->orderByDesc('publication_revision')->first();
+    }
+
+    public function recalculate(User $actor,int $period,int $package,int $version): array
+    {
+        $school = $this->access->requireRole($actor,'admin');
+        return DB::transaction(function () use ($actor,$school,$period,$package,$version) {
+            School::query()->lockForUpdate()->findOrFail($school);
+            $this->access->requireRole(User::query()->where('school_id',$school)->findOrFail($actor->id),'admin');
+            $r = $this->cohorts->inspect($school,$period,$package,$version);
+            $this->requireReady($r['status'] === ScoringCohortService::READY && $r['manifest']['scoring_mode'] === 'regular');
+            $counts = ['created'=>0,'unchanged'=>0];
+            foreach ($r['manifest']['members'] as $member) {
+                if ($member['state'] !== 'eligible') continue;
+                $status = $this->regular->calculate($school,(int)$member['attempt_id']);
+                $this->requireReady(array_key_exists($status,$counts));
+                $counts[$status]++;
+            }
+            $this->requireReady(array_sum($counts)>0);
+            $this->candidate($school,$period,$package,$version,true);
+            return $counts;
+        },3);
+    }
+
+    public function history(User $actor,int $period,int $package,int $version): array
+    {
+        $school = $this->access->requireRole($actor,'admin');
+        return DB::transaction(function () use ($school,$period,$package,$version) {
+            School::query()->lockForUpdate()->findOrFail($school);
+            $r = $this->cohorts->inspect($school,$period,$package,$version);
+            $rows = DB::table('exam_result_publications')->where('school_id',$school)
+                ->where('exam_period_id',$period)->where('exam_package_id',$package)
+                ->where('exam_version_id',$version)->orderByDesc('publication_revision')->get();
+            return $rows->map(function ($p) use ($school) {
+                return ['revision'=>$p->publication_revision,'published_at'=>$p->published_at,
+                    'published_by'=>$p->published_by,'reason'=>$p->revision_reason,
+                    'results'=>DB::table('exam_published_results')->where('school_id',$school)
+                        ->where('publication_id',$p->id)->orderBy('student_id')->get(['student_id','score','score_revision'])];
+            })->all();
+        },3);
+    }
+
     public function studentResult(User $actor,int $attempt): array
     {
         $school = $this->access->requireRole($actor,'student');
         return DB::transaction(function () use ($actor,$school,$attempt) {
             School::query()->lockForUpdate()->findOrFail($school);
             $row = DB::table('exam_published_results')->where('school_id',$school)
-                ->where('student_id',$actor->id)->where('exam_attempt_id',$attempt)->first();
+                ->where('student_id',$actor->id)->where('exam_attempt_id',$attempt)->orderByDesc('publication_id')->first();
             abort_unless($row,404);
             $p = DB::table('exam_result_publications')->where('school_id',$school)->where('id',$row->publication_id)->first();
             abort_unless($p,404);
+            $latest = $this->latest($school,(int)$p->exam_version_id,(int)$p->planned_revision);
+            abort_unless($latest && (int)$latest->id === (int)$p->id,404);
             $v = ExamVersion::query()->where('school_id',$school)->findOrFail($p->exam_version_id);
             abort_unless(in_array($v->exam_config['show_result'] ?? null,[true,1,'1'],true),404);
             try {

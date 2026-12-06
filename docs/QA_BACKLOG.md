@@ -389,3 +389,11 @@ Sumber cakupan batch. [TESTING_CHECKLIST.md](TESTING_CHECKLIST.md), [MONITORING_
 | B67-QA-02 | Absence, blank, partial, zero, manual regrade and stale analysis | PENDING |
 | B67-QA-03 | Small cohort, constant item/rest, negative correlation, no automatic item exclusion | PENDING |
 | B67-QA-04 | Tenant scope, internal-only access, no sensitive output, concurrency and size limits | PENDING |
+
+## Batch 6.11 — Score Recalculation & Result History
+- Regular cohort recalculation, immutable publication revisions, latest-only student access, admin history.
+- ERBS-v1 remains isolated; no production activation.
+- SQLite: [actual]; MySQL: [actual]; JS: [actual]; build: [actual].
+- Acceptance H01–H20: [actual evidence / pending].
+- Manual browser QA, load, pagination, client policy approval: PENDING until verified.
+- No production readiness claim.

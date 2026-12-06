@@ -12,6 +12,16 @@
 <label class="block">{{ $label }}<input class="block w-full rounded border p-2" type="number" min="1" required name="{{ $field }}" value="{{ old($field,$scope[$field] ?? '') }}"></label>
 @endforeach
 <button class="rounded bg-blue-700 px-4 py-2 text-white" type="submit">Periksa kesiapan</button>
+<button formaction="{{ route('results.publication.history') }}" class="rounded border px-4 py-2" type="submit">Riwayat publikasi</button>
+</form>
+<form method="POST" action="{{ route('results.publication.recalculate') }}" class="space-y-3 rounded-xl border p-5">
+@csrf
+<h2 class="font-semibold">Hitung ulang nilai</h2>
+@foreach(['period'=>'ID Periode','package'=>'ID Paket','version'=>'ID Versi'] as $field=>$label)
+<label class="block">{{ $label }}<input class="block w-full rounded border p-2" type="number" min="1" required name="{{ $field }}" value="{{ old($field,$scope[$field] ?? '') }}"></label>
+@endforeach
+<label class="block"><input type="checkbox" name="confirm" value="1" required> Saya mengonfirmasi penghitungan ulang.</label>
+<button class="rounded border px-4 py-2" type="submit">Hitung ulang</button>
 </form>
 @if($preview)
 <section class="rounded-xl border p-5 space-y-4">
@@ -21,8 +31,14 @@
 @csrf
 @foreach($scope as $field=>$value)<input type="hidden" name="{{ $field }}" value="{{ $value }}">@endforeach
 <input type="hidden" name="fingerprint" value="{{ $preview['fingerprint'] }}">
+@if($preview['changed'])
+<input type="hidden" name="previous_id" value="{{ $preview['previous_id'] }}">
+<label class="block">Alasan publikasi ulang<textarea name="reason" required minlength="5" maxlength="500" class="block w-full rounded border p-2"></textarea></label>
+@elseif($preview['previous_id'])
+<p>Hasil ini sudah dipublikasikan.</p>
+@endif
 <label class="block"><input type="checkbox" name="confirm" value="1" required> Saya mengonfirmasi publikasi hasil ujian ini.</label>
-<button class="rounded bg-blue-700 px-4 py-2 text-white" type="submit">Publikasikan hasil</button>
+<button class="rounded bg-blue-700 px-4 py-2 text-white" type="submit">{{ $preview['changed'] ? 'Publikasikan ulang' : 'Publikasikan hasil' }}</button>
 </form>
 </section>
 @endif

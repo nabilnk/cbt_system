@@ -26,6 +26,7 @@ class ExamSubmissionTest extends TestCase
     use EssayGradingCases;
     use RegularScoringCases;
     use \Tests\Support\ResultPublicationCases;
+    use \Tests\Support\ResultHistoryCases;
     use ScoringCohortCases;
     use ExamItemAnalysisCases;
     private School $school;
