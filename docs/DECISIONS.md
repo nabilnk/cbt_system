@@ -1013,3 +1013,11 @@ Reuse pinned rubric and existing credit service. Grade after the session ends. A
 ## Batch 6.5 — Regular scoring and calculation revisions
 
 Use pinned configuration and validated evaluated credits. Regular-v1 supports equal, type-total and relative individual weights with exact integer aggregation and final half-up rounding. Use a separate append-only calculation ledger and scheduled worker. Regrade creates a new revision; unchanged input is idempotent. No mutation of attempts, evaluation, grading, or publication. Keep response-based methods separate and pending validation. Score scale and rounding require client acceptance.
+
+## Batch 6.6 — Cross-session cohort input
+
+Use exact school/period/package/published-version/revision scope. No implicit equating.
+Readiness is derived from all matching scheduled sessions and completed evaluations.
+Draft blocks, cancelled excluded, no-main-start excluded without zero imputation.
+Duplicate roster and invalid snapshots fail closed. Read-only bounded manifest first;
+durable scoring run and closure gate before production scoring. No formula selection here.

@@ -374,3 +374,11 @@ Sumber cakupan batch. [TESTING_CHECKLIST.md](TESTING_CHECKLIST.md), [MONITORING_
 | B65-QA-04 | No score/ledger leakage to student, unauthorized staff or other school | PENDING |
 | B65-QA-05 | Verify score freshness before future publication and audit history integrity | PENDING |
 | B65-QA-06 | Load, scheduler throughput, recovery, retention and client scale/rounding acceptance | PENDING |
+
+| ID | Scenario | Status |
+|---|---|---|
+| B66-QA-01 | Morning/afternoon/makeup exact version aggregation and new session invalidation | PENDING |
+| B66-QA-02 | Absence, pending evaluation, manual grading and blocked/timeout cases | PENDING |
+| B66-QA-03 | Different school/period/package/version and duplicate roster rejection | PENDING |
+| B66-QA-04 | Regrade, simultaneous readers/writers, snapshot stability and no leakage | PENDING |
+| B66-QA-05 | Cohort size limits, throughput, durable closure and client exclusion policy | PENDING |

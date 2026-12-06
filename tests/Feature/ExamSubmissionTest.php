@@ -16,6 +16,7 @@ use Tests\TestCase;
 use Tests\Support\ExamAnswerEvaluationCases;
 use Tests\Support\EssayGradingCases;
 use Tests\Support\RegularScoringCases;
+use Tests\Support\ScoringCohortCases;
 
 class ExamSubmissionTest extends TestCase
 {
@@ -23,6 +24,7 @@ class ExamSubmissionTest extends TestCase
     use ExamAnswerEvaluationCases;
     use EssayGradingCases;
     use RegularScoringCases;
+    use ScoringCohortCases;
     private School $school;
     private User $admin;
     private User $teacher;
