@@ -382,3 +382,10 @@ Sumber cakupan batch. [TESTING_CHECKLIST.md](TESTING_CHECKLIST.md), [MONITORING_
 | B66-QA-03 | Different school/period/package/version and duplicate roster rejection | PENDING |
 | B66-QA-04 | Regrade, simultaneous readers/writers, snapshot stability and no leakage | PENDING |
 | B66-QA-05 | Cohort size limits, throughput, durable closure and client exclusion policy | PENDING |
+
+| ID | Scenario | Status |
+|---|---|---|
+| B67-QA-01 | Compare cross-session item aggregates against independent reference calculations | PENDING |
+| B67-QA-02 | Absence, blank, partial, zero, manual regrade and stale analysis | PENDING |
+| B67-QA-03 | Small cohort, constant item/rest, negative correlation, no automatic item exclusion | PENDING |
+| B67-QA-04 | Tenant scope, internal-only access, no sensitive output, concurrency and size limits | PENDING |

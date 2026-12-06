@@ -1021,3 +1021,11 @@ Readiness is derived from all matching scheduled sessions and completed evaluati
 Draft blocks, cancelled excluded, no-main-start excluded without zero imputation.
 Duplicate roster and invalid snapshots fail closed. Read-only bounded manifest first;
 durable scoring run and closure gate before production scoring. No formula selection here.
+
+## Batch 6.7 — Descriptive item statistics
+
+Compute unweighted mean normalized credit, complementary empirical difficulty,
+credit buckets, population SD and corrected item-rest correlation from READY
+cohort only. No manual difficulty weighting or IRT parameters. Null for
+undefined correlation. Reuse existing scope/readiness, no persistence or
+publication before immutable scoring run and approved method. CLI summary only.

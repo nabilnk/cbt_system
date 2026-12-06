@@ -380,6 +380,17 @@ Next: Batch 6.5 — Regular Scoring Engine.
 - Manual QA, real concurrency and production load: PENDING
 - Next: Batch 6.6 — Scoring Cohort & Cross-Session Aggregation.
 
+## Batch 6.7 — Item Analysis & Empirical Difficulty
+
+- READY cohort integration and strict matrix validation
+- Full/partial/zero nonblank/blank counts, mean credit and empirical difficulty
+- Population SD and corrected item-rest correlation with undefined states
+- Six question types, manual grading and regrade fingerprint integration
+- Internal read-only analysis and summary CLI, no score writes
+- No new migration, dependency, scheduler, web route or UI
+- Automated results: record actual SQLite/MySQL/JS counts and build status
+- Manual QA, durable run, concurrency/load, statistical adequacy and client approval: PENDING
+
 ## Known Issues
 
 None recorded yet.
