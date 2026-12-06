@@ -193,6 +193,9 @@ Route::middleware([
                 'update',
             ])->name('settings.update');
 
+            Route::view('/pengaturan-sistem', 'admin.settings-hub')
+                ->name('settings.hub');
+
             Route::prefix('tahun-ajaran')
                 ->name('academic-years.')
                 ->group(function () {

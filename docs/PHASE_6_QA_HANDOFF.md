@@ -165,3 +165,26 @@ All cases PENDING until actual evidence is recorded.
 | R75-16 | Data besar dan concurrent update | Latensi terukur, count operasional tidak diklaim snapshot atomik | PENDING |
 | R75-17 | Regression dashboard | Fitur lama admin/guru/siswa tetap berjalan | PENDING |
 | R75-18 | Middleware/cache | Tidak bocor data saat logout atau ganti sekolah | PENDING |
+
+## Batch 7.6 — Final System Settings
+
+All cases PENDING until actual evidence is recorded.
+
+| ID | Scenario | Expected |
+|---|---|---|
+| R76-01 | Active Admin opens hub | Own school and navigation shown |
+| R76-02 | Guest opens hub | Existing authentication denial |
+| R76-03 | Teacher/student opens hub | Denied; dashboard link absent |
+| R76-04 | Inactive Admin | Existing account middleware denies |
+| R76-05 | Cross-school request | No other school's identity/configuration |
+| R76-06 | Existing settings GET/PATCH | Existing validation and persistence unchanged |
+| R76-07 | Branding upload valid/invalid | Existing validation and controlled serving preserved |
+| R76-08 | License mutation attempt by Admin | Denied; license unchanged |
+| R76-09 | Expired license / ongoing attempt | Existing policy preserved |
+| R76-10 | Academic calendar navigation | Correct existing module |
+| R76-11 | Session and report navigation | Correct existing routes and authorization |
+| R76-12 | Repeated hub reads | No business data mutation |
+| R76-13 | Dashboard all roles | Existing cards and analytics preserved |
+| R76-14 | Responsive and dark mode | Readable and accessible |
+| R76-15 | Per-exam rules and historical data | Unchanged |
+| R76-16 | Private caching and secret exposure | Existing private middleware; no secrets in hub |
