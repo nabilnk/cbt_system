@@ -397,3 +397,7 @@ Sumber cakupan batch. [TESTING_CHECKLIST.md](TESTING_CHECKLIST.md), [MONITORING_
 - Acceptance H01–H20: [actual evidence / pending].
 - Manual browser QA, load, pagination, client policy approval: PENDING until verified.
 - No production readiness claim.
+
+## Phase 6 integration handoff
+
+See [Phase 6 QA handoff](PHASE_6_QA_HANDOFF.md) for P6-01 through P6-24. All unexecuted cases PENDING. Preserve earlier backlog and actual results. Full QA deferred to MCP/Codex final verification.

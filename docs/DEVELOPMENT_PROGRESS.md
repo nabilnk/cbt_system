@@ -405,6 +405,15 @@ Next: Batch 6.5 — Regular Scoring Engine.
 See [Scoring Method Research](SCORING_METHOD_RESEARCH.md).
 No runtime, schema, UI or dependency changes. Existing regression baseline: 817 PHP tests per database and 28 JS tests, confirmed in Batch 6.7; not rerun in this research-only batch.
 
+## Batch 6.12 — Monitoring & Scoring Integration & Finalization
+
+- Phase 6 implementation milestone; no production readiness claim.
+- Read-only structural diagnostic and deferred automated contract tests.
+- Structural smoke check: record actual output and exit code, or PENDING.
+- All unexecuted automated, acceptance, regression and manual QA remain PENDING.
+- See [Phase 6 QA handoff](PHASE_6_QA_HANDOFF.md).
+- ERBS-v1 research only; official method/scale approval remains pending.
+
 ## Known Issues
 
 None recorded yet.

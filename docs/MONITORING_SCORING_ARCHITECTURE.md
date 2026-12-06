@@ -13,3 +13,7 @@ Batch 6.5 adds internal regular score calculation from completed evaluation and 
 ## Batch 6.10 — Result Publication
 
 Admin-scoped explicit first publication of regular-v1 only. READY cross-session cohort, pinned version, current validated regular ledger, expected fingerprint, school-first lock, atomic immutable publication and result rows. No ERBS/IRT publication or fallback. Student reads own published score only when show_result permits and current cohort/ledger still matches. No automatic publication, no overwrite. Stale results withheld pending review. Revision/withdrawal workflow deferred to 6.11. Full-cohort read cost, concurrency, UI integration, client policy approval and final browser QA remain pending until verified.
+
+## Batch 6.12 — Integration boundary
+
+Existing monitoring, evaluation, regular scoring, cohort, research and publication services remain authoritative. Internal local/testing structural inspection checks command, schedule, schema and route registration without mutating data. It does not validate authorization, scoring accuracy, concurrency or end-to-end behavior. No new scheduler, web route, migration or production scoring method.
