@@ -28,8 +28,22 @@
 @section('content')
     <div class="space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <h1 class="text-2xl font-bold">{{ $editing ? 'Kelola Sesi Ujian' : 'Buat Sesi Ujian' }}</h1><a
-                href="{{ route('admin.exam-sessions.index') }}" class="cbt-button cbt-button-secondary">Kembali</a>
+            <h1 class="text-2xl font-bold">
+                {{ $editing ? 'Kelola Sesi Ujian' : 'Buat Sesi Ujian' }}
+            </h1>
+
+            <div class="flex flex-wrap items-center gap-2">
+                @if($editing && $record->status === 'scheduled')
+                    <a href="{{ route('admin.exam-sessions.cards', ['session' => $record->id]) }}"
+                        class="cbt-button cbt-button-secondary">
+                        Cetak Kartu Peserta
+                    </a>
+                @endif
+
+                <a href="{{ route('admin.exam-sessions.index') }}" class="cbt-button cbt-button-secondary">
+                    Kembali
+                </a>
+            </div>
         </div>
         @if($errors->any())<x-ui.card>
             <div role="alert" class="text-sm text-red-600 dark:text-red-400">
@@ -45,7 +59,8 @@
                             id="period-id" name="period_id" class="cbt-input" required>
                             <option value="">Pilih periode</option>@foreach($periods as $p)
                                 <option value="{{ $p->id }}" @selected($period && $period->id === $p->id)>{{ $p->name }} ·
-                            {{ $p->code }}</option>@endforeach
+                                    {{ $p->code }}
+                            </option>@endforeach
                         </select></div><x-ui.button type="submit">Pilih</x-ui.button>
                 </form>
             </x-ui.card>
@@ -55,11 +70,14 @@
                 <x-ui.card title="Ringkasan Sesi">
                     <p class="font-semibold">{{ $record->name }} · {{ $record->code }}</p>
                     <p class="cbt-muted text-sm">{{ $period->name }} ·
-                        {{ ['draft' => 'Rencana', 'scheduled' => 'Terjadwal', 'cancelled' => 'Dibatalkan'][$record->status] }}</p>
+                        {{ ['draft' => 'Rencana', 'scheduled' => 'Terjadwal', 'cancelled' => 'Dibatalkan'][$record->status] }}
+                    </p>
                     <p class="mt-2 text-sm">{{ $record->exams->count() }} ujian · {{ $record->participants->count() }} peserta ·
-                        {{ $record->supervisors->count() }} pengawas</p>
+                        {{ $record->supervisors->count() }} pengawas
+                    </p>
                     <p class="cbt-muted text-sm">{{ $record->starts_at->setTimezone($timezone)->format('d/m/Y H:i') }} –
-                        {{ $record->ends_at->setTimezone($timezone)->format('d/m/Y H:i') }} ({{ $timezone }})</p>
+                        {{ $record->ends_at->setTimezone($timezone)->format('d/m/Y H:i') }} ({{ $timezone }})
+                    </p>
                     @if($stale)
                         <p class="mt-2 text-sm text-amber-700 dark:text-amber-300">Paket ujian telah berubah. Pilih kembali versi paket
                     dan simpan rencana sesi sebelum membuat token.</p>@endif
@@ -95,7 +113,8 @@
                                 :value="$record?->token_ttl_minutes ?? 15" required />
                         </div>
                         <p class="cbt-muted mt-3 text-xs">Zona waktu: {{ $timezone }} · Periode
-                            {{ $period->starts_on->format('d/m/Y') }} – {{ $period->ends_on->format('d/m/Y') }}</p>
+                            {{ $period->starts_on->format('d/m/Y') }} – {{ $period->ends_on->format('d/m/Y') }}
+                        </p>
                     </x-ui.card>
                     <x-ui.card title="Urutan Ujian">
                         <p class="cbt-muted mb-3 text-sm">Pilih paket sesuai urutan pengerjaan. Jadwal harus cukup untuk seluruh
@@ -136,8 +155,8 @@
                         <div class="grid gap-2 sm:grid-cols-3">@forelse($classes as $c)<label
                             class="flex items-center gap-2 rounded-lg border p-3" style="border-color:var(--cbt-border)"><input
                                 type="checkbox" name="class_ids[]" value="{{ $c->id }}" x-model="classIds"
-                        @checked(in_array((string) $c->id, $chosenClasses, true))>{{ $c->displayName() }}</label>@empty<p
-                                    class="cbt-muted text-sm">Tidak ada kelas aktif pada tahun ajaran ini.</p>@endforelse</div>
+                        @checked(in_array((string) $c->id, $chosenClasses, true))>{{ $c->displayName() }}</label>@empty
+                                    <p class="cbt-muted text-sm">Tidak ada kelas aktif pada tahun ajaran ini.</p>@endforelse</div>
                     </x-ui.card>
                     <x-ui.card title="Pemilihan Peserta">
                         <div class="cbt-field"><label class="cbt-field-label" for="enrollment-mode">Cara Pemilihan</label><select
@@ -161,9 +180,9 @@
                     <x-ui.card title="Pengawas">
                         <div class="grid max-h-80 gap-2 overflow-y-auto sm:grid-cols-2">@forelse($teachers as $teacher)<label
                             class="flex items-center gap-2 rounded-lg border p-3" style="border-color:var(--cbt-border)"><input
-                                type="checkbox" name="supervisor_ids[]" value="{{ $teacher->id }}"
-                        @checked(in_array((string) $teacher->id, $chosenTeachers, true))>{{ $teacher->name }}</label>@empty
-                                    <p class="cbt-muted text-sm">Tidak ada Guru aktif.</p>@endforelse</div>
+                        type="checkbox" name="supervisor_ids[]" value="{{ $teacher->id }}" @checked(in_array((string) $teacher->id, $chosenTeachers, true))>{{ $teacher->name }}</label>@empty
+                                    <p class="cbt-muted text-sm">Tidak ada Guru aktif.</p>@endforelse
+                        </div>
                     </x-ui.card>
                     <x-ui.card>
                         <p class="cbt-muted mb-3 text-xs">Menyimpan ulang akan memeriksa kembali daftar peserta dan membatalkan
@@ -189,14 +208,16 @@
                                     <td>{{ $row->position }}</td>
                                     <td>{{ $row->examVersion->title }} · V{{ $row->examVersion->version_number }}
                                         @if($row->planned_revision !== $row->examVersion->draft_revision)<span
-                                        class="text-amber-700 dark:text-amber-300">(Berubah)</span>@endif</td>
+                                        class="text-amber-700 dark:text-amber-300">(Berubah)</span>@endif
+                                    </td>
                                     <td>{{ $row->practice_minutes }} menit</td>
                                     <td>{{ $row->main_minutes }} menit</td>
                             </tr>@endforeach
                         </tbody>
                     </x-ui.table>
                     <p class="mt-3 text-sm font-medium">Total alokasi:
-                        {{ $record->exams->sum('main_minutes') + $record->exams->sum('practice_minutes') }} menit</p>
+                        {{ $record->exams->sum('main_minutes') + $record->exams->sum('practice_minutes') }} menit
+                    </p>
                 </x-ui.card>
                 <x-ui.card title="Peserta Terdaftar">
                     <details>
@@ -246,20 +267,26 @@
                     @if($record->token_hash)
                         <p class="text-sm">Token telah dibuat. Berlaku
                             {{ $record->token_valid_from->setTimezone($timezone)->format('d/m/Y H:i:s') }} –
-                            {{ $record->token_expires_at->setTimezone($timezone)->format('d/m/Y H:i:s') }}.</p>
+                            {{ $record->token_expires_at->setTimezone($timezone)->format('d/m/Y H:i:s') }}.
+                        </p>
                     @else<p class="cbt-muted text-sm">Belum ada token.</p>@endif
-                    @if(in_array($record->status,['draft','scheduled'],true) && !$stale && $record->ends_at>now())
+                    @if(in_array($record->status, ['draft', 'scheduled'], true) && !$stale && $record->ends_at > now())
                         <form class="mt-3" method="POST" action="{{ route('admin.exam-sessions.token', $record->id) }}">@csrf<input
                                 type="hidden" name="revision" value="{{ $record->revision }}"><x-ui.button
                                 type="submit">{{ $record->token_hash ? 'Ganti Token' : 'Buat Token' }}</x-ui.button></form>
-                       <p class="cbt-muted mt-2 text-xs">Token hanya ditampilkan saat dibuat. Mengganti token membatalkan token sebelumnya. @if($record->isDraft()) Token rencana dibatalkan saat jadwal ditetapkan. @endif</p>
+                        <p class="cbt-muted mt-2 text-xs">Token hanya ditampilkan saat dibuat. Mengganti token membatalkan token
+                            sebelumnya. @if($record->isDraft()) Token rencana dibatalkan saat jadwal ditetapkan. @endif</p>
                     @endif
                 </x-ui.card>
-                    @if($record->isDraft() || ($record->status==='scheduled' && $record->starts_at>now()))
-                        <x-ui.card title="Batalkan Sesi">
-                            <form method="POST" action="{{ route('admin.exam-sessions.cancel',$record->id) }}" class="space-y-3">@csrf @method('PATCH')<input type="hidden" name="revision" value="{{ $record->revision }}"><label class="flex items-center gap-2"><input type="checkbox" name="confirm" value="1" required> Saya ingin membatalkan sesi ini.</label><x-ui.button type="submit" variant="danger">Batalkan Sesi</x-ui.button></form>
-                        </x-ui.card>
-                    @endif
+                @if($record->isDraft() || ($record->status === 'scheduled' && $record->starts_at > now()))
+                    <x-ui.card title="Batalkan Sesi">
+                        <form method="POST" action="{{ route('admin.exam-sessions.cancel', $record->id) }}" class="space-y-3">@csrf
+                            @method('PATCH')<input type="hidden" name="revision" value="{{ $record->revision }}"><label
+                                class="flex items-center gap-2"><input type="checkbox" name="confirm" value="1" required> Saya ingin
+                                membatalkan sesi ini.</label><x-ui.button type="submit" variant="danger">Batalkan Sesi</x-ui.button>
+                        </form>
+                    </x-ui.card>
+                @endif
             @endif
         @endif
     </div>

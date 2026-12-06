@@ -405,3 +405,5 @@ See [Phase 6 QA handoff](PHASE_6_QA_HANDOFF.md) for P6-01 through P6-24. All une
 ## Batch 7.1 — Exam Result Reporting
 - R71-01 through R71-18: PENDING; see REPORTING_ARCHITECTURE.md.
 - Full SQLite/MySQL regression, JS, build, browser QA, concurrency and load: PENDING unless executed and recorded.
+
+- Batch 7.4: execute R74-01–R74-18 in PHASE_6_QA_HANDOFF.md; verify print, security, concurrency and client card format. PENDING.

@@ -557,6 +557,8 @@ Route::middleware([
 
             Route::prefix('sesi-ujian')->name('exam-sessions.')->group(function () {
                 Route::get('/', [ExamSessionController::class, 'index'])->name('index');
+                Route::get('/{session}/cards', \App\Http\Controllers\Admin\ExamParticipantCardController::class)
+                    ->whereNumber('session')->middleware('throttle:10,1')->name('cards');
                 Route::get('/tambah', [ExamSessionController::class, 'create'])->name('create');
                 Route::post('/', [ExamSessionController::class, 'store'])->name('store');
                 Route::get('/{session}/edit', [ExamSessionController::class, 'edit'])->whereNumber('session')->name('edit');

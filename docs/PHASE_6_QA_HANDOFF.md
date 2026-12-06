@@ -123,3 +123,24 @@ All cases PENDING until actual evidence is recorded.
 | R73-16 | Writer failure/disconnect/crash | No partial success; private temp cleanup policy | PENDING |
 | R73-17 | Maximum bounded cohort and concurrent downloads | Measure memory, latency, locks and throttle | PENDING |
 | R73-18 | Existing report, publication and student flows | Regression unchanged | PENDING |
+
+| ID | Skenario / expected | Status |
+|---|---|---|
+| R74-01 | Admin aktif own school, scheduled roster lengkap | PENDING |
+| R74-02 | Individual ID terdaftar, satu kartu | PENDING |
+| R74-03 | ID tidak terdaftar / lintas sekolah, 404 tanpa data | PENDING |
+| R74-04 | Sesi tenant lain, 404 | PENDING |
+| R74-05 | Guest, guru, siswa, inactive ditolak | PENDING |
+| R74-06 | Draft/cancelled, 409 | PENDING |
+| R74-07 | Roster kosong, 404 | PENDING |
+| R74-08 | Roster duplicate/orphan/wrong role, fail closed | PENDING |
+| R74-09 | Nama HTML dan karakter Unicode escaped | PENDING |
+| R74-10 | Tidak ada password/token/answer key | PENDING |
+| R74-11 | GET berulang tidak mengubah database | PENDING |
+| R74-12 | Cache-Control private no-store | PENDING |
+| R74-13 | Jadwal UTC ditampilkan WIB dengan benar | PENDING |
+| R74-14 | A4 1/2/3/odd roster, kartu tidak terpotong | PENDING |
+| R74-15 | Nama panjang, print preview Chrome/Edge, Save as PDF | PENDING |
+| R74-16 | 500/2000 peserta, memory/latency, >2000 ditolak | PENDING |
+| R74-17 | Role/sesi berubah saat request, lock order dan consistency | PENDING |
+| R74-18 | Navigation, mobile, Ctrl+P/CSP, throttle, regression admission | PENDING |

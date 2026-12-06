@@ -424,6 +424,12 @@ No runtime, schema, UI or dependency changes. Existing regression baseline: 817 
 ## Batch 7.3 — Excel Report Export
 Implementation completed; official result and descriptive analysis XLSX export reuse existing scoped report services. Full dataset, explicit string cells, numeric formats, private temporary file. Runtime export, authorization, concurrency, cleanup and regression QA PENDING. Next: Batch 7.4 — Exam Participant Card Printing.
 
+### Batch 7.4 — Exam Participant Card Printing
+- Admin-only session roster card printing, individual and bulk.
+- Browser A4 print; no credentials, no admission or scoring changes.
+- QA scenarios R74-01–R74-18 PENDING until evidence.
+- Client card format and timezone confirmation pending.
+
 ## Known Issues
 
 None recorded yet.
