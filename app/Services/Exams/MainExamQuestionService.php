@@ -55,7 +55,7 @@ class MainExamQuestionService
         $query=$this->query($a);
         abort_if($query->exists(),409,'Snapshot soal sudah tersedia sebelum ujian dimulai.');
         $rows=$this->assignments($a); $c=$this->config($a);
-        $this->content->validateAll($rows->pluck('questionVersion')->all());
+        $this->content->validateAll($rows->pluck('questionVersion')->all(),true);
         $ordered=$rows->all();
         if ($c['shuffle_questions']) $ordered=$this->permute($ordered);
         foreach ($ordered as $i=>$row) {

@@ -315,6 +315,10 @@ Implementation: security gate, server reports, dedup, tolerance, blocked access,
 
 Implementation and automated testing completed: 630 PHPUnit tests SQLite, 630 PHPUnit tests MySQL and 18 JavaScript tests (record only after actual pass). Manual QA Batch 3.6, 4.1–4.6 and 5.1–5.7 remains pending unless explicitly executed and documented. Next: Batch 5.8 — Exam Engine Integration & Testing.
 
+## Batch 5.8 — Exam Engine Integration & Testing
+
+Implementation and automated testing complete (record only actual results): 655 PHPUnit SQLite, 655 PHPUnit MySQL, 18 JavaScript tests. Active attempt continuity, historical validation, finalizer hardening, integrity audit and end-to-end integration delivered. No migrations or web routes added. Manual QA Batch 3.6, 4.1–4.6 and 5.1–5.8 remains pending unless explicitly executed. Milestone v0.5.0-exam-engine marks implementation, not production readiness. Next: Phase 6 — Monitoring & Scoring, Batch 6.1.
+
 ## Known Issues
 
 None recorded yet.

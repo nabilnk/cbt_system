@@ -980,3 +980,7 @@ Request from authenticated target browser, 10-minute bounded ticket, max five li
 ## Batch 5.7 submission decisions
 
 Use exact attempt identity for idempotent terminal acknowledgement, current revision for early manual submit, deadline precedence and server-only finalization. Scheduler runs every minute with a ten-minute overlap lock; due row writes use school lock and one transaction per attempt. Browser timeout requests are optional and explicit; server rejects early timeout. No fabricated completion for never-started exams. Preserve historical block/counters and all confirmed responses. On lost submit ACK, freeze edits and consult server progress. Worker activation and monitoring are deployment requirements.
+
+## Batch 5.8 integration decisions
+
+Continue the same genuinely started attempt despite mutable eligibility drift, including main after completed practice; do not waive active-account, school, binding, roster snapshot, scheduled version, deadline, security or sequencing. New admission and next exam remain strict. Keep published validation default strict; historical mode only for main snapshot. Preserve existing scheduler interval and overlap protection; missing deadline or malformed snapshot must not silently finalize. CLI audit is read-only with bounded output and per-attempt school lock, not a cryptographic proof or global snapshot. Keep scores/IRT out of Phase 5.

@@ -10,7 +10,7 @@ class ExamSubmissionService
 {
     public function __construct(private readonly ExamAdmissionService $admission,
         private readonly ExamAttemptService $attempts,private readonly PracticeClock $practiceClock,
-        private readonly MainExamClock $mainClock) {}
+        private readonly MainExamClock $mainClock,private readonly MainExamQuestionService $mainQuestions) {}
 
     private function utc(): void
     {
@@ -46,6 +46,7 @@ class ExamSubmissionService
 
     private function finalizeMain(ExamAttempt $a,bool $automatic): void
     {
+        $this->mainQuestions->snapshot($a);
         $now=now('UTC')->startOfSecond();
         $automatic=$automatic || $now >= $a->main_deadline_at;
         $a->status=$automatic?ExamAttempt::AUTO_SUBMITTED:ExamAttempt::SUBMITTED;
@@ -106,7 +107,8 @@ class ExamSubmissionService
             $a=ExamAttempt::query()->where('school_id',$schoolId)->lockForUpdate()->findOrFail($attemptId);
             if(!in_array($a->status,[ExamAttempt::PRACTICE,ExamAttempt::IN_PROGRESS],true)) return null;
             $deadline=$a->status===ExamAttempt::PRACTICE?$a->practice_deadline_at:$a->main_deadline_at;
-            if(!$deadline || now('UTC')<$deadline) return null;
+            abort_unless($deadline,409,'Deadline attempt aktif tidak tersedia.');
+            if(now('UTC')<$deadline) return null;
             $s=ExamSession::query()->where('school_id',$schoolId)->lockForUpdate()->findOrFail($a->exam_session_id);
             $row=$this->row($a,$s);
             $this->practiceClock->assertState($a,$s,$row->practice_minutes);
@@ -130,8 +132,10 @@ class ExamSubmissionService
         $counts=['main'=>0,'practice'=>0,'failed'=>0];
         // Keep transactions short, one attempt per school lock. A bad row does not starve later rows.
         ExamAttempt::query()->select(['id','school_id'])->where(function($q)use($cutoff){
-            $q->where(fn($r)=>$r->where('status',ExamAttempt::IN_PROGRESS)->where('main_deadline_at','<=',$cutoff))
-                ->orWhere(fn($r)=>$r->where('status',ExamAttempt::PRACTICE)->where('practice_deadline_at','<=',$cutoff));
+            $q->where(fn($r)=>$r->where('status',ExamAttempt::IN_PROGRESS)
+                ->where(fn($d)=>$d->whereNull('main_deadline_at')->orWhere('main_deadline_at','<=',$cutoff)))
+                ->orWhere(fn($r)=>$r->where('status',ExamAttempt::PRACTICE)
+                    ->where(fn($d)=>$d->whereNull('practice_deadline_at')->orWhere('practice_deadline_at','<=',$cutoff)));
         })->chunkById(100,function($rows)use(&$counts){
             foreach($rows as $r){
                 try { $result=$this->finalizeDue((int)$r->school_id,(int)$r->id); if($result!==null) $counts[$result]++; }
@@ -164,8 +168,13 @@ class ExamSubmissionService
             }
             abort_if($attempts->isNotEmpty()||$rows->isEmpty(),409,'Referensi attempt tidak sesuai jadwal.');
             $canPrepare=$open&&$current!==null&&$current['attempt_id']===null&&$now->copy()->addMinutes($remaining)<=$s->ends_at;
+            $eligibilityBlocked=false;
+            if($open && $current!==null && in_array($current['status'],['not_started','prepared'],true)) {
+                try { $this->admission->assertPreAttemptEligibility($actor,$s); }
+                catch(ValidationException $e) { $eligibilityBlocked=true; $canPrepare=false; }
+            }
             return ['session_id'=>(int)$s->id,'name'=>$s->name,'timezone'=>$s->timezone,'exams'=>$list,'current'=>$current,
-                'complete'=>$current===null,'open'=>$open,'can_prepare'=>$canPrepare];
+                'complete'=>$current===null,'open'=>$open,'can_prepare'=>$canPrepare,'eligibility_blocked'=>$eligibilityBlocked];
         });
     }
 }

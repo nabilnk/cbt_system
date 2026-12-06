@@ -130,7 +130,7 @@ class ExamRecoveryService
             if ($approve) {
                 $student=$actor->school->users()->findOrFail($grant->student_id);
                 $student->setRelation('school',$actor->school);
-                $minutes=$this->admission->assertPreAttemptEligibility($student,$session);
+                $minutes=$this->admission->assertRecoveryEligibility($student,$session);
                 $this->assertRecoverable($student,$session,$minutes);
                 $grant->browser_hash=$r->to_browser_hash;
                 $grant->save();

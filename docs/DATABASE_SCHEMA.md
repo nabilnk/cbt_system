@@ -451,3 +451,7 @@ exam_attempts adds violation_total, violation_cycle, security_epoch (default 0),
 ## Batch 5.7 — Finalization indexes
 
 exam_attempts uses existing status submitted/auto_submitted, submitted_at and main_revision. Index ea_main_due_idx (status, main_deadline_at, id) and ea_practice_due_idx (status, practice_deadline_at, id) support worker lookups. No new answer tables, scoring columns or changes to snapshot/receipt identity.
+
+## Batch 5.8 — Integrity audit
+
+No migrations, tables or columns added. Existing Phase 5 schema retained. Audit reads attempt identity, scheduled references, practice/main clocks, responses, snapshot, sync receipt metadata and security counters/events. Historical terminal timestamps are checked using in-memory validation only. Invalid rows must be investigated, not auto-repaired. Audit output contains only internal IDs and category, not response payloads.

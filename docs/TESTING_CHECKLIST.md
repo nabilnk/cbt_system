@@ -470,3 +470,12 @@ Before production: browser QA backlog, full participant lifecycle, load/concurre
 - Verify multi-exam order and no fabricated completion.
 - Verify 25 new PHPUnit tests, 630 cumulative per database, 18 JavaScript mock tests.
 - Manual QA: PENDING unless scenarios actually executed; include worker running, network loss, browser recovery and real fullscreen.
+
+## Batch 5.8 — Exam Engine Integration
+
+- Confirm 25 ExamEngineIntegrationTest cases pass on SQLite and MySQL.
+- Confirm 655 cumulative PHPUnit tests per database and 18 JavaScript mock tests.
+- Confirm migration status, Blade, Vite, route and scheduler verification.
+- Run read-only integrity audit; record checked/invalid/due and investigate anomalies.
+- Manual QA: PENDING unless actual E01–E20 scenarios and evidence recorded.
+- Outstanding: manual QA 3.6, 4.1–4.6, 5.1–5.8; browser/network, real concurrency, 25–500 load, deployment scheduler monitoring, backup/restore and receipt retention.
