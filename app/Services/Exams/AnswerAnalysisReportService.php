@@ -10,7 +10,7 @@ use LogicException;
 
 final class AnswerAnalysisReportService
 {
-    public function __construct(private ResultPublicationAccess $access, private ScoringCohortService $cohorts) {}
+    public function __construct(private ResultPublicationAccess $access, private ExamItemAnalysisService $analysis) {}
 
     public function report(User $actor, int $period, int $package, int $version): array
     {
@@ -19,42 +19,46 @@ final class AnswerAnalysisReportService
             School::query()->lockForUpdate()->findOrFail($school);
             $fresh = User::query()->where('school_id', $school)->findOrFail($actor->id);
             $this->access->requireRole($fresh, 'admin');
-            $result = $this->cohorts->inspect($school, $period, $package, $version);
+            $result = $this->analysis->inspect($school, $period, $package, $version);
             if ($result['status'] !== ScoringCohortService::READY) {
                 return ['ready' => false, 'participants' => 0, 'rows' => []];
             }
-            $m = $result['manifest'];
-            $ids = array_column($m['columns'], 'question_version_id');
-            $n = count($m['responses']);
-            if ($n < 1 || !$ids || count(array_unique($ids)) !== count($ids) || $n !== $result['summary']['eligible']) {
-                throw new LogicException('Invalid report input.');
+            $n = $result['summary']['participants'];
+            $items = $result['items'];
+            if (!is_int($n) || $n < 1 || !is_array($items) || !$items
+                || count($items) !== $result['summary']['items']) {
+                throw new LogicException('Invalid analysis report.');
             }
             $rows = [];
-            foreach ($ids as $id) {
-                $rows[$id] = ['item' => $id, 'full' => 0, 'partial' => 0, 'zero' => 0, 'blank' => 0, 'units' => 0];
-            }
-            foreach ($m['responses'] as $response) {
-                if (array_column($response['cells'], 'question_version_id') !== $ids) {
-                    throw new LogicException('Invalid report alignment.');
+            foreach ($items as $item) {
+                $id = $item['question_version_id'];
+                if (isset($rows[$id]) || $item['participants'] !== $n
+                    || $item['full_credit_count'] + $item['partial_credit_count']
+                    + $item['zero_nonblank_count'] + $item['blank_count'] !== $n) {
+                    throw new LogicException('Invalid analysis report item.');
                 }
-                foreach ($response['cells'] as $cell) {
-                    $credit = $cell['credit'];
-                    if (!is_string($credit) || !preg_match('/^(?:0\.[0-9]{10}|1\.0{10})$/D', $credit) || !is_bool($cell['blank'])) {
-                        throw new LogicException('Invalid report cell.');
-                    }
-                    $units = (int) str_replace('.', '', $credit);
-                    if ($cell['blank'] && $units !== 0) throw new LogicException('Invalid blank response.');
-                    $bucket = $cell['blank'] ? 'blank' : ($units === 10000000000 ? 'full' : ($units === 0 ? 'zero' : 'partial'));
-                    $id = $cell['question_version_id'];
-                    $rows[$id][$bucket]++;
-                    $rows[$id]['units'] += $units;
-                }
+                $note = match ($item['undefined_correlation_reason']) {
+                    'insufficient_participants' => 'Peserta belum mencukupi',
+                    'no_rest_items' => 'Tidak ada butir pembanding',
+                    'constant_item' => 'Capaian butir seragam',
+                    'constant_rest' => 'Capaian butir pembanding seragam',
+                    null => '—',
+                    default => throw new LogicException('Unknown analysis reason.'),
+                };
+                $rows[$id] = [
+                    'item' => $id,
+                    'full' => $item['full_credit_count'],
+                    'partial' => $item['partial_credit_count'],
+                    'zero' => $item['zero_nonblank_count'],
+                    'blank' => $item['blank_count'],
+                    'mean_percent' => number_format((float) $item['mean_credit'] * 100, 2, '.', ''),
+                    'difficulty_percent' => number_format((float) $item['empirical_difficulty'] * 100, 2, '.', ''),
+                    'sd' => number_format((float) $item['population_sd'], 4, '.', ''),
+                    'correlation' => $item['item_rest_correlation'] === null ? null
+                        : number_format((float) $item['item_rest_correlation'], 4, '.', ''),
+                    'note' => $note,
+                ];
             }
-            foreach ($rows as &$row) {
-                $row['mean_percent'] = number_format($row['units'] / ($n * 10000000000) * 100, 2, '.', '');
-                unset($row['units']);
-            }
-            unset($row);
             return ['ready' => true, 'participants' => $n, 'rows' => array_values($rows)];
         }, 3);
     }

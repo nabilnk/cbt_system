@@ -84,3 +84,18 @@ All cases below remain PENDING until actual QA evidence is recorded.
 | R72-16 | Compare aggregate dengan calculator Batch 6.7 | PENDING |
 | R72-17 | Integrasi statistik lanjutan setelah source contract verified | PENDING |
 | R72-18 | Regression laporan nilai dan publikasi | PENDING |
+
+| ID | Skenario | Expected | Status |
+|---|---|---|---|
+| R72A-01 | READY cohort | Statistik persis output calculator existing | PENDING |
+| R72A-02 | Cohort tidak READY | Tidak ada statistik | PENDING |
+| R72A-03 | Satu inspeksi cohort | Tidak ada hasil campuran; fingerprint diverifikasi service existing | PENDING |
+| R72A-04 | Manifest misaligned atau ID duplikat | Fail closed | PENDING |
+| R72A-05 | Semua kredit konstan | Korelasi undefined tampil — | PENDING |
+| R72A-06 | Partial credit dan blank | Kategori dan statistik sesuai kontrak existing | PENDING |
+| R72A-07 | Regrade bersamaan | Snapshot konsisten | PENDING |
+| R72A-08 | Cross-school dan non-admin | Tidak ada kebocoran | PENDING |
+| R72A-09 | Report berulang | Tidak ada perubahan nilai atau ledger | PENDING |
+| R72A-10 | Dark mode dan tabel lebar | UI dapat digunakan | PENDING |
+| R72A-11 | Cohort besar | Ukur latency/memory/lock contention | PENDING |
+| R72A-12 | Regression | Laporan agregat dan publikasi tetap berfungsi | PENDING |
