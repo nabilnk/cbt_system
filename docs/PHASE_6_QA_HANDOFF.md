@@ -144,3 +144,24 @@ All cases PENDING until actual evidence is recorded.
 | R74-16 | 500/2000 peserta, memory/latency, >2000 ditolak | PENDING |
 | R74-17 | Role/sesi berubah saat request, lock order dan consistency | PENDING |
 | R74-18 | Navigation, mobile, Ctrl+P/CSP, throttle, regression admission | PENDING |
+
+| ID | Skenario | Expected | Status |
+|---|---|---|---|
+| R75-01 | Sekolah kosong | Semua count nol, persentase tidak tersedia | PENDING |
+| R75-02 | Dua sekolah | Hanya record sekolah actor | PENDING |
+| R75-03 | Guru/siswa | Tidak ada analytics admin; direct access ditolak | PENDING |
+| R75-04 | Admin nonaktif | Ditolak | PENDING |
+| R75-05 | Master data | Count sesuai definisi aktif/nonaktif dan arsip | PENDING |
+| R75-06 | Status sesi | Count per status dan total benar | PENDING |
+| R75-07 | Attempt prepared/practice | Masuk denominator, bukan terkumpul | PENDING |
+| R75-08 | Submitted dan auto submitted | Keduanya dihitung terkumpul | PENDING |
+| R75-09 | Satu siswa beberapa attempt | Count attempt, bukan siswa unik | PENDING |
+| R75-10 | Publikasi beberapa revisi | Versi dihitung sekali | PENDING |
+| R75-11 | Publikasi stale | Tidak diklaim sebagai hasil valid terkini | PENDING |
+| R75-12 | Unpublished/research | Tidak ada nilai individual atau output research | PENDING |
+| R75-13 | Navigasi | Tiga route menuju halaman benar | PENDING |
+| R75-14 | Read-only | Tidak ada perubahan database | PENDING |
+| R75-15 | Dark mode/mobile/accessibility | Grafik terbaca dan tidak overflow | PENDING |
+| R75-16 | Data besar dan concurrent update | Latensi terukur, count operasional tidak diklaim snapshot atomik | PENDING |
+| R75-17 | Regression dashboard | Fitur lama admin/guru/siswa tetap berjalan | PENDING |
+| R75-18 | Middleware/cache | Tidak bocor data saat logout atau ganti sekolah | PENDING |

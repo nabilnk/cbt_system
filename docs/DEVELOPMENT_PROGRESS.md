@@ -430,6 +430,13 @@ Implementation completed; official result and descriptive analysis XLSX export r
 - QA scenarios R74-01–R74-18 PENDING until evidence.
 - Client card format and timezone confirmation pending.
 
+### Batch 7.5 — Dashboard Analytics
+- Admin-only school-scoped read-only analytics, existing dashboard integration.
+- Master data and session/attempt counts; publication count distinct by exam version.
+- No scoring, schema, route, or dependency changes.
+- Operational counts across all recorded periods; not a transactional audit snapshot.
+- Full automated, regression, security, performance, and browser QA: PENDING (R75-01–18).
+
 ## Known Issues
 
 None recorded yet.
