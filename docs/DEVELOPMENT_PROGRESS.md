@@ -391,6 +391,20 @@ Next: Batch 6.5 — Regular Scoring Engine.
 - Automated results: record actual SQLite/MySQL/JS counts and build status
 - Manual QA, durable run, concurrency/load, statistical adequacy and client approval: PENDING
 
+
+## Batch 6.8 — VN/IRT Research & Algorithm Validation
+
+- [x] Client requirement and research evidence reviewed
+- [x] 1PL, 2PL, PCM, GPCM and empirical scoring compared
+- [x] Empirical candidate and quality gates documented
+- [x] Synthetic research lab executed (record actual local result)
+- [ ] Operational scoring method and scaling approved
+- [ ] Real-data psychometric calibration and validation
+- [ ] Production activation and final QA
+
+See [Scoring Method Research](SCORING_METHOD_RESEARCH.md).
+No runtime, schema, UI or dependency changes. Existing regression baseline: 817 PHP tests per database and 28 JS tests, confirmed in Batch 6.7; not rerun in this research-only batch.
+
 ## Known Issues
 
 None recorded yet.

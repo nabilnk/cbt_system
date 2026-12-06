@@ -548,3 +548,13 @@ Manual QA will be executed during the final QA phase.
 Target 31 new tests (12 pure unit + 19 feature), 779 cumulative PHP tests per DB and 28 JS. Coverage: three modes, exact rounding and maximum question count, invalid config/credits/weights, all six types, blank and partial credit, manual grading and regrade, scheduler, auto-submission, historical and response-based exclusion, school isolation, idempotency, rollback, corrupt ledger/projection rejection, original row preservation and student privacy.
 
 Actual results: [record SQLite/MySQL targeted/full counts, assertions, exit codes, JS and build]. Manual QA, multi-process concurrency and load remain PENDING. No production acceptance claim.
+
+## Batch 6.8 — Research validation
+
+- [ ] Standalone synthetic lab: 16 checks (mark only after local PASS)
+- [ ] Real-data calibration and fit
+- [ ] Sample-size and stability study for selected model
+- [ ] Client approval of algorithm, scale and cohort policies
+- [ ] Scoring run persistence, concurrency, publication and final QA
+
+Research lab is not part of PHPUnit. Existing baseline from Batch 6.7 remains 817 PHP tests per database and 28 JS tests; no new PHPUnit tests in Batch 6.8.
