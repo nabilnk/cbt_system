@@ -30,3 +30,7 @@ Started attempt continuity applies from valid practice start through main submis
 ## Batch 6.1 — Monitoring integration
 
 Read-only monitoring derives state from the existing scheduled roster, pinned versions, attempt lifecycle, clocks, answer aggregates and audit history. No mutation of Exam Engine services, models, scheduler or tables. Staff polling is operational and not a score or integrity authority. Existing security/recovery actions remain independently authorized.
+
+## Batch 6.2 — Connection Monitoring & Supervisor Actions
+
+Main clock = pinned duration + audited extension minutes. Extension keeps answer revision; minimum elapsed unchanged; blocking mode stays blocking. Finalizer uses effective deadline. Staff mutation uses existing school lock. Manual block creates non-counted security event; unblock and recovery preserve answers. Client refreshes deadline via heartbeat, uncertain submit requires status check.

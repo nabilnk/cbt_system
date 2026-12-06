@@ -988,3 +988,7 @@ Continue the same genuinely started attempt despite mutable eligibility drift, i
 ## Batch 6.1 monitoring decisions
 
 Use staff read-only polling rather than new WebSocket infrastructure. Keep 15s cadence, 12s request timeout, 30s error backoff and 50-row page; revisit after load testing. Distinguish deadline due from terminal, historical from live block, and recorded activity from connection state. No false absence or automatic finalization from monitoring. Teacher authorization is session assignment, not teaching assignment alone. Defer heartbeat and new supervisor mutations, preserve existing unblock.
+
+## Batch 6.2 — Connection Monitoring & Supervisor Actions
+
+20s heartbeat, 75s stale, 10s timeout; no false offline/cheating classification. Manual block keeps count. Extension 1–15 min per action, cumulative 30, no after-deadline resurrection or consuming later exam allocation. Both Admin and scheduled supervisor can act; no automatic compensation. Load/browser QA required.

@@ -79,7 +79,7 @@ class ExamSecurityService
     }
     public function listing(User $actor): array
     {
-        $rows=$this->visible($actor)->where('violation_total','>',0)->with(['student','session','examVersion'])
+        $rows=$this->visible($actor)->where(fn($q)=>$q->where('violation_total','>',0)->orWhereNotNull('blocked_at'))->with(['student','session','examVersion'])
             ->orderByRaw('CASE WHEN blocked_at IS NULL THEN 1 ELSE 0 END')->orderByDesc('id')->paginate(15);
         return ['records'=>$rows];
     }
@@ -87,6 +87,55 @@ class ExamSecurityService
     {
         $a=$this->visible($actor)->with(['student','session','examVersion'])->findOrFail($attempt);
         return ['attempt'=>$a,'events'=>ExamSecurityEvent::query()->where('school_id',$a->school_id)->where('exam_attempt_id',$a->id)->with('actor')->latest('id')->paginate(30)];
+    }
+    private function activeStaffAttempt(User $actor,int $attempt,\Closure $callback): ExamAttempt
+    {
+        $this->staff($actor);
+        return DB::transaction(function()use($actor,$attempt,$callback){
+            $school=School::query()->lockForUpdate()->findOrFail($actor->school_id);
+            $fresh=$school->users()->findOrFail($actor->id); $fresh->setRelation('school',$school); $this->staff($fresh);
+            $a=$this->visible($fresh)->lockForUpdate()->findOrFail($attempt); $s=$a->session;
+            abort_unless($s->status==='scheduled' && $a->status===ExamAttempt::IN_PROGRESS && $a->main_deadline_at && now('UTC')<$a->main_deadline_at && now('UTC')<$s->ends_at,409,'Ujian tidak aktif.');
+            $row=$s->exams()->where('school_id',$a->school_id)->where('exam_version_id',$a->exam_version_id)->with('examVersion')->firstOrFail();
+            abort_unless($row->planned_revision===$a->planned_revision && $row->examVersion->draft_revision===$a->planned_revision && $row->examVersion->status==='published' && $row->examVersion->published_at!==null,409,'Versi ujian tidak konsisten.');
+            $student=$school->users()->findOrFail($a->student_id);
+            abort_unless($student->isStudent() && $s->participants()->where('school_id',$a->school_id)->where('student_id',$a->student_id)->exists(),409,'Peserta tidak sesuai jadwal.');
+            [, $current]=$this->attempts->resolve($student,$s);
+            abort_unless((int)$current->id===(int)$a->id,409,'Urutan ujian tidak sesuai.');
+            app(PracticeClock::class)->assertState($a,$s,$row->practice_minutes);
+            app(MainExamClock::class)->assertState($a,$s,$row->main_minutes);
+            return $callback($fresh,$a,$s,$row);
+        },3);
+    }
+    public function manualBlock(User $actor,int $attempt,array $input): ExamAttempt
+    {
+        $d=$this->input($input,['epoch'=>['required','integer','min:0'],'reason'=>['required','string','max:500'],'confirm'=>['accepted']]);
+        $reason=trim($d['reason']); if($reason==='') throw ValidationException::withMessages(['reason'=>'Alasan wajib diisi.']);
+        return $this->activeStaffAttempt($actor,$attempt,function(User $fresh,ExamAttempt $a)use($d,$reason){
+            abort_unless($a->blocked_at===null && $a->security_epoch===(int)$d['epoch'] && now('UTC')<$a->main_deadline_at,409,'Akses telah berubah.');
+            $a->blocked_at=now('UTC')->startOfSecond(); $a->main_revision++; $a->save();
+            $this->event($a,$fresh,null,'manual_block',false,$reason);
+            return $a;
+        });
+    }
+    public function extend(User $actor,int $attempt,array $input): ExamAttempt
+    {
+        $d=$this->input($input,['expected_extra'=>['required','integer','min:0','max:30'],'minutes'=>['required','integer','min:1','max:15'],'reason'=>['required','string','max:500'],'confirm'=>['accepted']]);
+        $reason=trim($d['reason']); if($reason==='') throw ValidationException::withMessages(['reason'=>'Alasan wajib diisi.']);
+        return $this->activeStaffAttempt($actor,$attempt,function(User $fresh,ExamAttempt $a,ExamSession $s,$row)use($d,$reason){
+            abort_unless((int)$a->extra_minutes===(int)$d['expected_extra'],409,'Tambahan waktu telah berubah. Muat ulang halaman.');
+            $n=(int)$d['minutes']; $total=(int)$a->extra_minutes+$n; $before=$a->main_deadline_at; $after=$before->addMinutes($n);
+            $later=$s->exams()->where('position','>',$row->position)->get()->sum(fn($r)=>$r->main_minutes+$r->practice_minutes);
+            if($total>30 || $after->addMinutes($later)>$s->ends_at)
+                throw ValidationException::withMessages(['minutes'=>'Tambahan waktu melampaui batas atau alokasi sesi.']);
+            $now=now('UTC')->startOfSecond(); abort_unless($now<$before,409,'Waktu ujian telah berakhir.');
+            DB::table('exam_time_extensions')->insert(['school_id'=>$a->school_id,'exam_attempt_id'=>$a->id,'actor_id'=>$fresh->id,
+                'minutes'=>$n,'total_after'=>$total,'before_deadline'=>$before,'after_deadline'=>$after,'occurred_at'=>$now,'reason'=>$reason]);
+            // No answer revision change; an already in-flight answer remains valid if otherwise authorized.
+            $a->extra_minutes=$total; $a->main_deadline_at=$after; $a->save();
+            app(MainExamClock::class)->assertState($a,$s,$row->main_minutes);
+            return $a;
+        });
     }
     public function unblock(User $actor,int $attempt,array $input): ExamAttempt
     {

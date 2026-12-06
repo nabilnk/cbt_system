@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+async function load(name){const s=await readFile(new URL('../../resources/js/components/'+name+'.js',import.meta.url),'utf8');return (await import('data:text/javascript;base64,'+Buffer.from(s).toString('base64'))).default;}
+const beat=await load('exam-heartbeat'), autosave=await load('exam-autosave');
+const ack={attempt_id:1,status:'in_progress',blocked:false,epoch:0,remaining_seconds:120,submit_threshold:300,deadline_at:'2026-12-02T02:35:00Z',seen_at:'2026-12-02T02:33:00Z'};
+function make(fetcher,online=()=>true){const jobs=[],events=[];const c=beat('/beat',1,'csrf',{fetcher,online,later:(fn,ms)=>{jobs.push(ms);return 1;},cancel:()=>{}});c.$dispatch=(...a)=>events.push(a);return {c,jobs,events};}
+test('heartbeat posts only attempt identity and dispatches confirmed signal',async()=>{const {c,jobs,events}=make(async(url,opt)=>{assert.equal(url,'/beat');assert.deepEqual(JSON.parse(opt.body),{attempt_id:1});assert.equal(opt.headers['X-CSRF-TOKEN'],'csrf');return {ok:true,status:200,json:async()=>ack};});await c.poll();assert.deepEqual(events,[['exam-heartbeat',ack]]);assert.deepEqual(jobs,[20000]);});
+test('offline sends no request or violation and reschedules',async()=>{const {c,jobs,events}=make(async()=>assert.fail(),()=>false);await c.poll();assert.deepEqual(jobs,[20000]);assert.deepEqual(events,[]);});
+test('denied stops heartbeat without creating a violation',async()=>{const {c,jobs,events}=make(async()=>({ok:false,status:403}));await c.poll();assert.equal(c.stopped,true);assert.deepEqual(jobs,[]);assert.deepEqual(events,[['exam-heartbeat-denied']]);});
+test('new deadline updates timer but preserves answer revision and pending edit',()=>{const c=Object.assign(autosave(),{attemptId:1,serverDeadline:Date.parse('2026-12-02T02:30:00Z'),revision:9,dirty:true,pump:()=>{}});try{c.applyHeartbeat(ack);assert.equal(c.remaining,120);assert.equal(c.revision,9);assert.equal(c.dirty,true);assert.equal(c.submitThreshold,300);}finally{clearInterval(c.timer);}});
+test('staff block locks existing UI and does not overwrite revision',()=>{const c=Object.assign(autosave(),{attemptId:1,serverDeadline:Date.parse(ack.deadline_at),revision:9,securityEpoch:0,securityRequired:true});c.applyHeartbeat({...ack,blocked:true});assert.equal(c.fatal,true);assert.equal(c.securityBlocked,true);assert.equal(c.revision,9);});

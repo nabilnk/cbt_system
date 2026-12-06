@@ -65,6 +65,9 @@
                 <p x-show="remaining===0" class="mt-3 text-sm" role="status">Waktu habis. Selesaikan latihan atau muat ulang halaman jika koneksi terputus.</p>
             </x-ui.card>
             @if(!$record['expired'])
+            <div x-data="examHeartbeat(@js(route('student.exam-sessions.heartbeat',$record['session_id'])), @js((int)$record['attempt_id']), @js(csrf_token()))">
+                    <p class="cbt-muted text-xs" role="status" x-text="notice"></p>
+                </div>
                 <p class="cbt-muted text-sm">Simpan jawaban setiap soal. Perubahan yang belum disimpan tidak akan dipulihkan setelah refresh.</p>
                 <div class="space-y-5" x-show="remaining>0">
                     @foreach($record['questions'] as $q)

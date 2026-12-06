@@ -488,3 +488,7 @@ Before production: browser QA backlog, full participant lifecycle, load/concurre
 - Verify access isolation, full roster counts, multi-exam status, due and historical block, privacy, polling and no exam table mutation.
 - Manual QA M01–M25: PENDING unless actually executed and evidence recorded.
 - Outstanding manual QA 3.6, 4.1–4.6, 5.1–5.8, 6.1, browser/network/concurrency/load/deployment/backup/retention before production.
+
+## Batch 6.2 — Connection Monitoring & Supervisor Actions
+
+Target 25 ExamSupervisorActionsTest per DB, 705 total, 28 JS. Verify M01–M25, audit, finalizer, no old test changes. Manual QA 3.6, 4.1–4.6, 5.1–5.8, 6.1–6.2 PENDING unless actually verified.

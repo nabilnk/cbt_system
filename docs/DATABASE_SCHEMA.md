@@ -459,3 +459,7 @@ No migrations, tables or columns added. Existing Phase 5 schema retained. Audit 
 ## Batch 6.1 — Monitoring read model
 
 No migration/table/column added. Monitoring aggregates persisted answer presence, flags and timestamps in SQL without selecting response content. Roster, scheduled order and attempt identities remain authoritative. Current aggregation scans the full session; verify query plans and load before production.
+
+## Batch 6.2 — Connection Monitoring & Supervisor Actions
+
+exam_attempts.extra_minutes default 0. exam_attempt_heartbeats unique attempt, tenant FK, internal binding_hash and seen_at. exam_time_extensions scoped actor/attempt FKs, minutes, cumulative total, before/after deadlines, UTC occurrence, reason; unique attempt/total. Ledger is append-only by application service.

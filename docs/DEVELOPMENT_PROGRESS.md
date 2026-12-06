@@ -323,6 +323,10 @@ Implementation and automated testing complete (record only actual results): 655 
 
 Implementation and automated testing complete (record only actual results): 680 PHPUnit SQLite, 680 PHPUnit MySQL, 23 JavaScript tests. Scheduled session monitoring, scoped Admin/Supervisor access, roster progress, status, timer snapshot, recorded activity, participant detail, security/recovery history and read-only polling delivered. No migration or Exam Engine mutation. Manual QA remains PENDING unless explicitly performed. Next: Batch 6.2 — Connection Monitoring & Supervisor Actions.
 
+## Batch 6.2 — Connection Monitoring & Supervisor Actions
+
+Batch 6.2 implementation and automated testing: record actual SQLite/MySQL/JS counts. Heartbeat and connection metadata, staff block/unblock, time extension ledger and effective deadline, audit integration. Manual QA pending unless performed. Next Batch 6.3 — Answer Evaluation Engine & Partial Credit.
+
 ## Known Issues
 
 None recorded yet.

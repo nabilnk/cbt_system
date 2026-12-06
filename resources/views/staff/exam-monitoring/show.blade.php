@@ -23,10 +23,10 @@
                 @endforeach
             </div>
             <x-ui.card title="Progres peserta">
-                <p class="cbt-muted mb-4 text-sm">Sisa waktu berdasarkan snapshot server. Aktivitas terakhir mencakup perubahan yang tercatat, termasuk tindakan petugas. Tidak menunjukkan kondisi koneksi perangkat.</p>
+                <p class="cbt-muted mb-4 text-sm">Sisa waktu berdasarkan snapshot server. Aktivitas terakhir mencakup perubahan yang tercatat, termasuk tindakan petugas. Tidak menSinyal komunikasi bukan bukti kondisi fisik perangkat.</p>
                 <div class="overflow-x-auto">
                     <x-ui.table>
-                        <thead><tr><th>Peserta</th><th>Status</th><th>Ujian saat ini</th><th>Jawaban</th><th>Sisa waktu</th><th>Pelanggaran</th><th>Aktivitas terakhir</th><th>Aksi</th></tr></thead>
+                        <thead><tr><th>Peserta</th><th>Status</th><th>Ujian saat ini</th><th>Jawaban</th><th>Sisa waktu</th><th>Pelanggaran</th><th>Aktivitas terakhir</th><th>Sinyal koneksi</th><th>Aksi</th></tr></thead>
                         <tbody>
                             <template x-for="row in snapshot.rows" :key="row.student_id">
                                 <tr>
@@ -36,10 +36,11 @@
                                     <td><p x-text="row.current?row.current.answered+' / '+row.current.total:'—'"></p><p class="cbt-muted text-xs" x-text="row.current && row.current.flagged?row.current.flagged+' ragu-ragu':''"></p></td>
                                     <td class="tabular-nums" x-text="clock(row.current?.remaining_seconds)"></td>
                                     <td x-text="row.violations"></td><td x-text="row.last_activity_label"></td>
+                                    <td><p x-text="row.connection_label" :class="row.connection==='stale'?'text-amber-600 dark:text-amber-400':''"></p></td>
                                     <td><a class="cbt-button cbt-button-secondary" :href="row.detail_url">Detail</a></td>
                                 </tr>
                             </template>
-                            <tr x-show="snapshot.rows.length===0"><td colspan="8" class="cbt-muted">Belum ada peserta.</td></tr>
+                            <tr x-show="snapshot.rows.length===0"><td colspan="9" class="cbt-muted">Belum ada peserta.</td></tr>
                         </tbody>
                     </x-ui.table>
                 </div>

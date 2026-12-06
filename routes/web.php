@@ -59,6 +59,8 @@ use App\Http\Controllers\Staff\ExamSecurityController;
 
 use App\Http\Controllers\Student\ExamSubmissionController;
 use App\Http\Controllers\Staff\ExamMonitoringController;
+
+use App\Http\Controllers\Student\StudentExamHeartbeatController;
 /*
 |--------------------------------------------------------------------------
 | Entry Point
@@ -160,6 +162,8 @@ Route::middleware([
                 Route::get('/', [ExamSecurityController::class, 'index'])->name('index');
                 Route::get('/{attempt}', [ExamSecurityController::class, 'show'])->whereNumber('attempt')->name('show');
                 Route::post('/{attempt}/unblock', [ExamSecurityController::class, 'unblock'])->whereNumber('attempt')->name('unblock');
+                Route::post('/{attempt}/block', [ExamSecurityController::class, 'block'])->whereNumber('attempt')->middleware('throttle:20,1,exam-supervisor')->name('block');
+                Route::post('/{attempt}/extend', [ExamSecurityController::class, 'extend'])->whereNumber('attempt')->middleware('throttle:20,1,exam-supervisor')->name('extend');
             });
 
             Route::prefix('monitoring-ujian')->name('exam-monitoring.')->group(function () {
@@ -576,6 +580,8 @@ Route::middleware([
                 Route::get('/', [ExamSecurityController::class, 'index'])->name('index');
                 Route::get('/{attempt}', [ExamSecurityController::class, 'show'])->whereNumber('attempt')->name('show');
                 Route::post('/{attempt}/unblock', [ExamSecurityController::class, 'unblock'])->whereNumber('attempt')->name('unblock');
+                Route::post('/{attempt}/block', [ExamSecurityController::class, 'block'])->whereNumber('attempt')->middleware('throttle:20,1,exam-supervisor')->name('block');
+                Route::post('/{attempt}/extend', [ExamSecurityController::class, 'extend'])->whereNumber('attempt')->middleware('throttle:20,1,exam-supervisor')->name('extend');
             });
 
             Route::prefix('monitoring-ujian')->name('exam-monitoring.')->group(function () {
@@ -709,6 +715,7 @@ Route::middleware([
                     ->whereNumber(['session', 'question', 'media'])->name('main.media');
                 Route::post('/{session}/ujian/pengawasan/laporan', [StudentExamSecurityController::class, 'report'])
                     ->whereNumber('session')->middleware('throttle:60,1')->name('main.security.report');
+                Route::post('/{session}/heartbeat', [StudentExamHeartbeatController::class, 'beat'])->whereNumber('session')->middleware('throttle:12,1,exam-heartbeat')->name('heartbeat');
                 Route::post('/{session}/ujian/kumpulkan', [ExamSubmissionController::class, 'submit'])
                     ->whereNumber('session')->middleware('throttle:20,1')->name('main.submit');
                 Route::get('/{session}/penyelesaian', [ExamSubmissionController::class, 'completion'])

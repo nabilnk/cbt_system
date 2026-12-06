@@ -17,6 +17,8 @@ import examAutosave from './components/exam-autosave';
 
 import examMonitor from './components/exam-monitor';
 
+import examHeartbeat from './components/exam-heartbeat';
+
 window.Alpine = Alpine;
 
 Alpine.data('loginPortal', () => ({
@@ -76,6 +78,8 @@ Alpine.data('examQuestions', examQuestions);
 Alpine.data('examAutosave', examAutosave);
 
 Alpine.data('examMonitor', examMonitor);
+
+Alpine.data('examHeartbeat', examHeartbeat);
 
 Alpine.start();
 

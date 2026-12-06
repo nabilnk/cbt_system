@@ -65,7 +65,14 @@ class ExamMonitoringService
         $grants=ExamSessionAdmission::query()->where('school_id',$s->school_id)->where('exam_session_id',$s->id)
             ->get(['id','student_id','admitted_at'])->keyBy('student_id');
         $attempts=ExamAttempt::query()->where('school_id',$s->school_id)->where('exam_session_id',$s->id)
-            ->get(['id','student_id','exam_version_id','planned_revision','status','prepared_at','practice_started_at','practice_deadline_at','practice_finished_at','main_started_at','main_deadline_at','submitted_at','blocked_at','violation_total','updated_at'])->groupBy('student_id');
+            ->get(['id','student_id','exam_version_id','planned_revision','status','prepared_at','practice_started_at','practice_deadline_at','practice_finished_at','main_started_at','main_deadline_at','submitted_at','blocked_at','violation_total','security_epoch','extra_minutes','updated_at'])->groupBy('student_id');
+        // Match the heartbeat with the CURRENT grant binding. Never return hashes.
+        $beats=DB::table('exam_attempt_heartbeats as h')->join('exam_attempts as a',function($j){
+            $j->on('h.exam_attempt_id','=','a.id')->on('h.school_id','=','a.school_id');
+        })->join('exam_session_admissions as g',function($j){
+            $j->on('g.school_id','=','a.school_id')->on('g.exam_session_id','=','a.exam_session_id')->on('g.student_id','=','a.student_id');
+        })->where('a.school_id',$s->school_id)->where('a.exam_session_id',$s->id)->whereColumn('h.binding_hash','g.browser_hash')
+            ->get(['h.exam_attempt_id','h.seen_at'])->keyBy('exam_attempt_id');
         $main=$this->stats('exam_attempt_questions',$s,true);
         $practice=$this->stats('exam_practice_answers',$s,false);
         $events=DB::table('exam_security_events')->where('school_id',$s->school_id)
@@ -100,6 +107,7 @@ class ExamMonitoringService
                     'answered'=>(int)($isPractice?($pr?->answered??0):($m?->answered??0)),
                     'total'=>(int)($isPractice?($v?->practice_assignments_count??0):($v?->question_assignments_count??0)),
                     'flagged'=>(int)($m?->flagged??0),'violations'=>(int)($a?->violation_total??0),
+                    'security_epoch'=>(int)($a?->security_epoch??0),'extra_minutes'=>(int)($a?->extra_minutes??0),
                     'remaining_seconds'=>$deadline?max(0,$deadline->getTimestamp()-$now->getTimestamp()):null,
                     'submitted_at'=>$this->iso($a?->submitted_at)];
                 $exams[]=$x;
@@ -111,7 +119,12 @@ class ExamMonitoringService
             $state=$invalid?'inconsistent':($current===null?'completed':($current['due']?'due':($current['blocked']?'blocked':($now >= $s->ends_at && !in_array($current['status'],['practice','in_progress'],true)?'closed':$current['status']))));
             if($state==='not_started' && $finished>0) $state='next_exam';
             if(!isset(self::LABELS[$state])) $state='inconsistent';
-            $rows[]=['student_id'=>(int)$p->student_id,'name'=>$p->student?->name??'Peserta tidak tersedia','nisn'=>$p->student?->nisn,
+            $seen=$beats->get($current['attempt_id']??null)?->seen_at;
+            $applicable=in_array($state,['practice','in_progress','blocked'],true);
+            $connection=!$applicable?'not_applicable':(!$seen?'unobserved':($now->getTimestamp()-Carbon::parse($seen,'UTC')->getTimestamp()>75?'stale':'recent'));
+            $connectionLabels=['not_applicable'=>'Tidak berlaku','unobserved'=>'Belum terpantau','stale'=>'Sinyal terlambat','recent'=>'Sinyal baru'];
+            $rows[]=['connection'=>$connection,'connection_label'=>$connectionLabels[$connection],'last_seen_at'=>$this->iso($seen),
+                'student_id' =>(int)$p->student_id,'name'=>$p->student?->name??'Peserta tidak tersedia','nisn'=>$p->student?->nisn,
                 'class'=>$p->schoolClass?->displayName()??'—','account_active'=>(bool)$p->student?->is_active,'admitted'=>$grant!==null,
                 'state'=>$state,'state_label'=>self::LABELS[$state],'completed_exams'=>$finished,'total_exams'=>$plan->count(),
                 'current'=>$current,'violations'=>$violations,'last_activity_at'=>$last,
@@ -145,7 +158,11 @@ class ExamMonitoringService
             ->latest('id')->limit(30)->get(['exam_attempt_id','kind','counted','occurred_at']);
         $grant=ExamSessionAdmission::query()->where('school_id',$s->school_id)->where('exam_session_id',$s->id)->where('student_id',$student)->first(['id','admitted_at']);
         $recovery=$grant?ExamAdmissionRecovery::query()->where('school_id',$s->school_id)->where('exam_session_admission_id',$grant->id)->latest('id')->limit(15)->get(['status','created_at','decided_at','expires_at']):collect();
-        return ['session'=>['id'=>(int)$s->id,'name'=>$s->name,'timezone'=>$s->timezone], 'row'=>$row,
+        $extensions=DB::table('exam_time_extensions')->where('school_id',$s->school_id)->whereIn('exam_attempt_id',$ids)
+            ->orderByDesc('id')->limit(30)->get(['exam_attempt_id','minutes','total_after','before_deadline','after_deadline','occurred_at','reason']);
+        return ['extensions'=>$extensions->map(fn($e)=>['attempt_id'=>(int)$e->exam_attempt_id,'minutes'=>(int)$e->minutes,
+                'total_after'=>(int)$e->total_after,'before'=>$this->iso($e->before_deadline),'after'=>$this->iso($e->after_deadline),'at'=>$this->iso($e->occurred_at),'reason'=>$e->reason])->all(),
+            'session'=>['id'=>(int)$s->id,'name'=>$s->name,'timezone'=>$s->timezone], 'row'=>$row,
             'admitted_at'=>$this->iso($grant?->admitted_at),'events'=>$events->map(fn($e)=>['attempt_id'=>(int)$e->exam_attempt_id,'kind'=>$e->kind,'counted'=>$e->counted,'at'=>$this->iso($e->occurred_at)])->all(),
             'recoveries'=>$recovery->map(fn($r)=>['status'=>$r->effectiveStatus(),'at'=>$this->iso($r->created_at),'decided_at'=>$this->iso($r->decided_at)])->all()];
     }
