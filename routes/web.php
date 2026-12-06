@@ -758,5 +758,6 @@ Route::middleware([
     \Illuminate\Support\Facades\Route::post('/admin/result-publication/recalculate', [\App\Http\Controllers\ResultPublicationController::class, 'recalculate'])->name('results.publication.recalculate');
     \Illuminate\Support\Facades\Route::post('/admin/result-publication/history', [\App\Http\Controllers\ResultPublicationController::class, 'history'])->name('results.publication.history');
     \Illuminate\Support\Facades\Route::get('/admin/result-report', [\App\Http\Controllers\ExamResultReportController::class, '__invoke'])->name('results.report');
+    \Illuminate\Support\Facades\Route::get('/admin/answer-analysis', [\App\Http\Controllers\AnswerAnalysisReportController::class, '__invoke'])->name('results.analysis');
     \Illuminate\Support\Facades\Route::get('/student/results/{attempt}', [\App\Http\Controllers\ResultPublicationController::class, 'student'])->whereNumber('attempt')->name('results.student.show');
 });

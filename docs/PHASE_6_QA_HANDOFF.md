@@ -63,3 +63,24 @@ All cases below remain PENDING until actual QA evidence is recorded.
 | R71-16 | Cohort besar | Ukur latency, memory, lock contention |
 | R71-17 | Hasil siswa dan history existing | Tidak berubah |
 | R71-18 | UI mobile admin/dark mode | Layout dapat digunakan |
+
+| ID | Acceptance | Status |
+|---|---|---|
+| R72-01 | Admin aktif, form kosong, no-store | PENDING |
+| R72-02 | READY lintas sesi, count sesuai cohort | PENDING |
+| R72-03 | Empat kategori eksklusif, total tiap butir = peserta | PENDING |
+| R72-04 | Kredit 1, 0.5, 0, blank: mean 37.50% | PENDING |
+| R72-05 | Semua enam tipe soal dan kredit parsial | PENDING |
+| R72-06 | Pending essay/session/evaluation: tidak ada laporan | PENDING |
+| R72-07 | No eligible, absen, practice, cancelled | PENDING |
+| R72-08 | Regrade: laporan baru, nilai resmi tidak berubah | PENDING |
+| R72-09 | Cross-school scope dan role unauthorized ditolak | PENDING |
+| R72-10 | Invalid cell/alignment fail closed | PENDING |
+| R72-11 | Tidak ada kunci, jawaban individual atau identitas | PENDING |
+| R72-12 | Tidak ada write pada ledger atau publikasi | PENDING |
+| R72-13 | Scope invalid dan error response | PENDING |
+| R72-14 | Cohort besar dan lock contention | PENDING |
+| R72-15 | Mobile, dark mode, navigasi dan escaping | PENDING |
+| R72-16 | Compare aggregate dengan calculator Batch 6.7 | PENDING |
+| R72-17 | Integrasi statistik lanjutan setelah source contract verified | PENDING |
+| R72-18 | Regression laporan nilai dan publikasi | PENDING |

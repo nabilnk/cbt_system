@@ -414,6 +414,13 @@ No runtime, schema, UI or dependency changes. Existing regression baseline: 817 
 - See [Phase 6 QA handoff](PHASE_6_QA_HANDOFF.md).
 - ERBS-v1 research only; official method/scale approval remains pending.
 
+## Batch 7.2 — Answer & Item Analysis Reporting
+- Read-only aggregate report using READY cohort.
+- Admin-only, school scoped; no individual responses or score writes.
+- Advanced item statistics presentation pending exact Batch 6.7 contract inspection.
+- Client approval, automated/functional/regression/browser QA: PENDING.
+- Next: Batch 7.3 — Excel Report Export.
+
 ## Known Issues
 
 None recorded yet.
