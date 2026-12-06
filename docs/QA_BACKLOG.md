@@ -401,3 +401,7 @@ Sumber cakupan batch. [TESTING_CHECKLIST.md](TESTING_CHECKLIST.md), [MONITORING_
 ## Phase 6 integration handoff
 
 See [Phase 6 QA handoff](PHASE_6_QA_HANDOFF.md) for P6-01 through P6-24. All unexecuted cases PENDING. Preserve earlier backlog and actual results. Full QA deferred to MCP/Codex final verification.
+
+## Batch 7.1 — Exam Result Reporting
+- R71-01 through R71-18: PENDING; see REPORTING_ARCHITECTURE.md.
+- Full SQLite/MySQL regression, JS, build, browser QA, concurrency and load: PENDING unless executed and recorded.
