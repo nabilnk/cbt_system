@@ -29,7 +29,12 @@
         <p role="status">Laporan belum tersedia atau memerlukan peninjauan.</p>@endif
         @if($report)
             <section class="space-y-4 rounded-xl border p-5">
-                <h2 class="font-semibold">Hasil ujian resmi</h2>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <h2 class="font-semibold">Hasil ujian resmi</h2>
+                    <a class="rounded bg-emerald-700 px-4 py-2 text-white"
+                        href="{{ route('results.report.excel', ['period' => $scope['period'], 'package' => $scope['package'], 'version' => $scope['version']]) }}">Unduh
+                        Excel</a>
+                </div>
                 <p>Jumlah peserta: {{ $total }} · Revisi: {{ $report['revision'] }}</p>
                 <p>Dipublikasikan: {{ $report['published_at'] }} (UTC)</p>
                 <div class="overflow-x-auto">

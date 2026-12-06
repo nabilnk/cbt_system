@@ -99,3 +99,27 @@ All cases below remain PENDING until actual QA evidence is recorded.
 | R72A-10 | Dark mode dan tabel lebar | UI dapat digunakan | PENDING |
 | R72A-11 | Cohort besar | Ukur latency/memory/lock contention | PENDING |
 | R72A-12 | Regression | Laporan agregat dan publikasi tetap berfungsi | PENDING |
+
+## Batch 7.3 — Excel Report Export
+All cases PENDING until actual evidence is recorded.
+
+| ID | Scenario | Expected | Status |
+|---|---|---|---|
+| R73-01 | Official READY report >50 participants | All rows exactly once, matches service | PENDING |
+| R73-02 | Publication revision changes | Latest valid revision only | PENDING |
+| R73-03 | Unpublished or stale publication | No workbook | PENDING |
+| R73-04 | Analysis READY six types | All rows and metrics match UI | PENDING |
+| R73-05 | Analysis not READY | 409, no workbook | PENDING |
+| R73-06 | Null correlation | Empty numeric cell and reason | PENDING |
+| R73-07 | Negative and zero correlation | Distinct numeric values | PENDING |
+| R73-08 | Percentages and decimals | Numeric types and correct formats | PENDING |
+| R73-09 | Name starts =,+,-,@ or contains HTML | Literal text, no formulas | PENDING |
+| R73-10 | Guest/teacher/student/inactive | Denied | PENDING |
+| R73-11 | Cross-school and invalid scope | Denied, no leaked rows | PENDING |
+| R73-12 | Repeated export | No DB mutation | PENDING |
+| R73-13 | Regrade during export | Consistent point-in-time report | PENDING |
+| R73-14 | Workbook opened by Excel/LibreOffice and reader | Valid XLSX, metadata correct | PENDING |
+| R73-15 | Headers, cache, filename | Attachment, private no-store | PENDING |
+| R73-16 | Writer failure/disconnect/crash | No partial success; private temp cleanup policy | PENDING |
+| R73-17 | Maximum bounded cohort and concurrent downloads | Measure memory, latency, locks and throttle | PENDING |
+| R73-18 | Existing report, publication and student flows | Regression unchanged | PENDING |

@@ -27,7 +27,12 @@
         <p role="status">Analisis belum tersedia atau memerlukan peninjauan.</p>@endif
         @if($report && $report['ready'])
             <section class="space-y-4 rounded-xl border p-5">
-                <h2 class="font-semibold">Ringkasan per butir</h2>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <h2 class="font-semibold">Ringkasan per butir</h2>
+                    <a class="rounded bg-emerald-700 px-4 py-2 text-white"
+                        href="{{ route('results.analysis.excel', ['period' => $scope['period'], 'package' => $scope['package'], 'version' => $scope['version']]) }}">Unduh
+                        Excel</a>
+                </div>
                 <p>Jumlah peserta: {{ $report['participants'] }} Â· Jumlah butir: {{ count($report['rows']) }}</p>
                 <p class="text-sm">ID butir adalah identitas soal, bukan urutan soal pada layar peserta.</p>
                 <p class="text-sm">Kesulitan lebih tinggi berarti capaian rata-rata lebih rendah. Standar deviasi
@@ -45,7 +50,8 @@
                             @foreach($report['rows'] as $row)
                                 <tr class="border-b">@foreach(['item', 'full', 'partial', 'zero', 'blank'] as $key)
                                 <td class="p-3 tabular-nums">{{ $row[$key] }}</td>@endforeach<td class="p-3 tabular-nums">
-                                        {{ $row['mean_percent'] }}%</td>
+                                        {{ $row['mean_percent'] }}%
+                                    </td>
                                     <td class="p-3 tabular-nums">{{ $row['difficulty_percent'] }}%</td>
                                     <td class="p-3 tabular-nums">{{ $row['sd'] }}</td>
                                     <td class="p-3 tabular-nums">{{ $row['correlation'] ?? '—' }}</td>
