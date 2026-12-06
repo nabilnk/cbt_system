@@ -1,10 +1,10 @@
 # Development Progress
 
 ## Current Phase
-Phase 4 - Exam Management
+Phase 6 — Monitoring & Scoring
 ## Current Batch
 
-Batch 4.1 - Exam Period and Exam Foundation
+Batch 6.2 selesai. Batch 6.3 — Answer Evaluation Engine & Partial Credit adalah batch berikutnya dan belum dimulai.
 
 ## Batch 1.1 Checklist
 
@@ -326,6 +326,15 @@ Implementation and automated testing complete (record only actual results): 680 
 ## Batch 6.2 — Connection Monitoring & Supervisor Actions
 
 Batch 6.2 implementation and automated testing: record actual SQLite/MySQL/JS counts. Heartbeat and connection metadata, staff block/unblock, time extension ledger and effective deadline, audit integration. Manual QA pending unless performed. Next Batch 6.3 — Answer Evaluation Engine & Partial Credit.
+
+## Finalisasi setup MCP dan QA setelah Batch 6.2
+
+- Setup MCP dan landasan QA selesai. Antigravity dipakai sebagai editor kode dan Codex sebagai agen eksekusi QA.
+- Laravel Boost MCP dan Playwright MCP terhubung. Batas tool yang teramati dan alternatif terminal tercatat di [QA Automation](QA_AUTOMATION.md#batas-laravel-boost-pada-uji-koneksi).
+- Regresi pascainstalasi **PASS**. SQLite dan MySQL masing-masing meluluskan 705 tes dengan 5.834 assertion, dan JavaScript meluluskan 28 tes. Hasil MySQL yang dipakai berasal dari eksekusi langsung PHPUnit dengan exit code 0.
+- Sebanyak 122 kasus [QA Backlog](QA_BACKLOG.md) berstatus **PENDING**. Gap dokumentasi tetap terbuka.
+- Lingkungan E2E khusus dan Playwright Test tetap **PENDING** untuk tahap final QA.
+- Batch 6.3 — Answer Evaluation Engine & Partial Credit siap dilanjutkan sebagai batch pengembangan berikutnya.
 
 ## Known Issues
 

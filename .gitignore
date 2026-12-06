@@ -23,3 +23,7 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 /.env.testing
+/.playwright-mcp/
+/cbt-mcp-todomvc-evidence.png
+/Microsoft/Windows/PowerShell/ModuleAnalysisCache
+/.agents/mcp_config.json

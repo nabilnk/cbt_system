@@ -16,13 +16,27 @@ Total: 46 test cases.
 
 Command:
 
-php artisan test
+php artisan test --do-not-cache-result
 
 ### MySQL Testing
 
 Command:
 
-php artisan test --configuration=phpunit.mysql.xml
+php vendor/bin/phpunit --configuration=phpunit.mysql.xml --do-not-cache-result
+
+Run PHPUnit directly for MySQL. Collision adds the default `--configuration` to
+`artisan test`. Passing a second configuration caused a runner warning and exit
+code 1 even though all 705 tests passed. The direct command selected
+`phpunit.mysql.xml` and exited successfully.
+
+### JavaScript Testing
+
+```powershell
+node --test "tests/JavaScript/*.test.mjs"
+```
+
+See [QA Automation](QA_AUTOMATION.md) for the isolation preflight and
+[QA Backlog](QA_BACKLOG.md) for pending browser and manual scenarios.
 
 ### Foundation Acceptance Criteria
 
