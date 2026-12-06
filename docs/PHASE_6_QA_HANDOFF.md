@@ -38,3 +38,28 @@ Commands for final QA (not now): php artisan test --filter=MonitoringScoringCont
 ## Release gates
 
 Client approval of publication/republication policies and scoring scale; official VN formula or approved alternative; psychometric validation if IRT is required; real concurrency/load, security and UAT; all critical defects resolved. Research-only ERBS-v1 remains disabled for official scoring. No production readiness declaration.
+
+## Batch 7.1 — Exam Result Reporting QA Handoff
+
+All cases below remain PENDING until actual QA evidence is recorded.
+
+| ID | Skenario | Expected |
+|---|---|---|
+| R71-01 | Admin aktif buka form | 200, no-store, tanpa nilai |
+| R71-02 | Publikasi regular READY | Nilai persis snapshot terbaru |
+| R71-03 | Belum publikasi | Tidak ada nilai |
+| R71-04 | Regrade tanpa publikasi ulang | Laporan tidak tersedia |
+| R71-05 | Recalculate dan republish | Revisi baru saja |
+| R71-06 | Snapshot berbeda dari ledger | Fail closed |
+| R71-07 | Cross-school scope | Tidak ada data tenant lain |
+| R71-08 | Guest, guru, siswa, inactive | Ditolak sesuai kontrak middleware |
+| R71-09 | Research mode | Tidak ada nilai resmi |
+| R71-10 | Scope tidak lengkap/invalid | Validasi |
+| R71-11 | Lebih dari 50 peserta | Pagination tanpa duplikasi |
+| R71-12 | Nama mengandung HTML | Escaped |
+| R71-13 | Request berulang | Tidak ada perubahan ledger/publikasi |
+| R71-14 | Cohort berubah saat request | Konsistensi school lock |
+| R71-15 | Nama akun berubah | Nama saat ini, nilai tetap |
+| R71-16 | Cohort besar | Ukur latency, memory, lock contention |
+| R71-17 | Hasil siswa dan history existing | Tidak berubah |
+| R71-18 | UI mobile admin/dark mode | Layout dapat digunakan |
