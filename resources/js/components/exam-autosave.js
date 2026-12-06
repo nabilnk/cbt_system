@@ -13,6 +13,8 @@ export default function examAutosave() {
         securityEndpoint:'',securityMessage:'',securityArmed:false,securityFullscreen:false,securityVisible:true,
         securityIncident:false,securityPending:null,securityBusy:false,securityError:false,securityLeaving:false,
         securityTimer:null,securityController:null,onFullscreen:null,onVisibility:null,onPageHide:null,
+        finishEndpoint:'', completionUrl:'', submitThreshold:-1, finishing:false, finishUncertain:false,
+        finishDone:false, finishMessage:'', finishController:null, finishTimeoutTried:false,
 
         init() {
             const d = this.$el.dataset;
@@ -22,10 +24,12 @@ export default function examAutosave() {
             this.position = Number(d.position); this.total = Number(d.total);
             this.answered = Number(d.answered); this.endpoint = d.endpoint;
             this.baseUrl = d.baseUrl; this.type = d.questionType;
+            this.finishEndpoint=d.finishEndpoint || ''; this.completionUrl=d.completionUrl || '';
+            this.submitThreshold=Number(d.submitThreshold ?? -1);
             this.offline = !navigator.onLine;
             this.initSecurity(d);
             this.message = d.saved === '1' ? 'Jawaban tersimpan.' : 'Belum ada jawaban tersimpan.';
-            this.onOnline = () => { this.offline = false; this.sendSecurity(); if (!this.invalid && !this.fatal) this.pump(); };
+            this.onOnline = () => { this.offline = false; if(this.remaining===0){ this.finishTimeoutTried=false; this.maybeTimeout(); return; } this.sendSecurity(); if (!this.invalid && !this.fatal) this.pump(); };
             this.onOffline = () => { this.offline = true; if (this.pending()) this.message = 'Koneksi terputus. Jawaban menunggu pengiriman.'; };
             this.onUnload = e => { if (this.pending() && !this.leaving) { e.preventDefault(); e.returnValue = ''; } };
             // BFCache must not resurrect an old revision after moving to another question.
@@ -37,14 +41,15 @@ export default function examAutosave() {
             this.timer = setInterval(() => this.tick(), 250);
             // If crypto is unavailable, keep the manual form working rather than weak IDs.
             this.$nextTick(() => {
-                this.csrf = this.$refs.answerForm?.querySelector('[name="_token"]')?.value ?? '';
+                this.csrf = this.$refs.answerForm?.querySelector('[name="_token"]')?.value ?? this.$refs.finishCsrf?.value ?? '';
                 this.ready = !!(this.$refs.answerForm && this.csrf && globalThis.crypto?.getRandomValues && globalThis.fetch);
+                this.maybeTimeout();
             });
         },
         destroy() {
             this.stopped = true;
             clearInterval(this.timer); clearTimeout(this.debounce); clearTimeout(this.retry);
-            this.controller?.abort();
+            this.controller?.abort(); this.finishController?.abort();
             clearTimeout(this.securityTimer); this.securityController?.abort();
             if (this.onFullscreen) document.removeEventListener('fullscreenchange',this.onFullscreen);
             if (this.onVisibility) document.removeEventListener('visibilitychange',this.onVisibility);
@@ -59,11 +64,52 @@ export default function examAutosave() {
             if (this.remaining === 0) {
                 clearTimeout(this.debounce); clearTimeout(this.retry); clearInterval(this.timer);
                 if (this.pending()) this.message = 'Waktu habis. Perubahan yang belum dikonfirmasi tidak dapat dijamin tersimpan.';
+                this.maybeTimeout();
             }
         },
         display() { return String(Math.floor(this.remaining / 60)).padStart(2,'0') + ':' + String(this.remaining % 60).padStart(2,'0'); },
         pending() { return this.dirty || this.flight !== null || this.intent !== null; },
-        locked() { return this.securityLocked() || this.remaining === 0 || this.fatal || this.intent !== null || this.leaving; },
+        locked() { return this.finishing || this.finishUncertain || this.securityLocked() || this.remaining === 0 || this.fatal || this.intent !== null || this.leaving; },
+        canFinish() {
+            return !!(this.finishEndpoint && this.ready && !this.locked() && !this.pending() && !this.busy &&
+                navigator.onLine && this.submitThreshold>=0 && this.remaining<=this.submitThreshold);
+        },
+        maybeTimeout() {
+            if (!this.finishEndpoint || !this.csrf || this.remaining!==0 || this.finishDone || this.finishing ||
+                this.finishTimeoutTried || this.stopped || this.leaving || !navigator.onLine) return;
+            this.finishTimeoutTried=true;
+            void this.finishExam(true);
+        },
+        async finishExam(automatic=false) {
+            if (!this.finishEndpoint || !this.csrf || this.finishing || this.finishDone || this.leaving || this.stopped || !navigator.onLine) return;
+            if (automatic) { if(this.remaining!==0) return; }
+            else {
+                if(!this.canFinish()) return;
+                if(!window.confirm('Kumpulkan ujian sekarang? Jawaban yang sudah tersimpan tidak dapat diubah lagi.')) return;
+            }
+            this.finishing=true; this.finishMessage='Memeriksa pengumpulan…';
+            this.finishController=new AbortController();
+            const timer=setTimeout(()=>this.finishController?.abort(),12000);
+            try {
+                const response=await fetch(this.finishEndpoint,{method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',
+                    headers:{'Accept':'application/json','Content-Type':'application/json','X-CSRF-TOKEN':this.csrf},
+                    body:JSON.stringify({attempt_id:this.attemptId,revision:this.revision,intent:automatic?'timeout':'manual',confirm:1}),
+                    signal:this.finishController.signal});
+                if(this.stopped) return;
+                if(!response.ok) {
+                    this.finishMessage='Pengumpulan belum dikonfirmasi. Periksa status dari server.';
+                    // Even a rejected response can race with the scheduler. Do not blindly resume editing.
+                    this.finishUncertain=true; return;
+                }
+                const ack=await response.json();
+                if(ack.attempt_id!==this.attemptId || !['submitted','auto_submitted'].includes(ack.status) || ack.redirect_url!==this.completionUrl) throw new Error('invalid ACK');
+                this.finishDone=true; this.leaving=true; this.securityLeaving=true;
+                this.finishMessage='Ujian telah dikumpulkan.';
+                window.location.assign(this.completionUrl);
+            } catch(_) {
+                if(!this.stopped){this.finishUncertain=true; this.finishMessage='Konfirmasi pengumpulan belum diterima. Periksa status dari server.';}
+            } finally {clearTimeout(timer);this.finishController=null;this.finishing=false;}
+        },
         // Browser observations are signals, not trusted proof of the student's intent.
         initSecurity(d) {
             this.securityRequired = d.securityRequired === '1';
@@ -217,7 +263,7 @@ export default function examAutosave() {
         },
         async pump() {
             this.tick();
-            if (this.securityLocked() || !this.ready || this.stopped || this.busy || this.fatal || this.invalid || this.leaving || this.remaining === 0) return;
+            if (this.finishing || this.finishUncertain || this.securityLocked() || !this.ready || this.stopped || this.busy || this.fatal || this.invalid || this.leaving || this.remaining === 0) return;
             if (!this.pending()) return;
             if (!navigator.onLine) { this.offline = true; this.message = 'Koneksi terputus. Jawaban menunggu pengiriman.'; return; }
             clearTimeout(this.retry); clearTimeout(this.debounce);
@@ -239,7 +285,7 @@ export default function examAutosave() {
                 const response = await fetch(this.endpoint, {method:'POST', credentials:'same-origin',
                     headers:{'Accept':'application/json','Content-Type':'application/json','X-CSRF-TOKEN':this.csrf},
                     body:sent.body, signal:this.controller.signal, cache:'no-store', redirect:'error'});
-                if (this.stopped) return;
+                if (this.stopped || this.finishDone || (this.finishing && this.remaining===0)) return;
                 if (response.status === 429 || response.status === 408 || response.status >= 500) { this.scheduleRetry(); return; }
                 if (response.status === 422) {
                     this.flight = null; this.dirty = true; this.intent = null; this.invalid = true;

@@ -82,6 +82,7 @@ class MainExamEngineService
                 'remaining_seconds'=>$open?max(0,$a->main_deadline_at->getTimestamp()-$now->getTimestamp()):0,
                 'deadline_at'=>$a->main_deadline_at->toIso8601String(),'server_now'=>$now->toIso8601String(),
                 'security'=>$security,
+                'submit_threshold'=>ExamSubmissionService::manualThreshold($a),
                 'question'=>($open&&!$security['blocked'])?($this->questions->project($rows[$pos-1],$s->id)+['flagged'=>$rows[$pos-1]->flagged]):null];
         });
     }

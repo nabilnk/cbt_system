@@ -976,3 +976,7 @@ Request from authenticated target browser, 10-minute bounded ticket, max five li
 - N allowed, N+1 blocks; per-unblock cycle resets, historical total retained; epoch invalidates delayed reports; main_revision increments on block/unblock.
 - Client incident latch, 300ms navigation grace, server receipt-time 3s dedup, report UUID, 60/min rate limit, report timeout 8s/retry 2s. Offline alone never counted.
 - Fullscreen UI only, not attestation; physical-device identity not guaranteed. No JS/persistent answer storage changes. Same school lock for all mutations. Staff review before unblock, no time extension. Full page navigation may require reentry. Monitor and test browser limitations and load.
+
+## Batch 5.7 submission decisions
+
+Use exact attempt identity for idempotent terminal acknowledgement, current revision for early manual submit, deadline precedence and server-only finalization. Scheduler runs every minute with a ten-minute overlap lock; due row writes use school lock and one transaction per attempt. Browser timeout requests are optional and explicit; server rejects early timeout. No fabricated completion for never-started exams. Preserve historical block/counters and all confirmed responses. On lost submit ACK, freeze edits and consult server progress. Worker activation and monitoring are deployment requirements.

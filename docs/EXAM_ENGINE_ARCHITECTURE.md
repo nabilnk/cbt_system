@@ -18,3 +18,7 @@ Main sync is an authorized, CSRF-protected POST with a UUIDv4 idempotency key an
 
 ## Batch 5.6 — Anti-Cheat, Fullscreen & Device Control
 Main exam fullscreen/visibility UI gate, report queue, deduplicated server event log, per-published-package tolerance, server-side access blocking, scoped staff unblock, security epoch and main_revision, browser binding retained. Block is separate from in_progress; deadline and confirmed answers remain. Existing recovery transfers grant but preserves block. No client event is proof of intent; no browser can fully detect/prevent cheating. No auto-submit yet.
+
+## Batch 5.7 — Submission, Auto-Submit & Multi-Exam Progression
+
+Submission uses a separate bound completion context for terminal state/status only. Flexible, minimum and blocking rules use published configuration and server time. Manual submission requires current revision and no active block. At deadline auto-submit preserves confirmed snapshots, answers, flags, receipts and security history, records the original deadline and increments revision. The scheduled command finalizes due active main or practice attempts using the existing school transaction lock. It never fabricates attempts for absent/not-started students. Progress skips terminal attempts and requires the existing preparation and practice for the next exam. GET completion is read-only. Local scheduler must run separately; deployment monitoring remains required.

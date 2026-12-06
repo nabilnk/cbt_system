@@ -56,6 +56,8 @@ use App\Http\Controllers\Student\MainExamEngineController;
 
 use App\Http\Controllers\Student\StudentExamSecurityController;
 use App\Http\Controllers\Staff\ExamSecurityController;
+
+use App\Http\Controllers\Student\ExamSubmissionController;
 /*
 |--------------------------------------------------------------------------
 | Entry Point
@@ -692,6 +694,10 @@ Route::middleware([
                     ->whereNumber(['session', 'question', 'media'])->name('main.media');
                 Route::post('/{session}/ujian/pengawasan/laporan', [StudentExamSecurityController::class, 'report'])
                     ->whereNumber('session')->middleware('throttle:60,1')->name('main.security.report');
+                Route::post('/{session}/ujian/kumpulkan', [ExamSubmissionController::class, 'submit'])
+                    ->whereNumber('session')->middleware('throttle:20,1')->name('main.submit');
+                Route::get('/{session}/penyelesaian', [ExamSubmissionController::class, 'completion'])
+                    ->whereNumber('session')->name('completion');
                 Route::get('/{session}/ujian/{position?}', [MainExamEngineController::class, 'show'])
                     ->whereNumber(['session', 'position'])->name('main');
                 Route::get('/{session}/attempt', [ExamAttemptController::class, 'show'])

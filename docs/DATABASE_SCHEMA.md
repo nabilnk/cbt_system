@@ -447,3 +447,7 @@ exam_attempt_questions adds flagged BOOLEAN default false. exam_main_sync_receip
 
 ## Batch 5.6 — Security state and audit
 exam_attempts adds violation_total, violation_cycle, security_epoch (default 0), nullable blocked_at/last_violation_at UTC. exam_security_events stores scoped attempt/actor, nullable event_id UUID unique per attempt, security_epoch, kind, counted, blocked_after, total_after, cycle_after, nullable reason, occurred_at UTC, timestamps. Composite restrictive FKs; no answer, token or browser hash in audit. Unblock events have null event_id and reason. Suppressed events retained without increment.
+
+## Batch 5.7 — Finalization indexes
+
+exam_attempts uses existing status submitted/auto_submitted, submitted_at and main_revision. Index ea_main_due_idx (status, main_deadline_at, id) and ea_practice_due_idx (status, practice_deadline_at, id) support worker lookups. No new answer tables, scoring columns or changes to snapshot/receipt identity.

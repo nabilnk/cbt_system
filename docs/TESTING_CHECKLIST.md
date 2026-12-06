@@ -461,3 +461,12 @@ Before production: browser QA backlog, full participant lifecycle, load/concurre
 - [ ] 13 JavaScript mock tests (7 autosave + 6 security)
 - [ ] Manual QA fullscreen/visibility, navigation false positives, network, tolerance, block/unblock, recovery, browser compatibility, deadline, accessibility
 - [ ] Pending manual QA 3.6, 4.1–4.6, 5.1–5.5 remains tracked
+
+## Batch 5.7 — Submission
+
+- Verify flexible/minimum/blocking and exact deadline.
+- Verify manual confirmation, stale revision, duplicate submit and old browser denial.
+- Verify due main/practice finalization, offline/blocked participants, rollback and repeated worker.
+- Verify multi-exam order and no fabricated completion.
+- Verify 25 new PHPUnit tests, 630 cumulative per database, 18 JavaScript mock tests.
+- Manual QA: PENDING unless scenarios actually executed; include worker running, network loss, browser recovery and real fullscreen.

@@ -295,6 +295,19 @@ class ExamAdmissionService
         return $this->withGrant($actor, $id, $browserSessionId, $agent, false, $callback);
     }
 
+    // Completion-only context: immutable enrollment/grant, even after the time window closes.
+    // NEVER use this for delivering questions, starting attempts, saving answers or recovery.
+    public function withBoundCompletion(User $actor, int $id, string $browserSessionId, ?string $agent, Closure $callback): mixed
+    {
+        return $this->mutate($actor, function (User $actor) use ($id, $browserSessionId, $agent, $callback) {
+            $session = $this->sessions($actor)->lockForUpdate()->findOrFail($id);
+            $grant = $this->grants($actor)->where('exam_session_id', $id)->lockForUpdate()->first();
+            abort_unless($grant && hash_equals($grant->browser_hash, $this->browserHash($browserSessionId)), 403, 'Akses tidak terikat pada browser ini.');
+            $this->desktop($agent);
+            return $callback($actor, $session);
+        });
+    }
+
     public function preparation(User $actor, int $id, string $browserSessionId, ?string $agent): array
     {
         return $this->mutate($actor, function (User $actor) use ($id, $browserSessionId, $agent) {
@@ -307,7 +320,12 @@ class ExamAdmissionService
             );
             $this->desktop($agent);
             $this->eligible($actor, $session);
-            $first = $session->exams()->with('examVersion')->firstOrFail();
+            $completed = DB::table('exam_attempts')->where('school_id', $actor->school_id)
+                ->where('exam_session_id', $session->id)->where('student_id', $actor->id)
+                ->whereIn('status', ['submitted', 'auto_submitted'])->whereNotNull('submitted_at')->pluck('exam_version_id');
+            $first = $session->exams()->whereNotIn('exam_version_id', $completed)->with('examVersion')->first();
+            if (!$first)
+                return $this->summary($session) + ['all_completed' => true];
             return $this->summary($session) + [
                 'title' => $first->examVersion->title,
                 'main_minutes' => $first->main_minutes,

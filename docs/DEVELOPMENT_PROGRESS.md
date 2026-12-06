@@ -311,6 +311,10 @@ Implementation: JSON sync, receipt idempotency, global revision, serialized auto
 ## Batch 5.6 — Anti-Cheat, Fullscreen & Device Control
 Implementation: security gate, server reports, dedup, tolerance, blocked access, scoped staff audit/unblock, browser recovery preserves block. Regression target 605 PHPUnit on each DB and 13 JS tests. Manual QA: pending unless performed. Next Batch 5.7 — Submission, Auto-Submit & Multi-Exam Progression. Do not use real exams until integration, finalization, manual QA and load/security tests complete.
 
+## Batch 5.7 — Submission, Auto-Submit & Multi-Exam Progression
+
+Implementation and automated testing completed: 630 PHPUnit tests SQLite, 630 PHPUnit tests MySQL and 18 JavaScript tests (record only after actual pass). Manual QA Batch 3.6, 4.1–4.6 and 5.1–5.7 remains pending unless explicitly executed and documented. Next: Batch 5.8 — Exam Engine Integration & Testing.
+
 ## Known Issues
 
 None recorded yet.

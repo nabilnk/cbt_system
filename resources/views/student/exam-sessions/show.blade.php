@@ -24,7 +24,8 @@
                     <div class="rounded-lg border border-gray-200 p-3 dark:border-gray-700">
                         <p class="font-semibold">{{ $exam['position'] }}. {{ $exam['title'] }}</p>
                         <p class="cbt-muted text-sm">Latihan {{ $exam['practice_minutes'] }} menit · Ujian
-                            {{ $exam['main_minutes'] }} menit</p>
+                            {{ $exam['main_minutes'] }} menit
+                        </p>
                     </div>
                 @endforeach
             </div>
@@ -54,6 +55,10 @@
                     </div>
                     <x-ui.button type="submit">Verifikasi Token</x-ui.button>
                 </form>
+            @endif
+            @if($record['admission'] === 'authorized')
+                <a class="cbt-button cbt-button-secondary mt-3"
+                    href="{{ route('student.exam-sessions.completion', $record['id']) }}">Lihat Status Penyelesaian Sesi</a>
             @endif
         </x-ui.card>
     </div>

@@ -13,6 +13,9 @@
     data-security-epoch="{{ $record['security']['epoch'] }}" data-violation-total="{{ $record['security']['total'] }}"
     data-violation-cycle="{{ $record['security']['cycle'] }}" data-tolerance="{{ $record['security']['tolerance'] }}"
     data-security-endpoint="{{ route('student.exam-sessions.main.security.report',$record['session_id']) }}"
+    data-finish-endpoint="{{ route('student.exam-sessions.main.submit',$record['session_id']) }}"
+    data-completion-url="{{ route('student.exam-sessions.completion',$record['session_id']) }}"
+    data-submit-threshold="{{ $record['submit_threshold'] }}"
     data-base-url="{{ route('student.exam-sessions.main',$record['session_id']) }}">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div><h1 class="text-2xl font-bold">{{ $record['title'] }}</h1><p class="cbt-muted text-sm">Ujian utama · {{ $record['duration_minutes'] }} menit</p></div>
@@ -132,6 +135,19 @@
             </x-ui.card>
         </div>
     @endif
+    <x-ui.card title="Pengumpulan Ujian">
+        <input type="hidden" x-ref="finishCsrf" value="{{ csrf_token() }}">
+        @if($record['submit_threshold']<0)
+            <p class="text-sm">Ujian dikumpulkan otomatis ketika waktu habis.</p>
+        @else
+            <p class="text-sm">Pastikan semua jawaban yang ingin dikumpulkan sudah tersimpan. Setelah dikumpulkan, jawaban tidak dapat diubah.</p>
+            <p class="cbt-muted mt-2 text-xs" x-show="remaining>submitThreshold">Pengumpulan manual tersedia setelah waktu minimum terpenuhi.</p>
+            <button type="button" style="display:none" x-show="remaining>0 && !securityBlocked" :disabled="!canFinish()" @click="finishExam(false)" class="cbt-button cbt-button-primary mt-3">Kumpulkan Ujian</button>
+            <p class="cbt-muted mt-2 text-xs" x-show="pending() && remaining>0">Tunggu konfirmasi penyimpanan jawaban sebelum mengumpulkan.</p>
+        @endif
+        <p class="mt-2 text-sm" role="status" aria-live="polite" x-text="finishMessage"></p>
+        <a class="cbt-button cbt-button-secondary mt-3" href="{{ route('student.exam-sessions.completion',$record['session_id']) }}" x-show="remaining===0 || finishUncertain || securityBlocked" @if(!$record['expired'] && !$record['security']['blocked']) style="display:none" @endif>Periksa Penyelesaian Sesi</a>
+    </x-ui.card>
     <noscript><p class="cbt-muted text-sm">JavaScript harus aktif untuk mode fullscreen dan pengawasan ujian. Hubungi pengawas.</p></noscript>
 </div>
 @endsection

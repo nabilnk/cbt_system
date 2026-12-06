@@ -1,15 +1,26 @@
 <?php
 namespace App\Http\Controllers\Student;
 use App\Http\Controllers\Controller;
-use App\Services\Exams\MainExamEngineService;
+use App\Services\Exams\{MainExamEngineService,ExamSubmissionService};
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Illuminate\Http\{Request,RedirectResponse,JsonResponse};
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 class MainExamEngineController extends Controller
 {
-    public function show(Request $r,MainExamEngineService $engine,int $session,?int $position=null): View
+    public function show(Request $r,MainExamEngineService $engine,int $session,?int $position=null): View|RedirectResponse
     {
-        return view('student.exam-sessions.main',['record'=>$engine->show($r->user(),$session,$r->session()->getId(),$r->userAgent(),$position)]);
+        try {
+            return view('student.exam-sessions.main',['record'=>$engine->show($r->user(),$session,$r->session()->getId(),$r->userAgent(),$position)]);
+        } catch (HttpExceptionInterface|ValidationException $e) {
+            if ($r->expectsJson() || ($e instanceof HttpExceptionInterface && $e->getStatusCode()!==409)) throw $e;
+            $progress=app(ExamSubmissionService::class)->progress($r->user(),$session,$r->session()->getId(),$r->userAgent());
+            $terminal=collect($progress['exams'])->contains(fn($exam)=>in_array($exam['status'],['submitted','auto_submitted'],true));
+            if (!$progress['open'] || ($terminal && ($progress['current']['status']??null)!=='in_progress'))
+                return redirect()->route('student.exam-sessions.completion',$session);
+            throw $e;
+        }
     }
     public function start(Request $r,int $session,MainExamEngineService $engine): RedirectResponse
     {
