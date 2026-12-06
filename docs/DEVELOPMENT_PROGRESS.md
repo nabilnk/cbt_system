@@ -319,6 +319,10 @@ Implementation and automated testing completed: 630 PHPUnit tests SQLite, 630 PH
 
 Implementation and automated testing complete (record only actual results): 655 PHPUnit SQLite, 655 PHPUnit MySQL, 18 JavaScript tests. Active attempt continuity, historical validation, finalizer hardening, integrity audit and end-to-end integration delivered. No migrations or web routes added. Manual QA Batch 3.6, 4.1–4.6 and 5.1–5.8 remains pending unless explicitly executed. Milestone v0.5.0-exam-engine marks implementation, not production readiness. Next: Phase 6 — Monitoring & Scoring, Batch 6.1.
 
+## Batch 6.1 — Exam Monitoring Dashboard & Participant Progress
+
+Implementation and automated testing complete (record only actual results): 680 PHPUnit SQLite, 680 PHPUnit MySQL, 23 JavaScript tests. Scheduled session monitoring, scoped Admin/Supervisor access, roster progress, status, timer snapshot, recorded activity, participant detail, security/recovery history and read-only polling delivered. No migration or Exam Engine mutation. Manual QA remains PENDING unless explicitly performed. Next: Batch 6.2 — Connection Monitoring & Supervisor Actions.
+
 ## Known Issues
 
 None recorded yet.

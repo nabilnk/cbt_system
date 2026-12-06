@@ -44,17 +44,17 @@
         <!-- Welcome Card -->
 
         <section class="relative overflow-hidden rounded-2xl
-                                       bg-gradient-to-br from-slate-900
-                                       via-indigo-950 to-indigo-800
-                                       p-7 text-white sm:p-9">
+                                           bg-gradient-to-br from-slate-900
+                                           via-indigo-950 to-indigo-800
+                                           p-7 text-white sm:p-9">
 
             <div class="pointer-events-none absolute
-                                           -right-16 -top-20 h-64 w-64
-                                           rounded-full bg-indigo-400/10"></div>
+                                               -right-16 -top-20 h-64 w-64
+                                               rounded-full bg-indigo-400/10"></div>
 
             <div class="pointer-events-none absolute
-                                           -bottom-28 right-24 h-60 w-60
-                                           rounded-full bg-violet-400/10"></div>
+                                               -bottom-28 right-24 h-60 w-60
+                                               rounded-full bg-violet-400/10"></div>
 
             <div class="relative z-10">
 
@@ -93,7 +93,7 @@
                 </h2>
 
                 <p class="mt-3 max-w-xl text-sm leading-relaxed
-                                              text-indigo-100">
+                                                  text-indigo-100">
 
                     @if ($user->isStudent())
 
@@ -627,7 +627,7 @@
 
             </div>
 
-                        @if ($user->isAdmin() || $user->isTeacher())
+            @if ($user->isAdmin() || $user->isTeacher())
                 <x-ui.card title="Pemulihan Akses Ujian">
                     <p class="cbt-muted mb-4 text-sm">
                         Kelola permintaan pemulihan akses peserta sesuai kewenangan Anda.
@@ -649,6 +649,18 @@
                     <a href="{{ route($user->isAdmin() ? 'admin.exam-security.index' : 'teacher.exam-security.index') }}"
                         class="cbt-button cbt-button-primary">
                         Lihat Pengawasan Ujian
+                    </a>
+                </x-ui.card>
+            @endif
+
+            @if ($user->isAdmin() || $user->isTeacher())
+                <x-ui.card title="Monitoring Ujian">
+                    <p class="cbt-muted mb-4 text-sm">
+                        Pantau status peserta, progres pengerjaan, dan sisa waktu sesuai kewenangan Anda.
+                    </p>
+                    <a href="{{ route($user->isAdmin() ? 'admin.exam-monitoring.index' : 'teacher.exam-monitoring.index') }}"
+                        class="cbt-button cbt-button-primary">
+                        Buka Monitoring Ujian
                     </a>
                 </x-ui.card>
             @endif

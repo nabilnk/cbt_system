@@ -455,3 +455,7 @@ exam_attempts uses existing status submitted/auto_submitted, submitted_at and ma
 ## Batch 5.8 — Integrity audit
 
 No migrations, tables or columns added. Existing Phase 5 schema retained. Audit reads attempt identity, scheduled references, practice/main clocks, responses, snapshot, sync receipt metadata and security counters/events. Historical terminal timestamps are checked using in-memory validation only. Invalid rows must be investigated, not auto-repaired. Audit output contains only internal IDs and category, not response payloads.
+
+## Batch 6.1 — Monitoring read model
+
+No migration/table/column added. Monitoring aggregates persisted answer presence, flags and timestamps in SQL without selecting response content. Roster, scheduled order and attempt identities remain authoritative. Current aggregation scans the full session; verify query plans and load before production.

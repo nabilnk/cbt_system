@@ -58,6 +58,7 @@ use App\Http\Controllers\Student\StudentExamSecurityController;
 use App\Http\Controllers\Staff\ExamSecurityController;
 
 use App\Http\Controllers\Student\ExamSubmissionController;
+use App\Http\Controllers\Staff\ExamMonitoringController;
 /*
 |--------------------------------------------------------------------------
 | Entry Point
@@ -159,6 +160,13 @@ Route::middleware([
                 Route::get('/', [ExamSecurityController::class, 'index'])->name('index');
                 Route::get('/{attempt}', [ExamSecurityController::class, 'show'])->whereNumber('attempt')->name('show');
                 Route::post('/{attempt}/unblock', [ExamSecurityController::class, 'unblock'])->whereNumber('attempt')->name('unblock');
+            });
+
+            Route::prefix('monitoring-ujian')->name('exam-monitoring.')->group(function () {
+                Route::get('/', [ExamMonitoringController::class, 'index'])->name('index');
+                Route::get('/{session}/data', [ExamMonitoringController::class, 'poll'])->whereNumber('session')->middleware('throttle:60,1')->name('poll');
+                Route::get('/{session}/peserta/{student}', [ExamMonitoringController::class, 'participant'])->whereNumber(['session', 'student'])->name('participant');
+                Route::get('/{session}', [ExamMonitoringController::class, 'show'])->whereNumber('session')->name('show');
             });
 
             Route::get('/pengaturan', [
@@ -568,6 +576,13 @@ Route::middleware([
                 Route::get('/', [ExamSecurityController::class, 'index'])->name('index');
                 Route::get('/{attempt}', [ExamSecurityController::class, 'show'])->whereNumber('attempt')->name('show');
                 Route::post('/{attempt}/unblock', [ExamSecurityController::class, 'unblock'])->whereNumber('attempt')->name('unblock');
+            });
+
+            Route::prefix('monitoring-ujian')->name('exam-monitoring.')->group(function () {
+                Route::get('/', [ExamMonitoringController::class, 'index'])->name('index');
+                Route::get('/{session}/data', [ExamMonitoringController::class, 'poll'])->whereNumber('session')->middleware('throttle:60,1')->name('poll');
+                Route::get('/{session}/peserta/{student}', [ExamMonitoringController::class, 'participant'])->whereNumber(['session', 'student'])->name('participant');
+                Route::get('/{session}', [ExamMonitoringController::class, 'show'])->whereNumber('session')->name('show');
             });
 
             Route::get('/mata-pelajaran', [

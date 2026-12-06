@@ -15,6 +15,8 @@ import examQuestions from './components/exam-questions';
 
 import examAutosave from './components/exam-autosave';
 
+import examMonitor from './components/exam-monitor';
+
 window.Alpine = Alpine;
 
 Alpine.data('loginPortal', () => ({
@@ -72,6 +74,8 @@ Alpine.data('richEditor', richEditor);
 Alpine.data('examQuestions', examQuestions);
 
 Alpine.data('examAutosave', examAutosave);
+
+Alpine.data('examMonitor', examMonitor);
 
 Alpine.start();
 

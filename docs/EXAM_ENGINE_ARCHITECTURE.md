@@ -26,3 +26,7 @@ Submission uses a separate bound completion context for terminal state/status on
 ## Batch 5.8 — Exam Engine Integration & Testing
 
 Started attempt continuity applies from valid practice start through main submission of the same pinned attempt; new admission, preparation before practice, and the next exam still require full eligibility. The continuity resolver checks ordered attempts and existing clocks under the school lock, retaining tenant, account, binding, schedule, roster snapshot, published configuration and security checks. Historical question validation is limited to published references during main snapshot creation. Worker rejects missing deadline and structurally invalid main snapshot; it remains independent of the student browser. The read-only audit command reports attempt reference, sequence, clock, response shape, snapshot, receipt and security consistency plus due backlog. It never repairs data or exposes answer/key material. Run audits outside exam hours. Phase 5 is an implementation milestone; manual browser QA and production load/operational testing remain required.
+
+## Batch 6.1 — Monitoring integration
+
+Read-only monitoring derives state from the existing scheduled roster, pinned versions, attempt lifecycle, clocks, answer aggregates and audit history. No mutation of Exam Engine services, models, scheduler or tables. Staff polling is operational and not a score or integrity authority. Existing security/recovery actions remain independently authorized.

@@ -984,3 +984,7 @@ Use exact attempt identity for idempotent terminal acknowledgement, current revi
 ## Batch 5.8 integration decisions
 
 Continue the same genuinely started attempt despite mutable eligibility drift, including main after completed practice; do not waive active-account, school, binding, roster snapshot, scheduled version, deadline, security or sequencing. New admission and next exam remain strict. Keep published validation default strict; historical mode only for main snapshot. Preserve existing scheduler interval and overlap protection; missing deadline or malformed snapshot must not silently finalize. CLI audit is read-only with bounded output and per-attempt school lock, not a cryptographic proof or global snapshot. Keep scores/IRT out of Phase 5.
+
+## Batch 6.1 monitoring decisions
+
+Use staff read-only polling rather than new WebSocket infrastructure. Keep 15s cadence, 12s request timeout, 30s error backoff and 50-row page; revisit after load testing. Distinguish deadline due from terminal, historical from live block, and recorded activity from connection state. No false absence or automatic finalization from monitoring. Teacher authorization is session assignment, not teaching assignment alone. Defer heartbeat and new supervisor mutations, preserve existing unblock.

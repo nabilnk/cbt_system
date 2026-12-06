@@ -479,3 +479,12 @@ Before production: browser QA backlog, full participant lifecycle, load/concurre
 - Run read-only integrity audit; record checked/invalid/due and investigate anomalies.
 - Manual QA: PENDING unless actual E01–E20 scenarios and evidence recorded.
 - Outstanding: manual QA 3.6, 4.1–4.6, 5.1–5.8; browser/network, real concurrency, 25–500 load, deployment scheduler monitoring, backup/restore and receipt retention.
+
+## Batch 6.1 — Exam Monitoring
+
+- Confirm 25 ExamMonitoringTest cases pass on SQLite/MySQL.
+- Confirm 680 cumulative PHPUnit tests per DB and 23 JavaScript mock tests.
+- Verify 8 staff GET routes, Blade/Vite, unchanged scheduler and read-only audit.
+- Verify access isolation, full roster counts, multi-exam status, due and historical block, privacy, polling and no exam table mutation.
+- Manual QA M01–M25: PENDING unless actually executed and evidence recorded.
+- Outstanding manual QA 3.6, 4.1–4.6, 5.1–5.8, 6.1, browser/network/concurrency/load/deployment/backup/retention before production.
