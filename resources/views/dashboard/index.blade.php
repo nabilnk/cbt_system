@@ -44,17 +44,17 @@
         <!-- Welcome Card -->
 
         <section class="relative overflow-hidden rounded-2xl
-                                               bg-gradient-to-br from-slate-900
-                                               via-indigo-950 to-indigo-800
-                                               p-7 text-white sm:p-9">
+                                                   bg-gradient-to-br from-slate-900
+                                                   via-indigo-950 to-indigo-800
+                                                   p-7 text-white sm:p-9">
 
             <div class="pointer-events-none absolute
-                                                   -right-16 -top-20 h-64 w-64
-                                                   rounded-full bg-indigo-400/10"></div>
+                                                       -right-16 -top-20 h-64 w-64
+                                                       rounded-full bg-indigo-400/10"></div>
 
             <div class="pointer-events-none absolute
-                                                   -bottom-28 right-24 h-60 w-60
-                                                   rounded-full bg-violet-400/10"></div>
+                                                       -bottom-28 right-24 h-60 w-60
+                                                       rounded-full bg-violet-400/10"></div>
 
             <div class="relative z-10">
 
@@ -93,7 +93,7 @@
                 </h2>
 
                 <p class="mt-3 max-w-xl text-sm leading-relaxed
-                                                      text-indigo-100">
+                                                          text-indigo-100">
 
                     @if ($user->isStudent())
 
@@ -673,25 +673,33 @@
                 </x-ui.card>
             @endif
 
-            <div class="grid gap-5 xl:grid-cols-2">
+            @if ($user->isAdmin() && request()->routeIs('admin.dashboard'))
 
-                <x-ui.card title="Ringkasan Ujian">
+                @include('admin.partials.dashboard-analytics')
 
-                    <x-ui.empty-state title="Belum ada informasi ujian"
-                        description="Statistik dan aktivitas ujian akan tersedia setelah modul ujian diimplementasikan."
-                        icon="chart" />
+            @else
 
-                </x-ui.card>
+                <div class="grid gap-5 xl:grid-cols-2">
 
-                <x-ui.card title="Aktivitas Sesi">
+                    <x-ui.card title="Ringkasan Ujian">
 
-                    <x-ui.empty-state title="Belum ada sesi aktif"
-                        description="Informasi peserta dan sesi ujian akan ditampilkan melalui modul monitoring."
-                        icon="monitor" />
+                        <x-ui.empty-state title="Belum ada informasi ujian"
+                            description="Statistik dan aktivitas ujian akan tersedia setelah modul ujian diimplementasikan."
+                            icon="chart" />
 
-                </x-ui.card>
+                    </x-ui.card>
 
-            </div>
+                    <x-ui.card title="Aktivitas Sesi">
+
+                        <x-ui.empty-state title="Belum ada sesi aktif"
+                            description="Informasi peserta dan sesi ujian akan ditampilkan melalui modul monitoring."
+                            icon="monitor" />
+
+                    </x-ui.card>
+
+                </div>
+
+            @endif
 
         @endif
 
