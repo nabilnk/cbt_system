@@ -15,12 +15,14 @@ use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 use Tests\Support\ExamAnswerEvaluationCases;
 use Tests\Support\EssayGradingCases;
+use Tests\Support\RegularScoringCases;
 
 class ExamSubmissionTest extends TestCase
 {
     use RefreshDatabase;
     use ExamAnswerEvaluationCases;
     use EssayGradingCases;
+    use RegularScoringCases;
     private School $school;
     private User $admin;
     private User $teacher;

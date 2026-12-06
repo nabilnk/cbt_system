@@ -1009,3 +1009,7 @@ Use staff read-only polling rather than new WebSocket infrastructure. Keep 15s c
 ## Batch 6.4 — Manual essay grading
 
 Reuse pinned rubric and existing credit service. Grade after the session ends. Authorize administrators within their school and teachers by active subject/year/semester/historical roster class assignment. Keep automatic evaluation status separate from manual completion. Use append-only application-level revision ledger with optimistic revision checks and atomic projection updates. No grade publication or scoring mode change. Policy choices require client confirmation before acceptance.
+
+## Batch 6.5 — Regular scoring and calculation revisions
+
+Use pinned configuration and validated evaluated credits. Regular-v1 supports equal, type-total and relative individual weights with exact integer aggregation and final half-up rounding. Use a separate append-only calculation ledger and scheduled worker. Regrade creates a new revision; unchanged input is idempotent. No mutation of attempts, evaluation, grading, or publication. Keep response-based methods separate and pending validation. Score scale and rounding require client acceptance.

@@ -543,3 +543,8 @@ Automated test coverage:
 
 Results confirmed by the developer.
 Manual QA will be executed during the final QA phase.
+## Batch 6.5 — Regular Scoring
+
+Target 31 new tests (12 pure unit + 19 feature), 779 cumulative PHP tests per DB and 28 JS. Coverage: three modes, exact rounding and maximum question count, invalid config/credits/weights, all six types, blank and partial credit, manual grading and regrade, scheduler, auto-submission, historical and response-based exclusion, school isolation, idempotency, rollback, corrupt ledger/projection rejection, original row preservation and student privacy.
+
+Actual results: [record SQLite/MySQL targeted/full counts, assertions, exit codes, JS and build]. Manual QA, multi-process concurrency and load remain PENDING. No production acceptance claim.

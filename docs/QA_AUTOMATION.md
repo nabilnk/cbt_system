@@ -154,3 +154,5 @@ dan perangkat, isolasi tenant, privasi, continuity ujian, finalizer/scheduler,
 uji beban dan concurrency sesuai target proyek, serta backup/restore dan
 retensi bukti. Dokumentasikan persetujuan atas risiko tersisa. Hasil PASS pada
 regresi otomatis atau konfigurasi QA belum merupakan persetujuan rilis.
+
+Batch 6.5 regular scoring QA: verify all three weight modes, complete manual grading prerequisite, same-second regrade and freshness, scheduler ordering/retry, idempotency, school isolation and private result handling. PHPUnit covers deterministic fixtures; real browser, multi-process concurrency and load remain PENDING. Do not expose ledger contents in QA evidence containing real participant data.

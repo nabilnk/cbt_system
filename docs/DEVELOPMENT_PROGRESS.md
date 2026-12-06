@@ -363,6 +363,23 @@ Automated test results confirmed by the developer.
 
 Next: Batch 6.5 — Regular Scoring Engine.
 
+## Batch 6.5 — Regular Scoring Engine
+
+- [x] Strategy interface and three regular weight modes
+- [x] Pinned snapshot, partial credit and manual essay integration
+- [x] Exact aggregation and validation
+- [x] Calculation revision ledger, idempotency and regrade recalculation
+- [x] Scheduler, scoped internal CLI and transaction protection
+- [x] Database migration and documentation
+- SQLite targeted: [actual count / exit code]
+- MySQL targeted: [actual count / exit code]
+- SQLite full: [actual count / assertions / exit code]
+- MySQL full: [actual count / assertions / exit code]
+- JavaScript: [actual count / exit code]
+- Frontend build: [actual result]
+- Manual QA, real concurrency and production load: PENDING
+- Next: Batch 6.6 — Scoring Cohort & Cross-Session Aggregation.
+
 ## Known Issues
 
 None recorded yet.

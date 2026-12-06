@@ -357,3 +357,20 @@ Sumber cakupan batch. [TESTING_CHECKLIST.md](TESTING_CHECKLIST.md), [MONITORING_
 | QA-6.2-05 | 6.2 | Perpanjangan waktu | Admin/Pengawas/Siswa | Attempt aktif eligible dan waktu sesi tersedia | Uji perpanjangan sah, batas per aksi, kumulatif dan jadwal berikutnya | Kebijakan 1–15 menit per aksi, total 30, serta alokasi ujian berikutnya dipatuhi | Playwright MCP + PHPUnit/Node atau audit read-only sesuai lapisan | Parsial | Snapshot UI atau keluaran/assertion yang membuktikan efek server | PENDING |
 | QA-6.2-06 | 6.2 | Deadline dan finalizer | Admin/Pengawas/Worker QA | Fixture sebelum/sesudah deadline dan konfigurasi blocking | Perpanjang yang eligible, coba pada attempt expired, lalu jalankan finalizer QA | Deadline efektif dipakai, tidak ada resurrection, revisi jawaban dan mode submit tetap | Playwright MCP + PHPUnit/Node atau audit read-only sesuai lapisan | Parsial | Snapshot UI atau keluaran/assertion yang membuktikan efek server | PENDING |
 | QA-6.2-07 | 6.2 | Metadata dan audit | Admin/Pengawas | Aksi yang sah pada peserta sintetis | Buka audit dan metadata monitoring setelah aksi | Audit mencatat tindakan berwenang, metadata bebas token dan isi jawaban | Playwright MCP + PHPUnit/Node atau audit read-only sesuai lapisan | Parsial | Snapshot UI atau keluaran/assertion yang membuktikan efek server | PENDING |
+
+## Additional pending scenarios — Batch 6.4 and 6.5
+
+| ID | Scenario | Status |
+| --- | --- | --- |
+| B64-QA-01 | Staff grading queue, filters, pagination, completion | PENDING |
+| B64-QA-02 | Assignment revocation, cross-class/school, student and private media denial | PENDING |
+| B64-QA-03 | Rich content, long answers, escaping, dark mode and accessibility | PENDING |
+| B64-QA-04 | Multi-criterion rubric, blank answer, regrade reason and stale two-tab form | PENDING |
+| B64-QA-05 | Session end policy, evaluation prerequisite, practice and historical exclusion | PENDING |
+| B64-QA-06 | Actual concurrent grading, audit and client policy acceptance | PENDING |
+| B65-QA-01 | Configure each regular weight mode through existing admin UI and verify synthetic calculations | PENDING |
+| B65-QA-02 | Submit/auto-submit, evaluator, essay grading and score worker end-to-end | PENDING |
+| B65-QA-03 | Regrade during scoring, two workers, same-second revisions and retry after failure | PENDING |
+| B65-QA-04 | No score/ledger leakage to student, unauthorized staff or other school | PENDING |
+| B65-QA-05 | Verify score freshness before future publication and audit history integrity | PENDING |
+| B65-QA-06 | Load, scheduler throughput, recovery, retention and client scale/rounding acceptance | PENDING |

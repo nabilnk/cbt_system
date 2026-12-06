@@ -463,3 +463,7 @@ No migration/table/column added. Monitoring aggregates persisted answer presence
 ## Batch 6.2 — Connection Monitoring & Supervisor Actions
 
 exam_attempts.extra_minutes default 0. exam_attempt_heartbeats unique attempt, tenant FK, internal binding_hash and seen_at. exam_time_extensions scoped actor/attempt FKs, minutes, cumulative total, before/after deadlines, UTC occurrence, reason; unique attempt/total. Ledger is append-only by application service.
+
+## exam_regular_scores (Batch 6.5)
+
+Internal regular calculation revisions: id, school_id, exam_attempt_id, revision (unsigned integer), algorithm (varchar 32), score decimal(5,2), input_hash char(64), input_snapshot JSON, essay_grade_watermark unsigned bigint, calculated_at UTC datetime. Unique (exam_attempt_id, revision), index (school_id, exam_attempt_id, essay_grade_watermark), composite FK (school_id, exam_attempt_id) to exam_attempts(school_id,id) with restricted delete. Append-only through service; no raw answers. Historical scores are not published results.

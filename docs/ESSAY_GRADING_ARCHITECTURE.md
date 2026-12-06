@@ -19,3 +19,5 @@ Staff-only routes use existing auth, school context, active account, role, no-ca
 ## Deferred
 
 Full browser QA, actual multi-process concurrency, scale/load, complete history integrity audit, and policy confirmation with the client remain pending. Regular scoring and later result publication are separate batches.
+
+Batch 6.5 consumes the latest valid essay ledger revision. Regrade is detected by its new ledger ID, including changes within the same second. Prior regular calculation rows remain historical until a fresh revision is calculated. No score publication is performed by grading.

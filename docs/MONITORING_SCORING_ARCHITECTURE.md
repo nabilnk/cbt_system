@@ -7,3 +7,5 @@ The monitoring service is scoped to the scheduled session roster and school. Adm
 ## Batch 6.2 — Connection Monitoring & Supervisor Actions
 
 Heartbeat every 20s best effort, stale after 75s; signal only, no automatic penalty. Latest heartbeat binding must equal current grant. Staff monitoring remains scoped, metadata-only. Admin/assigned supervisor may manually block and extend active main within policy; existing unblock retained.
+
+Batch 6.5 adds internal regular score calculation from completed evaluation and manual essay grading. See REGULAR_SCORING_ARCHITECTURE.md. No change to monitoring or student-visible result publication.
