@@ -407,3 +407,6 @@ See [Phase 6 QA handoff](PHASE_6_QA_HANDOFF.md) for P6-01 through P6-24. All une
 - Full SQLite/MySQL regression, JS, build, browser QA, concurrency and load: PENDING unless executed and recorded.
 
 - Batch 7.4: execute R74-01–R74-18 in PHASE_6_QA_HANDOFF.md; verify print, security, concurrency and client card format. PENDING.
+
+## Batch 7.7
+- PENDING: R77-01–R77-18 in PHASE_6_QA_HANDOFF.md; consolidate and execute in Phase 8.

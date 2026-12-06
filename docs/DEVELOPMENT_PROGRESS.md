@@ -444,6 +444,13 @@ Implementation completed; official result and descriptive analysis XLSX export r
 - Lightweight checks: record actual terminal results here.
 - Full QA, security, regression and UAT: PENDING Phase 8.
 
+## Batch 7.7 — UI/UX Refinement
+- Unified Admin report and analysis views with existing staff layout.
+- Preserved report scope, pagination, export and existing services.
+- Removed obsolete teacher dashboard placeholders without duplicate navigation.
+- Full visual, accessibility, runtime and regression QA remains PENDING for Phase 8.
+- Named report selectors and full UI audit remain follow-up items.
+
 ## Known Issues
 
 None recorded yet.

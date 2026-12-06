@@ -188,3 +188,27 @@ All cases PENDING until actual evidence is recorded.
 | R76-14 | Responsive and dark mode | Readable and accessible |
 | R76-15 | Per-exam rules and historical data | Unchanged |
 | R76-16 | Private caching and secret exposure | Existing private middleware; no secrets in hub |
+
+## Batch 7.7 — UI/UX Refinement
+All cases PENDING until actual evidence is recorded.
+
+| ID | Scenario | Expected | Status |
+|---|---|---|---|
+| R77-01 | Admin report staff layout | Sidebar, title, branding and content render | PENDING |
+| R77-02 | Analysis staff layout | All advanced metrics visible | PENDING |
+| R77-03 | Dark mode | Readable inputs, tables, feedback and links | PENDING |
+| R77-04 | Mobile 360px and desktop | No page overflow; wide table scrolls | PENDING |
+| R77-05 | Keyboard navigation | Visible focus, table region scrollable | PENDING |
+| R77-06 | Invalid scope | Validation feedback, no sensitive data | PENDING |
+| R77-07 | Empty or stale report | Clear unavailable state, no export link | PENDING |
+| R77-08 | Report pagination | Scope preserved, correct numbering | PENDING |
+| R77-09 | Excel links | Correct scope, all rows, no page filter | PENDING |
+| R77-10 | Cross-report navigation | Scope preserved | PENDING |
+| R77-11 | Undefined correlation | Dash, not zero | PENDING |
+| R77-12 | Teacher dashboard | No obsolete placeholders; existing links work | PENDING |
+| R77-13 | Student dashboard and exam | No regression, timer and autosave intact | PENDING |
+| R77-14 | Admin dashboard | Settings and analytics unchanged | PENDING |
+| R77-15 | Unauthorized access | Existing role and tenant protection intact | PENDING |
+| R77-16 | Client UI copy audit | No internal scoring implementation details | PENDING |
+| R77-17 | Full role visual audit | All forms, tables, print, login and error states | PENDING |
+| R77-18 | Accessibility audit | Contrast, labels, focus, zoom and screen reader | PENDING |
