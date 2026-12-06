@@ -9,3 +9,7 @@ The monitoring service is scoped to the scheduled session roster and school. Adm
 Heartbeat every 20s best effort, stale after 75s; signal only, no automatic penalty. Latest heartbeat binding must equal current grant. Staff monitoring remains scoped, metadata-only. Admin/assigned supervisor may manually block and extend active main within policy; existing unblock retained.
 
 Batch 6.5 adds internal regular score calculation from completed evaluation and manual essay grading. See REGULAR_SCORING_ARCHITECTURE.md. No change to monitoring or student-visible result publication.
+
+## Batch 6.10 — Result Publication
+
+Admin-scoped explicit first publication of regular-v1 only. READY cross-session cohort, pinned version, current validated regular ledger, expected fingerprint, school-first lock, atomic immutable publication and result rows. No ERBS/IRT publication or fallback. Student reads own published score only when show_result permits and current cohort/ledger still matches. No automatic publication, no overwrite. Stale results withheld pending review. Revision/withdrawal workflow deferred to 6.11. Full-cohort read cost, concurrency, UI integration, client policy approval and final browser QA remain pending until verified.

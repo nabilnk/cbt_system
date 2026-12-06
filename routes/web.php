@@ -750,3 +750,10 @@ Route::middleware([
             });
         });
 });
+
+\Illuminate\Support\Facades\Route::middleware(['auth'])->group(function () {
+    \Illuminate\Support\Facades\Route::get('/admin/result-publication',[\App\Http\Controllers\ResultPublicationController::class,'form'])->name('results.publication.form');
+    \Illuminate\Support\Facades\Route::post('/admin/result-publication/preview',[\App\Http\Controllers\ResultPublicationController::class,'preview'])->name('results.publication.preview');
+    \Illuminate\Support\Facades\Route::post('/admin/result-publication/publish',[\App\Http\Controllers\ResultPublicationController::class,'publish'])->name('results.publication.publish');
+    \Illuminate\Support\Facades\Route::get('/student/results/{attempt}',[\App\Http\Controllers\ResultPublicationController::class,'student'])->whereNumber('attempt')->name('results.student.show');
+});
