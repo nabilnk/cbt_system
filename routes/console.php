@@ -9,3 +9,7 @@ Artisan::command('inspire', function () {
 
 \Illuminate\Support\Facades\Schedule::command('cbt:finalize-exams')
     ->everyMinute()->withoutOverlapping(10);
+
+\Illuminate\Support\Facades\Schedule::command('cbt:evaluate-exams')
+    ->everyMinute()
+    ->withoutOverlapping(10);

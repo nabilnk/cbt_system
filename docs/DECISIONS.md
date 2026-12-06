@@ -992,3 +992,16 @@ Use staff read-only polling rather than new WebSocket infrastructure. Keep 15s c
 ## Batch 6.2 — Connection Monitoring & Supervisor Actions
 
 20s heartbeat, 75s stale, 10s timeout; no false offline/cheating classification. Manual block keeps count. Extension 1–15 min per action, cumulative 30, no after-deadline resurrection or consuming later exam allocation. Both Admin and scheduled supervisor can act; no automatic compensation. Load/browser QA required.
+
+## Batch 6.3 — Answer Evaluation Engine
+
+- Reuse existing credit algorithms.
+- Separate submission and evaluation transactions.
+- Store evaluation results on existing attempt question rows.
+- Use decimal(12,10) normalized credit.
+- Keep essays pending manual grading.
+- Exclude historical terminal attempts from automatic backfill.
+- Require explicit targeted retry for failed evaluation.
+- Preserve student-facing payloads.
+- Maintain school-first locking.
+- Defer final scoring and result publication.

@@ -51,15 +51,35 @@ class ExamSubmissionService
         return $row;
     }
 
-    private function finalizeMain(ExamAttempt $a, bool $automatic): void
-    {
+    private function finalizeMain(
+        ExamAttempt $a,
+        bool $automatic
+    ): void {
         $this->mainQuestions->snapshot($a);
+
         $now = now('UTC')->startOfSecond();
-        $automatic = $automatic || $now >= $a->main_deadline_at;
-        $a->status = $automatic ? ExamAttempt::AUTO_SUBMITTED : ExamAttempt::SUBMITTED;
-        $a->submitted_at = $automatic ? $a->main_deadline_at : $now;
+
+        $automatic = $automatic
+            || $now >= $a->main_deadline_at;
+
+        $a->status = $automatic
+            ? ExamAttempt::AUTO_SUBMITTED
+            : ExamAttempt::SUBMITTED;
+
+        $a->submitted_at = $automatic
+            ? $a->main_deadline_at
+            : $now;
+
         $a->main_revision++;
-        // Preserve answers, flags, positions, receipts, security history and blocked_at.
+
+        $a->evaluation_status =
+            ExamAttempt::EVALUATION_PENDING;
+
+        $a->evaluated_at = null;
+        $a->evaluation_error_code = null;
+
+        // Preserve answers, flags, positions, receipts,
+        // security history and blocked_at.
         $a->save();
     }
 

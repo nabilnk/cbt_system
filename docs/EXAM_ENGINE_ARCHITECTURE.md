@@ -34,3 +34,14 @@ Read-only monitoring derives state from the existing scheduled roster, pinned ve
 ## Batch 6.2 — Connection Monitoring & Supervisor Actions
 
 Main clock = pinned duration + audited extension minutes. Extension keeps answer revision; minimum elapsed unchanged; blocking mode stays blocking. Finalizer uses effective deadline. Staff mutation uses existing school lock. Manual block creates non-counted security event; unblock and recovery preserve answers. Client refreshes deadline via heartbeat, uncertain submit requires status check.
+
+## Answer Evaluation Integration
+
+Main submission marks evaluation pending.
+
+A separate scheduled worker evaluates the pinned
+main question snapshot using existing credit services.
+
+Evaluation does not block student progression.
+
+See ANSWER_EVALUATION_ARCHITECTURE.md for details.
