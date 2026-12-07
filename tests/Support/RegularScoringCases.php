@@ -35,14 +35,18 @@ trait RegularScoringCases
         return number_format((float) $this->regularRows($a)->reorder('revision', 'desc')->first()->score, 2, '.', '');
     }
 
-    private function regularConfigure(string $mode, ?array $weights = null): void
+    private function regularConfigure(string $mode, ?array $weights = null, bool $showResult = false): void
     {
         $data = $this->ref($this->package) + [
-            'class_ids' => [$this->classId], 'duration_minutes' => 90,
-            'submit_mode' => 'flexible', 'navigation_mode' => 'free',
+            'class_ids' => [$this->classId],
+            'duration_minutes' => 90,
+            'submit_mode' => 'flexible',
+            'navigation_mode' => 'free',
             'scoring_mode' => $mode === 'response_based' ? 'response_based' : 'regular',
-            'shuffle_questions' => '0', 'shuffle_answers' => '1',
-            'show_result' => '0', 'violation_tolerance' => 2,
+            'shuffle_questions' => '0',
+            'shuffle_answers' => '1',
+            'show_result' => $showResult ? '1' : '0',
+            'violation_tolerance' => 2,
         ];
         if ($mode !== 'response_based') {
             $data['weight_mode'] = $mode;
@@ -53,17 +57,20 @@ trait RegularScoringCases
         $this->package = $this->config->save($this->admin, $this->package->id, $data);
     }
 
-    private function regularReady(array $types = ['single_choice'], array $answers = ['item_01'], string $mode = 'equal', ?array $weights = null, ?array $points = null, bool $evaluate = true): array
+    private function regularReady(array $types = ['single_choice'], array $answers = ['item_01'], string $mode = 'equal', ?array $weights = null, ?array $points = null, bool $evaluate = true, bool $showResult = false): arrayrray
     {
-        $this->regularConfigure($mode, $weights);
+        $this->regularConfigure($mode, $weights, $showResult);
         $ids = $this->mainTypes($types);
         if ($points !== null) {
             $items = [];
             foreach ($ids as $i => $id) {
                 $items[] = ['version_id' => (string) $id, 'weight_points' => $points[$i]];
             }
-            $this->package = app(ExamQuestionService::class)->save($this->admin, $this->package->id,
-                $this->ref($this->package) + ['selection' => json_encode($items, JSON_THROW_ON_ERROR)]);
+            $this->package = app(ExamQuestionService::class)->save(
+                $this->admin,
+                $this->package->id,
+                $this->ref($this->package) + ['selection' => json_encode($items, JSON_THROW_ON_ERROR)]
+            );
         }
         [$s, $a] = $this->main();
         foreach ($answers as $i => $answer) {
@@ -87,8 +94,12 @@ trait RegularScoringCases
 
     public function test_regular_scoring_by_type_uses_published_configuration(): void
     {
-        [$s, $a] = $this->regularReady(['single_choice', 'single_choice', 'short_answer'], ['item_01', 'item_02', 'EMPAT'],
-            'by_type', ['single_choice' => 60, 'short_answer' => 40]);
+        [$s, $a] = $this->regularReady(
+            ['single_choice', 'single_choice', 'short_answer'],
+            ['item_01', 'item_02', 'EMPAT'],
+            'by_type',
+            ['single_choice' => 60, 'short_answer' => 40]
+        );
         $this->assertSame('created', $this->regularCalculate($a));
         $this->assertSame('70.00', $this->regularScore($a));
     }
@@ -148,12 +159,12 @@ trait RegularScoringCases
     {
         [$s, $a] = $this->regularReady();
         $before = $a->fresh()->getRawOriginal();
-        $questions = $this->snapshot($a)->map(fn ($q) => $q->getRawOriginal())->all();
+        $questions = $this->snapshot($a)->map(fn($q) => $q->getRawOriginal())->all();
         $practice = DB::table('exam_practice_answers')->where('exam_attempt_id', $a->id)->orderBy('id')->get();
         $this->assertSame('created', $this->regularCalculate($a));
         $this->assertSame('unchanged', $this->regularCalculate($a));
         $this->assertSame($before, $a->fresh()->getRawOriginal());
-        $this->assertSame($questions, $this->snapshot($a)->map(fn ($q) => $q->getRawOriginal())->all());
+        $this->assertSame($questions, $this->snapshot($a)->map(fn($q) => $q->getRawOriginal())->all());
         $this->assertEquals($practice, DB::table('exam_practice_answers')->where('exam_attempt_id', $a->id)->orderBy('id')->get());
         $this->assertDatabaseCount('exam_regular_scores', 1);
     }
@@ -228,8 +239,12 @@ trait RegularScoringCases
     public function test_regular_scoring_all_six_types_after_manual_grading(): void
     {
         [$s, $a] = $this->regularReady(['single_choice', 'multiple_choice', 'categorical', 'matching', 'short_answer', 'essay'], [
-            'item_01', ['item_01'], ['item_01' => 'target_01'],
-            ['item_01' => 'target_01', 'item_02' => 'target_02'], 'EMPAT', 'Jawaban sintetis.',
+            'item_01',
+            ['item_01'],
+            ['item_01' => 'target_01'],
+            ['item_01' => 'target_01', 'item_02' => 'target_02'],
+            'EMPAT',
+            'Jawaban sintetis.',
         ]);
         $this->assertSame('waiting', $this->regularCalculate($a));
         $this->travelTo($s->ends_at->addSecond());

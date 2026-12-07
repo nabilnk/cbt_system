@@ -27,6 +27,7 @@
         @if($record['complete'])
             <x-ui.card title="Seluruh Ujian Selesai">
                 <p>Seluruh ujian dalam sesi ini telah dikumpulkan. Terima kasih telah mengikuti ujian.</p>
+                <a class="cbt-button cbt-button-primary mt-3" href="{{ route('results.student.index') }}">Hasil Ujian</a>
             </x-ui.card>
         @elseif($record['current']['due'])
             <x-ui.card title="Waktu Ujian Berakhir">

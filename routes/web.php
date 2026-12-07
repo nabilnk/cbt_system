@@ -774,6 +774,7 @@ Route::middleware([
         \Illuminate\Support\Facades\Route::get('/admin/answer-analysis/excel', [\App\Http\Controllers\ReportExcelExportController::class, 'analysis'])->middleware('throttle:10,1')->name('results.analysis.excel');
     });
     \Illuminate\Support\Facades\Route::middleware('role:student')->group(function () {
+        \Illuminate\Support\Facades\Route::get('/siswa/hasil-ujian', \App\Http\Controllers\Student\StudentResultIndexController::class)->name('results.student.index');
         \Illuminate\Support\Facades\Route::get('/student/results/{attempt}', [\App\Http\Controllers\ResultPublicationController::class, 'student'])->whereNumber('attempt')->name('results.student.show');
     });
 });

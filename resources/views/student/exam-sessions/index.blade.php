@@ -10,6 +10,7 @@
             </div>
             <div class="flex flex-wrap gap-2">
                 <a class="cbt-button cbt-button-primary" href="{{ route('student.exam-cards.index') }}">Kartu Peserta</a>
+                <a class="cbt-button cbt-button-secondary" href="{{ route('results.student.index') }}">Hasil Ujian</a>
                 <a class="cbt-button cbt-button-secondary" href="{{ route('student.dashboard') }}">Dashboard</a>
             </div>
         </div>
@@ -27,8 +28,7 @@
                                 <h2 class="font-semibold">{{ $record['name'] }}</h2>
                                 <p class="text-sm">{{ $record['starts_at'] }} – {{ $record['ends_at'] }}</p>
                                 <p class="cbt-muted text-xs">{{ $record['timezone'] }}</p>
-                                <x-ui.badge
-                                    :variant="$record['state'] === 'open' ? 'success' : 'neutral'">{{ ['upcoming' => 'Belum mulai', 'open' => 'Sedang berlangsung', 'ended' => 'Berakhir'][$record['state']] }}</x-ui.badge>
+                                <x-ui.badge :variant="$record['state'] === 'open' ? 'success' : 'neutral'">{{ ['upcoming' => 'Belum mulai', 'open' => 'Sedang berlangsung', 'ended' => 'Berakhir'][$record['state']] }}</x-ui.badge>
                             </div>
                             <a href="{{ route('student.exam-sessions.show', $record['id']) }}"
                                 class="cbt-button cbt-button-primary">Lihat Sesi</a>

@@ -71,30 +71,30 @@ trait ResultPublicationCases
         config(['cbt.school_code' => $other->code]);
         $this->actingAs($admin)->postJson(route('results.publication.preview'), $this->publicationScope($a))->assertNotFound();
         config(['cbt.school_code' => $this->school->code]);
-        $this->assertDatabaseCount('exam_result_publications',0);
+        $this->assertDatabaseCount('exam_result_publications', 0);
     }
 
     public function test_publication_interface_uses_scoped_named_options(): void
     {
-        [$s,$a] = $this->regularReady();
+        [$s, $a] = $this->regularReady();
         $scope = $this->publicationScope($a);
-        $response = $this->actingAs($this->admin)->get(route('results.publication.form',$scope));
+        $response = $this->actingAs($this->admin)->get(route('results.publication.form', $scope));
         $response->assertOk()->assertViewIs('results.publication')
             ->assertSee('Pilih ujian')->assertSee('Periksa kesiapan')->assertDontSee('ID Periode');
-        $this->assertTrue(collect($response->viewData('options'))->contains(fn ($r) =>
-            (int)$r['period']===(int)$scope['period'] && (int)$r['package']===(int)$scope['package'] && (int)$r['version']===(int)$scope['version']));
+        $this->assertTrue(collect($response->viewData('options'))->contains(fn($r) =>
+            (int) $r['period'] === (int) $scope['period'] && (int) $r['package'] === (int) $scope['package'] && (int) $r['version'] === (int) $scope['version']));
         $other = School::factory()->create();
         $admin = User::factory()->for($other)->admin()->create();
-        $this->actingAs($admin)->getJson(route('results.publication.form',$scope))->assertForbidden();
+        $this->actingAs($admin)->getJson(route('results.publication.form', $scope))->assertForbidden();
         config(['cbt.school_code' => $other->code]);
-        $foreign = $this->actingAs($admin)->get(route('results.publication.form',$scope));
+        $foreign = $this->actingAs($admin)->get(route('results.publication.form', $scope));
         $foreign->assertOk()->assertDontSee('Periksa kesiapan');
         $this->assertSame([], $foreign->viewData('options'));
         config(['cbt.school_code' => $this->school->code]);
         $this->actingAs($this->teacher)->get(route('results.publication.form'))->assertForbidden();
         $this->actingAs($this->student)->get(route('results.publication.form'))->assertForbidden();
     }
- 
+
     public function test_publication_hardening_route_roles_and_cache(): void
     {
         foreach (['results.publication.form', 'results.report', 'results.analysis'] as $name) {
@@ -121,5 +121,47 @@ trait ResultPublicationCases
             $this->assertSame(403, $e->getStatusCode());
         }
         $this->assertDatabaseCount('exam_result_publications', 0);
+    }
+
+    public function test_student_result_portal_visible_only_after_publication(): void
+    {
+        [$s, $a] = $this->regularReady(showResult: true);
+        $this->actingAs($this->student)->get(route('results.student.index'))
+            ->assertOk()->assertSee('Hasil belum tersedia')
+            ->assertDontSee(route('results.student.show', $a->id));
+        $this->get(route('results.student.show', $a->id))->assertNotFound();
+        $this->travelTo($s->ends_at);
+        $this->regularCalculate($a);
+        $service = app(ResultPublicationService::class);
+        $scope = $this->publicationScope($a);
+        $preview = $service->preview($this->admin, ...$scope);
+        $service->publish($this->admin, ...array_values($scope + ['fingerprint' => $preview['fingerprint']]));
+        $response = $this->actingAs($this->student)->get(route('results.student.index'));
+        $response->assertOk()->assertSee(route('results.student.show', $a->id));
+        $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+        $this->assertStringContainsString('private', $response->headers->get('Cache-Control'));
+        $this->get(route('results.student.show', $a->id))->assertOk()->assertSee('100.00');
+        $other = $this->studentIn($this->classId);
+        $this->actingAs($other)->get(route('results.student.index'))->assertOk()
+            ->assertDontSee(route('results.student.show', $a->id));
+        $this->get(route('results.student.show', $a->id))->assertNotFound();
+        $this->actingAs($this->admin)->getJson(route('results.student.index'))->assertForbidden();
+        $this->actingAs($this->teacher)->getJson(route('results.student.index'))->assertForbidden();
+        $this->assertDatabaseCount('exam_result_publications', 1);
+        $this->assertDatabaseCount('exam_published_results', 1);
+    }
+
+    public function test_student_result_portal_respects_hidden_result(): void
+    {
+        [$s, $a] = $this->regularReady();
+        $this->travelTo($s->ends_at);
+        $this->regularCalculate($a);
+        $service = app(ResultPublicationService::class);
+        $scope = $this->publicationScope($a);
+        $preview = $service->preview($this->admin, ...$scope);
+        $service->publish($this->admin, ...array_values($scope + ['fingerprint' => $preview['fingerprint']]));
+        $this->actingAs($this->student)->get(route('results.student.index'))->assertOk()
+            ->assertDontSee(route('results.student.show', $a->id));
+        $this->get(route('results.student.show', $a->id))->assertNotFound();
     }
 }
