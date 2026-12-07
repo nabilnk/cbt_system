@@ -59,8 +59,9 @@ final class ResultPublicationService
     public function preview(User $actor, int $period, int $package, int $version): array
     {
         $school = $this->access->requireRole($actor, 'admin');
-        return DB::transaction(function () use ($school, $period, $package, $version) {
+        return DB::transaction(function () use ($actor, $school, $period, $package, $version) {
             School::query()->lockForUpdate()->findOrFail($school);
+            $this->access->requireFreshRole($actor, $school, 'admin', true);
             $c = $this->candidate($school, $period, $package, $version, false);
             $latest = $this->latest($school, $version, (int) $c['key']['planned_revision']);
             return [
@@ -77,8 +78,7 @@ final class ResultPublicationService
         $school = $this->access->requireRole($actor, 'admin');
         return DB::transaction(function () use ($actor, $school, $period, $package, $version, $expected, $previous, $reason) {
             School::query()->lockForUpdate()->findOrFail($school);
-            $fresh = User::query()->where('school_id', $school)->findOrFail($actor->id);
-            $this->access->requireRole($fresh, 'admin');
+            $fresh = $this->access->requireFreshRole($actor, $school, 'admin', true);
             $c = $this->candidate($school, $period, $package, $version, true);
             $this->requireReady(hash_equals($c['fingerprint'], $expected));
             $revision = $c['key']['planned_revision'];
@@ -125,7 +125,7 @@ final class ResultPublicationService
         $school = $this->access->requireRole($actor, 'admin');
         return DB::transaction(function () use ($actor, $school, $period, $package, $version) {
             School::query()->lockForUpdate()->findOrFail($school);
-            $this->access->requireRole(User::query()->where('school_id', $school)->findOrFail($actor->id), 'admin');
+            $this->access->requireFreshRole($actor, $school, 'admin', true);
             $r = $this->cohorts->inspect($school, $period, $package, $version);
             $this->requireReady($r['status'] === ScoringCohortService::READY && $r['manifest']['scoring_mode'] === 'regular');
             $counts = ['created' => 0, 'unchanged' => 0];
@@ -147,8 +147,7 @@ final class ResultPublicationService
         $school = $this->access->requireRole($actor, 'admin');
         return DB::transaction(function () use ($actor, $school, $period, $package, $version) {
             School::query()->lockForUpdate()->findOrFail($school);
-            $fresh = User::query()->where('school_id', $school)->findOrFail($actor->id);
-            $this->access->requireRole($fresh, 'admin');
+            $fresh = $this->access->requireFreshRole($actor, $school, 'admin', true);
             $c = $this->candidate($school, $period, $package, $version, false);
             $p = $this->latest($school, $version, (int) $c['key']['planned_revision']);
             $this->requireReady($p && (int) $p->exam_period_id === $period
@@ -182,8 +181,9 @@ final class ResultPublicationService
     public function history(User $actor, int $period, int $package, int $version): array
     {
         $school = $this->access->requireRole($actor, 'admin');
-        return DB::transaction(function () use ($school, $period, $package, $version) {
+        return DB::transaction(function () use ($actor, $school, $period, $package, $version) {
             School::query()->lockForUpdate()->findOrFail($school);
+            $this->access->requireFreshRole($actor, $school, 'admin', true);
             $r = $this->cohorts->inspect($school, $period, $package, $version);
             $rows = DB::table('exam_result_publications')->where('school_id', $school)
                 ->where('exam_period_id', $period)->where('exam_package_id', $package)
@@ -206,6 +206,7 @@ final class ResultPublicationService
         $school = $this->access->requireRole($actor, 'student');
         return DB::transaction(function () use ($actor, $school, $attempt) {
             School::query()->lockForUpdate()->findOrFail($school);
+            $this->access->requireFreshRole($actor, $school, 'student', true);
             $row = DB::table('exam_published_results')->where('school_id', $school)
                 ->where('student_id', $actor->id)->where('exam_attempt_id', $attempt)->orderByDesc('publication_id')->first();
             abort_unless($row, 404);

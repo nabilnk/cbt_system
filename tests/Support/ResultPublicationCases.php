@@ -67,7 +67,10 @@ trait ResultPublicationCases
         $this->actingAs($this->student)->get(route('results.student.show', $a->id))->assertNotFound();
         $other = School::factory()->create();
         $admin = User::factory()->for($other)->admin()->create();
+        $this->actingAs($admin)->postJson(route('results.publication.preview'), $this->publicationScope($a))->assertForbidden();
+        config(['cbt.school_code' => $other->code]);
         $this->actingAs($admin)->postJson(route('results.publication.preview'), $this->publicationScope($a))->assertNotFound();
+        config(['cbt.school_code' => $this->school->code]);
         $this->assertDatabaseCount('exam_result_publications',0);
     }
 
@@ -82,10 +85,41 @@ trait ResultPublicationCases
             (int)$r['period']===(int)$scope['period'] && (int)$r['package']===(int)$scope['package'] && (int)$r['version']===(int)$scope['version']));
         $other = School::factory()->create();
         $admin = User::factory()->for($other)->admin()->create();
+        $this->actingAs($admin)->getJson(route('results.publication.form',$scope))->assertForbidden();
+        config(['cbt.school_code' => $other->code]);
         $foreign = $this->actingAs($admin)->get(route('results.publication.form',$scope));
         $foreign->assertOk()->assertDontSee('Periksa kesiapan');
         $this->assertSame([], $foreign->viewData('options'));
+        config(['cbt.school_code' => $this->school->code]);
         $this->actingAs($this->teacher)->get(route('results.publication.form'))->assertForbidden();
         $this->actingAs($this->student)->get(route('results.publication.form'))->assertForbidden();
     }
- }
+ 
+    public function test_publication_hardening_route_roles_and_cache(): void
+    {
+        foreach (['results.publication.form', 'results.report', 'results.analysis'] as $name) {
+            $this->actingAs($this->admin)->get(route($name))->assertOk();
+            $response = $this->get(route($name));
+            $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+            $this->assertStringContainsString('private', $response->headers->get('Cache-Control'));
+            $this->actingAs($this->teacher)->getJson(route($name))->assertForbidden();
+            $this->actingAs($this->student)->getJson(route($name))->assertForbidden();
+        }
+        $this->actingAs($this->admin)->getJson(route('results.student.show', 1))->assertForbidden();
+    }
+
+    public function test_publication_hardening_rejects_stale_actor(): void
+    {
+        [$s, $a] = $this->regularReady();
+        $scope = $this->publicationScope($a);
+        $actor = $this->admin;
+        User::query()->whereKey($actor->id)->update(['is_active' => false]);
+        try {
+            app(ResultPublicationService::class)->preview($actor, ...$scope);
+            $this->fail('Stale actor was accepted.');
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
+            $this->assertSame(403, $e->getStatusCode());
+        }
+        $this->assertDatabaseCount('exam_result_publications', 0);
+    }
+}

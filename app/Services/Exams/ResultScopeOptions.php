@@ -13,6 +13,7 @@ final class ResultScopeOptions
     public function forAdmin(User $actor): array
     {
         $school = $this->access->requireRole($actor, 'admin');
+        $this->access->requireFreshRole($actor, $school, 'admin');
         return DB::table('exam_periods as p')
             ->join('exam_packages as k', function ($join) {
                 $join->on('k.exam_period_id', '=', 'p.id')->on('k.school_id', '=', 'p.school_id');

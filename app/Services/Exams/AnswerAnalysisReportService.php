@@ -17,8 +17,7 @@ final class AnswerAnalysisReportService
         $school = $this->access->requireRole($actor, 'admin');
         return DB::transaction(function () use ($actor, $school, $period, $package, $version) {
             School::query()->lockForUpdate()->findOrFail($school);
-            $fresh = User::query()->where('school_id', $school)->findOrFail($actor->id);
-            $this->access->requireRole($fresh, 'admin');
+            $this->access->requireFreshRole($actor, $school, 'admin', true);
             $result = $this->analysis->inspect($school, $period, $package, $version);
             if ($result['status'] !== ScoringCohortService::READY) {
                 return ['ready' => false, 'participants' => 0, 'rows' => []];
