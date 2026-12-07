@@ -451,6 +451,13 @@ Implementation completed; official result and descriptive analysis XLSX export r
 - Full visual, accessibility, runtime and regression QA remains PENDING for Phase 8.
 - Named report selectors and full UI audit remain follow-up items.
 
+## Batch 7.8 — Reporting & Finishing Integration
+- Added local/testing-only metadata diagnostic `cbt:inspect-reporting-finishing`.
+- Added `docs/PHASE_7_INTEGRATION.md` with integration boundaries and release blockers.
+- Phase 7 implementation complete after commit and final checklist; not production approved.
+- R78-01–R78-18 PENDING; all prior unexecuted QA remains PENDING.
+- Next: Phase 8.1 QA Documentation Consolidation & Test Environment Readiness.
+
 ## Known Issues
 
 None recorded yet.

@@ -410,3 +410,6 @@ See [Phase 6 QA handoff](PHASE_6_QA_HANDOFF.md) for P6-01 through P6-24. All une
 
 ## Batch 7.7
 - PENDING: R77-01–R77-18 in PHASE_6_QA_HANDOFF.md; consolidate and execute in Phase 8.
+
+## Phase 7 final handoff
+R78-01–R78-18 PENDING. See PHASE_6_QA_HANDOFF.md and PHASE_7_INTEGRATION.md. Phase 8 must reconcile all earlier handoffs, requirements, tests and actual evidence before execution.

@@ -212,3 +212,28 @@ All cases PENDING until actual evidence is recorded.
 | R77-16 | Client UI copy audit | No internal scoring implementation details | PENDING |
 | R77-17 | Full role visual audit | All forms, tables, print, login and error states | PENDING |
 | R77-18 | Accessibility audit | Contrast, labels, focus, zoom and screen reader | PENDING |
+
+## Batch 7.8 — Reporting & Finishing Integration
+
+| ID | Scenario | Expected | Status |
+|---|---|---|---|
+| R78-01 | Admin navigation dashboard to settings/report/analysis | All links resolve and correct layout | PENDING |
+| R78-02 | Teacher/student direct admin URL access | Denied, no school data leaked | PENDING |
+| R78-03 | Cross-school report/export/card scope | Denied consistently | PENDING |
+| R78-04 | Report versus XLSX for same stable scope | All rows and values agree | PENDING |
+| R78-05 | Analysis versus XLSX | Counts, rounding and undefined states agree | PENDING |
+| R78-06 | Regrade and stale publication | Report/export fail closed until valid publication | PENDING |
+| R78-07 | Recalculation and republication | Latest valid revision displayed; history retained | PENDING |
+| R78-08 | Scheduled roster and card print | Correct participants, no secrets | PENDING |
+| R78-09 | Dashboard aggregate reconciliation | Counts match documented definitions | PENDING |
+| R78-10 | Settings hub navigation and existing mutations | No duplicate settings or cross-school mutation | PENDING |
+| R78-11 | Report pagination, scope navigation and export | Scope preserved; all export rows present | PENDING |
+| R78-12 | Empty, invalid and unavailable scopes | Safe, understandable feedback | PENDING |
+| R78-13 | Route middleware parity and caching | Role, active account, tenant and private cache controls verified | PENDING |
+| R78-14 | Export formula injection, rate limits and temp cleanup | Safe spreadsheet and bounded resources | PENDING |
+| R78-15 | Concurrent report/export/regrade | No mixed invalid snapshots or unauthorized data | PENDING |
+| R78-16 | Responsive, dark mode, keyboard and print | Usable across supported roles and devices | PENDING |
+| R78-17 | Phase 1–7 regression | Existing functionality preserved | PENDING |
+| R78-18 | QA inventory reconciliation | All requirements and prior handoffs mapped to evidence | PENDING |
+
+Metadata diagnostic evidence is separate from these runtime cases. Consolidate all Phase 1–7 handoffs at the start of Phase 8; missing cases must be recovered, not marked passed.
