@@ -196,6 +196,28 @@ class ExamSessionTest extends TestCase
         return route('admin.exam-sessions.update', $s->id);
     }
 
+    public function test_period_cards_listing_and_legacy_redirect(): void
+    {
+        $s = $this->save();
+        $this->get(route('admin.exam-cards.index', ['period_id' => $this->period->id, 'class_id' => $this->classId]))
+            ->assertOk()->assertViewHas('cards', fn($p) => $p->total() === 1 && $p->perPage() === 50);
+        $this->get(route('admin.exam-sessions.cards', $s->id))
+            ->assertRedirect(route('admin.exam-cards.index', ['period_id' => $this->period->id]));
+        $this->get(route('admin.exam-cards.print', ['period' => $this->period->id, 'class_id' => $this->classId]))
+            ->assertOk()->assertViewHas('cards', fn($cards) => $cards->count() === 1 && (int) $cards->first()['id'] === (int) $this->student->id);
+    }
+
+    public function test_period_cards_student_ownership(): void
+    {
+        $other = $this->studentIn($this->classId);
+        $this->save();
+        $this->actingAs($this->student)->get(route('student.exam-cards.print', $this->period->id))
+            ->assertOk()->assertViewHas('cards', fn($cards) => $cards->count() === 1 && (int) $cards->first()['id'] === (int) $this->student->id);
+        $this->get(route('student.exam-cards.print', ['period' => $this->period->id, 'student' => $other->id]))->assertForbidden();
+        $this->get(route('student.exam-cards.print', ['period' => $this->period->id, 'class_id' => $this->classId]))->assertForbidden();
+        $this->get(route('student.exam-cards.print', ['period' => $this->period->id, 'batch' => 1]))->assertForbidden();
+    }
+
     public function test_admin_routes_empty_index_and_create_form(): void
     {
         $this->get(route('admin.exam-sessions.index'))->assertOk()->assertSee('Belum ada sesi');

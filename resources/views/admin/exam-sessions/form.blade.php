@@ -34,9 +34,9 @@
 
             <div class="flex flex-wrap items-center gap-2">
                 @if($editing && $record->status === 'scheduled')
-                    <a href="{{ route('admin.exam-sessions.cards', ['session' => $record->id]) }}"
+                    <a href="{{ route('admin.exam-cards.index', ['period_id' => $record->exam_period_id]) }}"
                         class="cbt-button cbt-button-secondary">
-                        Cetak Kartu Peserta
+                        Kartu Peserta Periode
                     </a>
                 @endif
 

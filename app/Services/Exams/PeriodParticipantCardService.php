@@ -17,8 +17,7 @@ final class PeriodParticipantCardService
         $schoolId = $this->access->requireRole($actor, $role);
         return DB::transaction(function () use ($actor, $role, $schoolId, $work) {
             $school = School::query()->lockForUpdate()->findOrFail($schoolId);
-            $fresh = User::query()->where('school_id', $schoolId)->findOrFail($actor->id);
-            $this->access->requireRole($fresh, $role);
+            $fresh = $this->access->requireFreshRole($actor, $schoolId, $role, true);
             return $work($school, $fresh);
         }, 3);
     }
@@ -44,17 +43,49 @@ final class PeriodParticipantCardService
         });
     }
 
-    public function cards(User $actor, string $role, int $periodId, ?int $studentId = null): array
+    private function members(int $school, int $period, ?int $student, ?int $class)
     {
-        return $this->scoped($actor, $role, function ($school, $fresh) use ($role, $periodId, $studentId) {
+        return $this->roster($school, $student)->where('s.exam_period_id', $period)
+            ->when($class !== null, fn ($q) => $q->where('r.school_class_id', $class))
+            ->join('users as u', function ($j) {
+                $j->on('u.id', '=', 'r.student_id')->on('u.school_id', '=', 'r.school_id');
+            })->where('u.role', 'student')->select('r.student_id as id', 'u.name', 'u.nisn')->distinct();
+    }
+
+    public function listing(User $actor, string $role, int $periodId, ?int $classId, int $page): array
+    {
+        return $this->scoped($actor, $role, function ($school, $fresh) use ($role, $periodId, $classId, $page) {
+            $sid = (int) $school->id;
+            abort_if($role === 'student' && $classId !== null, 403);
+            $student = $role === 'student' ? (int) $fresh->id : null;
+            $period = DB::table('exam_periods')->where('school_id', $sid)->where('id', $periodId)->first();
+            abort_unless($period, 404);
+            $classes = $role === 'admin' ? $this->roster($sid, null)->where('s.exam_period_id', $periodId)
+                ->join('school_classes as c', function ($j) {
+                    $j->on('c.id', '=', 'r.school_class_id')->on('c.school_id', '=', 'r.school_id');
+                })->select('c.id', 'c.grade', 'c.name')->distinct()->orderBy('c.grade')->orderBy('c.name')->get() : collect();
+            abort_if($classId !== null && !$classes->contains(fn ($c) => (int) $c->id === $classId), 404);
+            $members = $this->members($sid, $periodId, $student, $classId);
+            $cards = DB::query()->fromSub($members, 'members')->orderBy('name')->orderBy('id')->paginate(50, ['*'], 'page', $page);
+            abort_if($role === 'student' && $cards->total() === 0, 404);
+            return compact('period', 'classes', 'cards');
+        });
+    }
+
+    public function cards(User $actor, string $role, int $periodId, ?int $studentId = null, ?int $classId = null, int $batch = 1): array
+    {
+        return $this->scoped($actor, $role, function ($school, $fresh) use ($role, $periodId, $studentId, $classId, $batch) {
             $sid = (int) $school->id;
             $studentId = $role === 'student' ? (int) $fresh->id : $studentId;
             $period = DB::table('exam_periods')->where('school_id', $sid)->where('id', $periodId)->first();
             abort_unless($period, 404);
-            $base = $this->roster($sid, $studentId)->where('s.exam_period_id', $periodId);
-            $members = (clone $base)->select('r.student_id')->distinct()->orderBy('r.student_id')->limit(2001)->pluck('student_id');
+            abort_if($role === 'student' && ($classId !== null || $batch !== 1), 403);
+            abort_if($studentId !== null && $batch !== 1, 422);
+            $selection = $this->members($sid, $periodId, $studentId, $classId);
+            $members = DB::query()->fromSub($selection, 'members')->orderBy('name')->orderBy('id')
+                ->forPage($batch, 50)->pluck('id');
             abort_if($members->isEmpty(), 404, 'Peserta tidak ditemukan.');
-            abort_if($members->count() > 2000, 409, 'Pilih peserta secara individual.');
+            $base = $this->roster($sid, null)->where('s.exam_period_id', $periodId)->whereIn('r.student_id', $members);
             $rows = (clone $base)->join('users as u', function ($j) {
                 $j->on('u.id', '=', 'r.student_id')->on('u.school_id', '=', 'r.school_id');
             })->join('school_classes as c', function ($j) {
@@ -87,7 +118,7 @@ final class PeriodParticipantCardService
                             'timezone' => $row->timezone, 'exams' => $items];
                     })->values()];
             })->values();
-            return compact('school', 'period', 'cards');
+            return compact('school', 'period', 'cards', 'classId', 'batch');
         });
     }
 }
