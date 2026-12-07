@@ -11,10 +11,10 @@
         <x-ui.card><div role="alert" class="text-sm text-red-600 dark:text-red-400">
             <p>Perubahan belum disimpan. Daftar di bawah menampilkan data terakhir yang tersimpan.</p>
             <ul class="list-disc pl-5">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
-        </div></x-ui.card>
+        <        </div></x-ui.card>
     @endif
     <x-ui.card title="Ketentuan Latihan">
-        <p class="text-sm">Latihan wajib diselesaikan sebelum ujian utama. Durasi latihan terpisah dan jawaban latihan tidak memengaruhi nilai ujian.</p>
+        <p class="text-sm">Latihan aktif secara default dan wajib diselesaikan jika diaktifkan. Jawaban latihan tidak memengaruhi nilai ujian.</p>
         @if($version->practice_config === null)<p class="cbt-muted text-sm mt-2">Pengaturan latihan belum disimpan.</p>@endif
     </x-ui.card>
     @if($readOnly || !$configured)
@@ -66,17 +66,28 @@
                 </div>
                 <div class="flex flex-wrap items-center justify-between gap-2 mt-4">
                     <p class="cbt-muted text-sm" x-text="total + ' soal · Halaman ' + page + '/' + lastPage"></p>
-                    <div class="flex gap-2"><button type="button" class="cbt-button cbt-button-secondary" @click="load(page-1)" :disabled="busy || page <= 1">Sebelumnya</button><button type="button" class="cbt-button cbt-button-secondary" @click="load(page+1)" :disabled="busy || page >= lastPage">Berikutnya</button></div>
+                                       <div class="flex gap-2"><button type="button" class="cbt-button cbt-button-secondary" @click="load(page-1)" :disabled="busy || page <= 1">Sebelumnya</button><button type="button" class="cbt-button cbt-button-secondary" @click="load(page+1)" :disabled="busy || page >= lastPage">Berikutnya</button></div>
                 </div>
             </x-ui.card>
-            <form method="POST" action="{{ route('admin.exam-packages.practice.update',$package->id) }}" class="space-y-6" @submit="if (busy || selected.length === 0) $event.preventDefault()">
+            <form method="POST" action="{{ route('admin.exam-packages.practice.update',$package->id) }}" class="space-y-6" @submit="if (busy || ($refs.practiceEnabled.value === '1' && selected.length === 0)) $event.preventDefault()">
                 @csrf
                 @method('PATCH')
                 <input type="hidden" name="version_id" value="{{ $version->id }}">
                 <input type="hidden" name="draft_revision" value="{{ $version->draft_revision }}">
                 <input type="hidden" name="selection" :value="selectionJson">
                 <x-ui.card title="Pengaturan Latihan">
+                    <label class="cbt-field-label" for="practice-enabled">Latihan</label>
+                    <select id="practice-enabled" name="practice_enabled" x-ref="practiceEnabled" class="cbt-input" @change="$refs.practiceDuration.value = $event.target.value === '0' ? 0 : 5">
+                        <option value="1" @selected($settings['required'])>Aktif (wajib)</option>
+                        <option value="0" @selected(!$settings['required'])>Nonaktif</option>
+                    </select>
+                    <p class="cbt-muted text-sm">Menonaktifkan latihan menghapus pilihan soal latihan dari draft ini saat disimpan.</p>
                     <div class="space-y-4">
+                        <div class="cbt-field">
+                            <label for="practice-duration" class="cbt-field-label">Durasi Latihan (menit)</label>
+                            <input id="practice-duration" type="number" name="duration_minutes" value="{{ $settings['duration_minutes'] }}" x-ref="practiceDuration" min="0" max="60" step="1" required class="cbt-input w-full sm:w-48">
+                            <p class="cbt-muted text-xs">Durasi latihan tidak mengurangi durasi ujian utama ({{ $version->exam_config['duration_minutes'] }} menit).</p>
+                        </div>
                         <div class="cbt-field">
                             <label for="practice-duration" class="cbt-field-label">Durasi Latihan (menit)</label>
                             <input id="practice-duration" type="number" name="duration_minutes" value="{{ $settings['duration_minutes'] }}" min="1" max="60" step="1" required class="cbt-input w-full sm:w-48">
@@ -103,10 +114,10 @@
                                 <button type="button" class="cbt-button cbt-button-secondary" @click="move(index,-1)" :disabled="busy || index===0" :aria-label="'Naikkan soal '+(index+1)">↑</button>
                                 <button type="button" class="cbt-button cbt-button-secondary" @click="move(index,1)" :disabled="busy || index===selected.length-1" :aria-label="'Turunkan soal '+(index+1)">↓</button>
                                 <button type="button" class="cbt-button cbt-button-secondary" @click="remove(index)" :disabled="busy">Hapus</button>
-                            </div>
+                                                        </div>
                         </template>
                     </div>
-                    <div class="mt-5 flex justify-end"><button type="submit" :disabled="busy || selected.length === 0" class="cbt-button cbt-button-primary">Simpan Pengaturan Latihan</button></div>
+                    <div class="mt-5 flex justify-end"><button type="submit" :disabled="busy" class="cbt-button cbt-button-primary">Simpan Pengaturan Latihan</button></div>
                 </x-ui.card>
             </form>
             <p class="cbt-muted text-xs">Versi soal yang sudah dipilih tidak berubah otomatis. Untuk mengganti versi, hapus soal terpilih lalu tambahkan versi publikasi yang diinginkan.</p>

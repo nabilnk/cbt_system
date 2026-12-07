@@ -26,8 +26,7 @@
         </x-ui.card>
         <x-ui.card title="Petunjuk dan Tata Tertib">
             <p class="whitespace-pre-wrap break-words text-sm">{{ $record['instructions'] }}</p>
-            <p class="cbt-muted mt-4 text-sm">Latihan wajib diselesaikan sebelum ujian utama. Jawaban latihan tidak
-                memengaruhi nilai ujian.</p>
+            <p class="cbt-muted mt-4 text-sm">{{ $record['practice_minutes'] > 0 ? 'Latihan wajib diselesaikan sebelum ujian utama. Jawaban latihan tidak memengaruhi nilai ujian.' : 'Latihan tidak diaktifkan untuk ujian ini.' }}</p>
         </x-ui.card>
         <x-ui.card title="Kesiapan Browser">
             <div x-data="{ supported: false, online: true }"
@@ -51,14 +50,16 @@
                 @foreach($errors->all() as $message)
                 <p>{{ $message }}</p>@endforeach
             </div>
-        @endif
+                @endif
         <x-ui.card title="Konfirmasi Persiapan">
             <form method="POST" action="{{ route('student.exam-sessions.attempt.prepare', $record['id']) }}"
-                class="space-y-3">
+                x-data="{ ready: false, check() { this.ready = !!document.fullscreenEnabled && typeof document.documentElement.requestFullscreen === 'function' && navigator.onLine && !navigator.userAgentData?.mobile; } }"
+                x-init="check()" @online.window="check()" @offline.window="check()" @submit="check(); if (!ready) $event.preventDefault()" class="space-y-3">
                 @csrf
                 <label class="flex items-start gap-2 text-sm"><input type="checkbox" name="confirm" value="1" required> Saya
                     telah membaca petunjuk ujian.</label>
-                <x-ui.button type="submit">Simpan Persiapan</x-ui.button>
+                <button type="submit" class="cbt-button cbt-button-primary" disabled :disabled="!ready">Simpan Persiapan</button>
+                <p x-show="!ready" class="cbt-muted text-sm">Gunakan browser desktop yang mendukung fullscreen dan koneksi aktif.</p>
             </form>
             <p class="cbt-muted mt-3 text-sm">Waktu pengerjaan belum berjalan.</p>
         </x-ui.card>

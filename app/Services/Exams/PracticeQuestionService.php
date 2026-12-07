@@ -22,6 +22,10 @@ class PracticeQuestionService
         $exam = $attempt->examVersion()->with('examPackage')->firstOrFail();
         $subject = (int) $exam->examPackage->subject_id;
         $rows = $exam->practiceAssignments()->with('questionVersion.question', 'questionVersion.options', 'questionVersion.stimulus')->get();
+        if (($exam->practice_config['required']??null)===false && ($exam->practice_config['duration_minutes']??null)===0) {
+            abort_unless($rows->isEmpty(),409,'Referensi latihan nonaktif tidak konsisten.');
+            return [];
+        }
         abort_unless($rows->count() >= 1 && $rows->count() <= 20, 409, 'Daftar latihan tidak tersedia.');
         $main = $exam->questionAssignments()->with('questionVersion')->get()->map(fn($r) => (int) $r->questionVersion->question_id)->all();
         $seen = [];

@@ -16,6 +16,13 @@ class PracticeClock
             abort_unless(!$start && !$deadline && !$finish && $reason===null && $a->practice_revision===0,409,'Status persiapan tidak konsisten.');
             return;
         }
+        if ($minutes===0) {
+            abort_unless($a->status===ExamAttempt::IN_PROGRESS && $start && $deadline && $finish
+                && $start->equalTo($deadline) && $start->equalTo($finish) && $reason==='skipped'
+                && $a->practice_revision===2 && $start >= $a->prepared_at && $start >= $session->starts_at
+                && $start <= now('UTC') && $start <= $session->ends_at,409,'Status latihan nonaktif tidak konsisten.');
+            return;
+        }
         abort_unless(in_array($a->status,[ExamAttempt::PRACTICE,ExamAttempt::PRACTICE_COMPLETED,ExamAttempt::IN_PROGRESS],true)
             && $start && $deadline && $minutes>=1 && $minutes<=60
             && $start >= $a->prepared_at && $start >= $session->starts_at && $start <= now('UTC')

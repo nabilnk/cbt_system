@@ -49,8 +49,8 @@ class ExamReadinessService
         $this->configuration->validateStored($version, $period);
         $practice = $version->practice_config;
         if (!is_array($practice) || count($practice)!==4 || ($practice['schema_version']??null)!==1 ||
-            ($practice['required']??null)!==true || !is_int($practice['duration_minutes']??null) ||
-            $practice['duration_minutes']<1 || $practice['duration_minutes']>ExamPracticeService::MAX_MINUTES ||
+            !is_bool($practice['required']??null) || !is_int($practice['duration_minutes']??null) ||
+            ($practice['required'] ? ($practice['duration_minutes']<1 || $practice['duration_minutes']>ExamPracticeService::MAX_MINUTES) : $practice['duration_minutes']!==0) ||
             !is_string($practice['instructions']??null) || mb_strlen($practice['instructions'])>5000 ||
             preg_match('/[^\s\p{Z}]/u',$practice['instructions'])!==1) {
             $this->invalid('Lengkapi konfigurasi latihan wajib.');
@@ -59,6 +59,10 @@ class ExamReadinessService
         foreach ([false,true] as $isPractice) {
             $rows=($isPractice?$version->practiceAssignments():$version->questionAssignments())
                 ->with(['questionVersion.question.subject','questionVersion.options','questionVersion.stimulus'])->get();
+            if ($isPractice && !$practice['required']) {
+                if ($rows->isNotEmpty()) $this->invalid('Latihan nonaktif tidak boleh memiliki soal.');
+                continue;
+            }
             $max=$isPractice?ExamPracticeService::MAX_QUESTIONS:ExamQuestionService::MAX_QUESTIONS;
             if ($rows->isEmpty() || $rows->count()>$max || $rows->pluck('position')->all()!==range(1,$rows->count())) {
                 $this->invalid('Jumlah atau urutan soal utama/latihan tidak valid.');

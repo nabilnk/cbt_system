@@ -30,6 +30,17 @@
             <p class="whitespace-pre-wrap break-words text-sm">{{ $record['instructions'] }}</p>
             <p class="cbt-muted mt-4 text-sm">Waktu pengerjaan belum berjalan. Ikuti petunjuk pengawas.</p>
         </x-ui.card>
+        @if($record['practice_minutes'] === 0)
+        <x-ui.card title="Mulai Ujian Utama">
+            <p class="mb-4 text-sm">Latihan tidak diaktifkan untuk ujian ini.</p>
+            <form method="POST" action="{{ route('student.exam-sessions.main.start', $record['session_id']) }}" class="space-y-3">
+                @csrf
+                <input type="hidden" name="attempt_id" value="{{ $record['id'] }}">
+                <label class="flex items-start gap-2 text-sm"><input type="checkbox" name="confirm" value="1" required> Saya siap memulai ujian utama.</label>
+                <x-ui.button type="submit">Mulai Ujian Utama</x-ui.button>
+            </form>
+        </x-ui.card>
+        @else
         <x-ui.card title="Mulai Latihan">
             <p class="mb-4 text-sm">Latihan wajib berlangsung {{ $record['practice_minutes'] }} menit dan tidak mengurangi
                 durasi ujian utama.</p>
@@ -42,5 +53,6 @@
                 <x-ui.button type="submit">Mulai Latihan</x-ui.button>
             </form>
         </x-ui.card>
+        @endif
     </div>
 @endsection

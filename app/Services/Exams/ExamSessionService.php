@@ -72,7 +72,7 @@ class ExamSessionService
             ->whereHas('examPackage', fn($q) => $q->where('exam_period_id', $period->id)
                 ->whereHas('subject', fn($s) => $s->where('is_active', true)))
             ->whereNotNull('exam_config')->whereNotNull('practice_config')
-            ->whereHas('questionAssignments')->whereHas('practiceAssignments')
+            ->whereHas('questionAssignments')->where(fn($q) => $q->whereHas('practiceAssignments')->orWhere('practice_config->required', false))
             ->where(fn($q) => $q->where(fn($d) => $d->where('status', 'draft')->whereNull('published_at'))
                 ->orWhere(fn($p) => $p->where('status', 'published')->whereNotNull('published_at')))
             ->with('examPackage.subject')->orderBy('title')->orderBy('id')->get();
@@ -197,9 +197,8 @@ class ExamSessionService
             $prep = $practice['duration_minutes'] ?? null;
             if (
                 ($config['schema_version'] ?? null) !== 1 || !is_int($main) || $main < 1 || $main > 480 ||
-                ($practice['schema_version'] ?? null) !== 1 || ($practice['required'] ?? null) !== true ||
-                !is_int($prep) || $prep < 1 || $prep > 60 || trim((string) ($practice['instructions'] ?? '')) === '' ||
-                !$version->practiceAssignments()->exists() || $this->questions->compositionIssues($version) !== []
+                ($practice['schema_version'] ?? null) !== 1 || !is_bool($practice['required'] ?? null) ||
+                !is_int($prep) || ($practice['required'] ? ($prep < 1 || $prep > 60 || !$version->practiceAssignments()->exists()) : ($prep !== 0 || $version->practiceAssignments()->exists())) || trim((string) ($practice['instructions'] ?? '')) === '' || $this->questions->compositionIssues($version) !== []
             ) {
                 $this->invalid('version_refs', 'Lengkapi pengaturan, komposisi soal dan latihan pada setiap paket.');
             }

@@ -122,7 +122,7 @@
                             <p class="font-medium">{{ $version->practiceAssignments()->count() }} soal ·
                                 {{ $version->practice_config['duration_minutes'] }} menit
                             </p>
-                            <p class="cbt-muted text-sm">Latihan wajib sebelum ujian utama.</p>
+                            <p class="cbt-muted text-sm">{{ $version->practice_config['required'] ? 'Latihan wajib sebelum ujian utama.' : 'Latihan nonaktif.' }}</p>
                         @else
                             <p class="cbt-muted text-sm">Pengaturan latihan belum disimpan.</p>
                         @endif

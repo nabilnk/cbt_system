@@ -17,6 +17,7 @@ class PracticeEngineService
         return $this->admission->withBoundGrant($actor,$session,$browser,$agent,
             function(User $actor,ExamSession $session) use ($callback) {
                 [$row,$attempt]=$this->attempts->resolve($actor,$session);
+                abort_unless($row->practice_minutes > 0,409,'Latihan tidak diaktifkan untuk ujian ini.');
                 return $callback($session,$row,$attempt);
             });
     }

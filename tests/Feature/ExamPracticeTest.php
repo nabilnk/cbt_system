@@ -187,7 +187,19 @@ class ExamPracticeTest extends TestCase
         $p=$this->package(); $this->actingAs($this->admin);
         foreach(['{','{}','null','"text"','[1]','[[]]'] as $raw) $this->patchJson($this->url($p),$this->payload($p,[],['selection'=>$raw]))->assertUnprocessable();
     }
-    public function test_practice_cannot_be_disabled_or_given_scoring_fields(): void
+    public function test_practice_can_be_disabled_explicitly_and_reenabled(): void
+    {
+        $p=$this->package(); $v=$this->sample();
+        $p=$this->save($p,[$this->item($v)]);
+        $p=$this->save($p,[],['practice_enabled'=>'0','duration_minutes'=>0]);
+        $this->assertFalse($p->latestVersion->practice_config['required']);
+        $this->assertSame(0,$p->latestVersion->practice_config['duration_minutes']);
+        $this->assertSame(0,$p->latestVersion->practiceAssignments()->count());
+        $p=$this->save($p,[$this->item($v)],['practice_enabled'=>'1']);
+        $this->assertTrue($p->latestVersion->practice_config['required']);
+        $this->assertSame(1,$p->latestVersion->practiceAssignments()->count());
+    }
+    public function test_practice_rejects_protected_and_scoring_fields(): void
     {
         $p=$this->package(); $v=$this->sample();
         $protected=['required'=>false,'practice_config'=>[],'school_id'=>1,'exam_config'=>[],'status'=>'published'];

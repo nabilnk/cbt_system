@@ -56,10 +56,10 @@
             <x-ui.card title="Lanjutkan Ujian">
                 <a class="cbt-button cbt-button-primary"
                     href="{{ route('student.exam-sessions.attempt', $record['session_id']) }}">Lanjutkan Ujian Saat Ini</a>
-            </x-ui.card>
+                        </x-ui.card>
         @elseif($record['can_prepare'])
             <x-ui.card title="Persiapan Ujian Berikutnya">
-                <p class="text-sm">Anda akan memasuki persiapan ujian berikutnya. Latihan wajib diselesaikan terlebih dahulu.
+                <p class="text-sm">Anda akan memasuki persiapan ujian berikutnya. Jika latihan diaktifkan, selesaikan latihan terlebih dahulu.
                 </p>
                 <a class="cbt-button cbt-button-primary mt-3"
                     href="{{ route('student.exam-sessions.preparation', $record['session_id']) }}">Lanjut ke Persiapan</a>

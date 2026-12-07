@@ -31,7 +31,7 @@ class ExamPracticeService
     {
         return $this->exams->mutateDraft($actor, $id, $input,
             function (User $actor, ExamPackage $package, ExamVersion $version, ExamPeriod $period) use ($input) {
-                $allowed = ['version_id','draft_revision','duration_minutes','instructions','selection','_token','_method'];
+                $allowed = ['version_id','draft_revision','duration_minutes','instructions','selection','practice_enabled','_token','_method'];
                 $unknown = array_diff(array_keys($input), $allowed);
                 if ($unknown !== []) {
                     throw ValidationException::withMessages(array_fill_keys($unknown,'Field tidak dapat diubah melalui pengaturan latihan.'));
@@ -40,7 +40,8 @@ class ExamPracticeService
                     $this->invalid('Simpan pengaturan ujian dan kelas peserta terlebih dahulu.');
                 }
                 $data = Validator::make($input, [
-                    'duration_minutes'=>['required','integer','min:1','max:'.self::MAX_MINUTES],
+                    'practice_enabled'=>['sometimes','boolean'],
+                    'duration_minutes'=>['required','integer','min:0','max:'.self::MAX_MINUTES],
                     'instructions'=>['required','string','max:5000'],
                     'selection'=>['required','string','max:10000','json'],
                 ])->validate();
@@ -48,6 +49,13 @@ class ExamPracticeService
                 if (preg_match('/[^\s\p{Z}]/u', $instructions) !== 1) {
                     $this->invalid('Petunjuk ujian wajib diisi.','instructions');
                 }
+                $enabled = (bool) ($data['practice_enabled'] ?? true);
+                if (!$enabled) {
+                    $version->practice_config = ['schema_version'=>1,'required'=>false,'duration_minutes'=>0,'instructions'=>$instructions];
+                    DB::table('exam_version_practice_questions')->where('school_id',$actor->school_id)->where('exam_version_id',$version->id)->delete();
+                    return;
+                }
+                if ((int)$data['duration_minutes'] < 1) $this->invalid('Durasi latihan minimal satu menit.','duration_minutes');
                 $decoded = json_decode($data['selection'], false, 32);
                 if (! is_array($decoded) || ! array_is_list($decoded) || count($decoded) < 1 || count($decoded) > self::MAX_QUESTIONS) {
                     $this->invalid('Pilih 1 sampai 20 soal latihan.');

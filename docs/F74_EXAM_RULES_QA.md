@@ -1,0 +1,19 @@
+# F.7.4 QA — PENDING
+- F74-01 default aktif, durasi positif dan minimal satu soal.
+- F74-02 nonaktif menyimpan durasi nol dan menghapus assignment latihan saja.
+- F74-03 aktif kembali memerlukan soal valid; stale revision dan published ditolak.
+- F74-04 paket nonaktif dapat dipublikasi dan dipilih dalam sesi; waktu latihan nol.
+- F74-05 admission dan preparation untuk sesi campuran aktif/nonaktif.
+- F74-06 direct main start ditolak untuk latihan wajib belum selesai.
+- F74-07 skip hanya pada versi nonaktif; retry tidak reset timer; direct practice endpoint ditolak.
+- F74-08 audit engine, submit manual/timeout, recovery dan extra time pada skip.
+- F74-09 sesi beberapa mapel, urutan dan time budget tetap benar.
+- F74-10 browser mobile ditolak; desktop valid; spoofing tidak dijamin terdeteksi.
+- F74-11 browser tanpa fullscreen API/offline tidak dapat lanjut lewat UI persiapan.
+- F74-12 fullscreen ditolak pengguna, masuk kembali, keluar fullscreen, tab hidden.
+- F74-13 dedup event, tolerance 0 dan batas maksimum, blocked state.
+- F74-14 recovery mempertahankan jawaban, deadline, epoch dan revision.
+- F74-15 offline retry, autosave dan navigation regression.
+- F74-16 private media, tenant, role dan ownership regression.
+- F74-17 scoring, cohort, publication dan student results regression.
+- F74-18 browser reload/pagehide: deteksi best-effort, jangan klaim lockdown absolut.
