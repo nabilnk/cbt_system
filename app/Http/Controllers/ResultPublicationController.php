@@ -4,14 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Services\Exams\{ResultPublicationAccess, ResultPublicationService};
 use Illuminate\Http\Request;
+use App\Services\Exams\ResultScopeOptions;
+use App\Models\User;
 use Illuminate\Validation\ValidationException;
 
 final class ResultPublicationController extends Controller
 {
-    public function form(Request $request, ResultPublicationAccess $access)
+    public function form(Request $request, ResultPublicationAccess $access, ResultScopeOptions $options)
     {
         $access->requireRole($request->user(),'admin');
-        return response()->view('results.publication',['preview'=>null,'scope'=>null])->header('Cache-Control','private, no-store');
+        return response()->view('results.publication',['preview'=>null,'scope'=>$request->only(['period','package','version']),'options'=>$options->forAdmin($request->user())])->header('Cache-Control','private, no-store');
     }
 
     private function scope(Request $request): array
@@ -20,7 +22,7 @@ final class ResultPublicationController extends Controller
             'package'=>['required','integer','min:1'],'version'=>['required','integer','min:1']]);
     }
 
-    public function preview(Request $request, ResultPublicationService $service, ResultPublicationAccess $access)
+    public function preview(Request $request, ResultPublicationService $service, ResultPublicationAccess $access, ResultScopeOptions $options)
     {
         $access->requireRole($request->user(),'admin');
         $s = $this->scope($request);
@@ -29,7 +31,7 @@ final class ResultPublicationController extends Controller
         } catch (\LogicException $e) {
             throw ValidationException::withMessages(['publication'=>'Hasil memerlukan peninjauan.']);
         }
-        return response()->view('results.publication',['preview'=>$p,'scope'=>$s])->header('Cache-Control','private, no-store');
+        return response()->view('results.publication',['preview'=>$p,'scope'=>$s,'options'=>$options->forAdmin($request->user())])->header('Cache-Control','private, no-store');
     }
 
     public function publish(Request $request, ResultPublicationService $service, ResultPublicationAccess $access)
@@ -42,7 +44,7 @@ final class ResultPublicationController extends Controller
         } catch (\LogicException $e) {
             throw ValidationException::withMessages(['publication'=>'Hasil memerlukan peninjauan.']);
         }
-        return redirect()->route('results.publication.form')->with('status','Hasil ujian berhasil dipublikasikan.');
+        return redirect()->route('results.publication.form',$s)->with('status','Hasil ujian berhasil dipublikasikan.');
     }
 
     public function recalculate(Request $request, ResultPublicationService $service, ResultPublicationAccess $access)
@@ -55,10 +57,10 @@ final class ResultPublicationController extends Controller
         } catch (\LogicException $e) {
             throw ValidationException::withMessages(['publication'=>'Hasil memerlukan peninjauan.']);
         }
-        return redirect()->route('results.publication.form')->with('status','Penghitungan ulang selesai. Periksa kesiapan sebelum publikasi.');
+        return redirect()->route('results.publication.form',$s)->with('status','Penghitungan ulang selesai. Periksa kesiapan sebelum publikasi.');
     }
 
-    public function history(Request $request, ResultPublicationService $service, ResultPublicationAccess $access)
+    public function history(Request $request, ResultPublicationService $service, ResultPublicationAccess $access, ResultScopeOptions $options)
     {
         $access->requireRole($request->user(),'admin');
         $s = $this->scope($request);
@@ -67,7 +69,12 @@ final class ResultPublicationController extends Controller
         } catch (\LogicException $e) {
             throw ValidationException::withMessages(['publication'=>'Hasil memerlukan peninjauan.']);
         }
-        return response()->view('results.history',['history'=>$history])->header('Cache-Control','private, no-store');
+        $ids = collect($history)->flatMap(fn ($entry) => $entry['results']->pluck('student_id'))
+            ->merge(collect($history)->pluck('published_by'))->unique()->values();
+        $names = User::query()->where('school_id', $request->user()->school_id)
+            ->whereIn('id', $ids)->pluck('name', 'id');
+        return response()->view('results.history',['history'=>$history,'scope'=>$s,
+            'options'=>$options->forAdmin($request->user()),'names'=>$names])->header('Cache-Control','private, no-store');
     }
 
     public function student(Request $request,int $attempt,ResultPublicationService $service)

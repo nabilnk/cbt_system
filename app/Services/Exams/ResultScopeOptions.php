@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+namespace App\Services\Exams;
+
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+
+final class ResultScopeOptions
+{
+    public function __construct(private ResultPublicationAccess $access) {}
+
+    public function forAdmin(User $actor): array
+    {
+        $school = $this->access->requireRole($actor, 'admin');
+        return DB::table('exam_periods as p')
+            ->join('exam_packages as k', function ($join) {
+                $join->on('k.exam_period_id', '=', 'p.id')->on('k.school_id', '=', 'p.school_id');
+            })
+            ->join('exam_versions as v', function ($join) {
+                $join->on('v.exam_package_id', '=', 'k.id')->on('v.school_id', '=', 'k.school_id');
+            })
+            ->where('p.school_id', $school)->where('v.status', 'published')
+            ->whereNotNull('v.published_at')
+            ->orderByDesc('p.starts_on')->orderBy('p.id')->orderBy('k.title')
+            ->orderBy('k.id')->orderByDesc('v.version_number')
+            ->get(['p.id as period', 'p.name as period_name', 'k.id as package',
+                'k.title as package_name', 'v.id as version', 'v.version_number', 'v.title as version_name'])
+            ->map(fn ($row) => (array) $row)->all();
+    }
+}
