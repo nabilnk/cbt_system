@@ -151,6 +151,48 @@ trait ResultPublicationCases
         $this->assertDatabaseCount('exam_published_results', 1);
     }
 
+        public function test_f76_catalog_rejects_stale_admin(): void
+    {
+        $actor = $this->admin;
+        User::query()->whereKey($actor->id)->update(['is_active' => false]);
+        try {
+            app(\App\Services\Exams\ResultScopeOptions::class)->forAdmin($actor);
+            $this->fail('Stale administrator was accepted.');
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
+            $this->assertSame(403, $e->getStatusCode());
+        }
+    }
+
+        public function test_f76_dashboard_navigation_by_role(): void
+    {
+        $this->actingAs($this->admin)->get(route('admin.dashboard'))
+            ->assertOk()->assertSee(route('results.publication.form'))
+            ->assertSee(route('admin.exam-cards.index'));
+        $this->actingAs($this->teacher)->get(route('teacher.dashboard'))
+            ->assertOk()->assertSee(route('teacher.questions.index'))
+            ->assertSee(route('teacher.essay-grading.index'))
+            ->assertDontSee(route('results.publication.form'));
+        $this->actingAs($this->student)->get(route('student.dashboard'))
+            ->assertOk()->assertSee(route('student.exam-sessions.index'))
+            ->assertSee(route('student.exam-cards.index'))
+            ->assertSee(route('results.student.index'))
+            ->assertDontSee(route('results.publication.form'));
+    }
+
+    public function test_f76_unavailable_student_result_has_safe_return(): void
+    {
+        [$s, $a] = $this->regularReady(showResult: true);
+        $url = route('results.student.show', $a->id);
+        $response = $this->actingAs($this->student)->get($url);
+        $response->assertNotFound()->assertViewIs('results.student-unavailable')
+            ->assertSee('Hasil belum tersedia')
+            ->assertSee(route('results.student.index'));
+        $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+        $this->assertStringContainsString('private', $response->headers->get('Cache-Control'));
+        $this->getJson($url)->assertNotFound();
+        $this->actingAs($this->teacher)->getJson($url)->assertForbidden();
+    }
+
     public function test_student_result_portal_respects_hidden_result(): void
     {
         [$s, $a] = $this->regularReady();

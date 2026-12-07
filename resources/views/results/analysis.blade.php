@@ -7,8 +7,10 @@
             <h1 class="text-2xl font-bold">Analisis Jawaban</h1>
             <div class="flex flex-wrap gap-2">
                 <a class="cbt-button cbt-button-secondary"
-                    href="{{ route('results.report', array_intersect_key($scope, array_flip(['period', 'package', 'version']))) }}">Laporan
-                    Nilai</a>
+                    href="{{ route('results.report', array_intersect_key($scope, array_flip(['period', 'package', 'version']))) }}">LaporanNilai</a>
+
+                    <a class="cbt-button cbt-button-secondary"
+                    href="{{ route('results.publication.form', array_intersect_key($scope, array_flip(['period','package','version']))) }}">Publikasi Hasil</a>
             </div>
         </div>
         @include('results.partials.scope-selector', ['scopeRoute' => 'results.analysis'])

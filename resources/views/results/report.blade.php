@@ -6,7 +6,7 @@
     <div class="flex flex-wrap items-center justify-between gap-3">
         <h1 class="text-2xl font-bold">Laporan Nilai</h1>
         <div class="flex flex-wrap gap-2">
-<a class="cbt-button cbt-button-secondary" href="{{ route('results.publication.form') }}">Publikasi Hasil</a>
+<a class="cbt-button cbt-button-secondary" href="{{ route('results.publication.form', array_intersect_key($scope, array_flip(['period','package','version']))) }}">Publikasi Hasil</a>
 <a class="cbt-button cbt-button-secondary" href="{{ route('results.analysis', array_intersect_key($scope, array_flip(['period','package','version']))) }}">Analisis Jawaban</a>
         </div>
     </div>

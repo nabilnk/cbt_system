@@ -496,18 +496,20 @@
                 </x-ui.card>
 
             </div>
-
-            <x-ui.card title="Sesi Ujian">
-
-                <p class="cbt-muted mb-4 text-sm">
-                    Lihat jadwal ujian yang dapat Anda ikuti.
-                </p>
-
-                <a href="{{ route('student.exam-sessions.index') }}" class="cbt-button cbt-button-primary">
-                    Lihat Jadwal Ujian
-                </a>
-
-            </x-ui.card>
+            <div class="grid gap-4 md:grid-cols-3">
+                <x-ui.card title="Sesi Ujian">
+                    <p class="cbt-muted mb-4 text-sm">Lihat jadwal ujian yang dapat Anda ikuti.</p>
+                    <a href="{{ route('student.exam-sessions.index') }}" class="cbt-button cbt-button-primary">Lihat Jadwal Ujian</a>
+                </x-ui.card>
+                <x-ui.card title="Kartu Peserta">
+                    <p class="cbt-muted mb-4 text-sm">Lihat dan cetak kartu peserta berdasarkan periode ujian.</p>
+                    <a href="{{ route('student.exam-cards.index') }}" class="cbt-button cbt-button-secondary">Buka Kartu Peserta</a>
+                </x-ui.card>
+                <x-ui.card title="Hasil Ujian">
+                    <p class="cbt-muted mb-4 text-sm">Periksa hasil ujian yang telah diterbitkan dan diizinkan untuk ditampilkan.</p>
+                    <a href="{{ route('results.student.index') }}" class="cbt-button cbt-button-secondary">Buka Hasil Ujian</a>
+                </x-ui.card>
+            </div>
 
         @else
 
@@ -686,12 +688,7 @@
 
             @else
 
-                @if ($user->isTeacher())
-                    <x-ui.card title="Pelaksanaan Ujian">
-                        <p class="cbt-muted text-sm">Pantau pelaksanaan ujian dan periksa jawaban uraian sesuai penugasan Anda melalui
-                            menu yang tersedia di atas.</p>
-                    </x-ui.card>
-                @endif
+       @if ($user->isTeacher())
 
             @endif
 

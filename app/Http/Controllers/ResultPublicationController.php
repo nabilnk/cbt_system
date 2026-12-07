@@ -152,7 +152,18 @@ final class ResultPublicationController extends Controller
 
     public function student(Request $request, int $attempt, ResultPublicationService $service)
     {
-        $result = $service->studentResult($request->user(), $attempt);
-        return response()->view('results.student', ['result' => $result])->header('Cache-Control', 'private, no-store');
+        try {
+            $result = $service->studentResult($request->user(), $attempt);
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e) {
+            if ($e->getStatusCode() !== 404 || $request->expectsJson()) {
+                throw $e;
+            }
+
+            return response()->view('results.student-unavailable', [], 404)
+                ->header('Cache-Control', 'private, no-store');
+        }
+
+        return response()->view('results.student', ['result' => $result])
+            ->header('Cache-Control', 'private, no-store');
     }
 }

@@ -38,10 +38,27 @@
         </x-ui.card>
     </div>
     <x-ui.card title="Akses Cepat">
-        <div class="flex flex-wrap gap-2">
-            <a class="cbt-button cbt-button-secondary" href="{{ route('admin.exam-sessions.index') }}">Sesi Ujian</a>
-            <a class="cbt-button cbt-button-secondary" href="{{ route('results.report') }}">Laporan Nilai</a>
-            <a class="cbt-button cbt-button-secondary" href="{{ route('results.analysis') }}">Analisis Jawaban</a>
+        <div class="space-y-4">
+            <div>
+                <h3 class="mb-2 text-sm font-semibold">Persiapan Ujian</h3>
+                <div class="flex flex-wrap gap-2">
+                    <a class="cbt-button cbt-button-secondary" href="{{ route('admin.questions.index') }}">Bank Soal</a>
+                    <a class="cbt-button cbt-button-secondary" href="{{ route('admin.exam-periods.index') }}">Periode Ujian</a>
+                    <a class="cbt-button cbt-button-secondary" href="{{ route('admin.exam-packages.index') }}">Paket Ujian</a>
+                    <a class="cbt-button cbt-button-secondary" href="{{ route('admin.exam-sessions.index') }}">Sesi Ujian</a>
+                    <a class="cbt-button cbt-button-secondary" href="{{ route('admin.exam-cards.index') }}">Cetak Kartu</a>
+                </div>
+            </div>
+            <div>
+                <h3 class="mb-2 text-sm font-semibold">Pelaksanaan dan Hasil</h3>
+                <div class="flex flex-wrap gap-2">
+                    <a class="cbt-button cbt-button-secondary" href="{{ route('admin.exam-monitoring.index') }}">Monitoring</a>
+                    <a class="cbt-button cbt-button-secondary" href="{{ route('admin.essay-grading.index') }}">Koreksi Uraian</a>
+                    <a class="cbt-button cbt-button-primary" href="{{ route('results.publication.form') }}">Publikasi Hasil</a>
+                    <a class="cbt-button cbt-button-secondary" href="{{ route('results.report') }}">Laporan Nilai</a>
+                    <a class="cbt-button cbt-button-secondary" href="{{ route('results.analysis') }}">Analisis Jawaban</a>
+                </div>
+            </div>
         </div>
     </x-ui.card>
 </section>
