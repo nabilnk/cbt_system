@@ -4,7 +4,7 @@
 @section('content')
 <div class="space-y-6 min-w-0">
     <div><h1 class="text-2xl font-bold">Publikasi Hasil</h1>
-        <p class="cbt-muted text-sm">Periksa kesiapan, publikasikan hasil, dan kelola riwayat nilai ujian.</p></div>
+        <p class="cbt-muted text-sm">Kelola penghitungan nilai, publikasi hasil, dan riwayat hasil ujian.</p></div>
     @if($errors->any())
         <div role="alert" class="rounded-lg border border-red-500 p-3 text-sm">@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>
     @endif
@@ -44,7 +44,7 @@
             </x-ui.card>
         @endif
         <x-ui.card title="Hitung ulang nilai">
-            <p class="cbt-muted text-sm mb-4">Penghitungan ulang tidak otomatis memublikasikan hasil. Periksa kesiapan kembali setelah selesai.</p>
+            <p class="cbt-muted text-sm mb-4">Hitung nilai setelah seluruh sesi terkait selesai dan jawaban telah dikoreksi. Penghitungan tidak otomatis memublikasikan hasil. Periksa kesiapan kembali setelah selesai.</p>
             <form method="POST" action="{{ route('results.publication.recalculate') }}" class="space-y-4">
                 @csrf
                 @foreach(['period','package','version'] as $field)<input type="hidden" name="{{ $field }}" value="{{ $chosen[$field] }}">@endforeach

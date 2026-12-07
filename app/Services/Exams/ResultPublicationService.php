@@ -13,6 +13,7 @@ final class ResultPublicationService
         private ResultPublicationAccess $access,
         private ScoringCohortService $cohorts,
         private RegularExamScoringService $regular,
+        private ResponseExamScoringService $response,
     ) {
     }
 
@@ -27,6 +28,7 @@ final class ResultPublicationService
         $r = $this->cohorts->inspect($school, $period, $package, $version);
         $this->requireReady($r['status'] === ScoringCohortService::READY);
         $m = $r['manifest'];
+        if ($m['scoring_mode'] === 'response_based') return $this->response->resolve($r);
         $this->requireReady($m['scoring_mode'] === 'regular');
         $rows = [];
         foreach ($m['members'] as $member) {
@@ -127,7 +129,13 @@ final class ResultPublicationService
             School::query()->lockForUpdate()->findOrFail($school);
             $this->access->requireFreshRole($actor, $school, 'admin', true);
             $r = $this->cohorts->inspect($school, $period, $package, $version);
-            $this->requireReady($r['status'] === ScoringCohortService::READY && $r['manifest']['scoring_mode'] === 'regular');
+            $this->requireReady($r['status'] === ScoringCohortService::READY);
+            if ($r['manifest']['scoring_mode'] === 'response_based') {
+                $run = $this->response->resolve($r, true);
+                $n = count($run['rows']);
+                return ['created' => $run['created'] ? $n : 0, 'unchanged' => $run['created'] ? 0 : $n];
+            }
+            $this->requireReady($r['manifest']['scoring_mode'] === 'regular');
             $counts = ['created' => 0, 'unchanged' => 0];
             foreach ($r['manifest']['members'] as $member) {
                 if ($member['state'] !== 'eligible')
@@ -162,6 +170,7 @@ final class ResultPublicationService
                 $this->requireReady((int) $row->exam_attempt_id === (int) $current['exam_attempt_id']
                     && (int) $row->student_id === (int) $current['student_id']
                     && (int) $row->regular_score_id === (int) $current['regular_score_id']
+                    && (int) $row->response_run_id === (int) ($current['response_run_id'] ?? 0)
                     && (int) $row->score_revision === (int) $current['score_revision']
                     && number_format((float) $row->score, 2, '.', '') === $current['score']);
                 $rows[] = ['student_id' => (int) $row->student_id, 'score' => $current['score']];
@@ -224,7 +233,8 @@ final class ResultPublicationService
             abort_unless(hash_equals($p->publication_fingerprint, $c['fingerprint']), 404);
             $current = collect($c['rows'])->firstWhere('exam_attempt_id', $attempt);
             abort_unless($current && $current['student_id'] === (int) $actor->id
-                && $current['regular_score_id'] === (int) $row->regular_score_id
+                && (int) $current['regular_score_id'] === (int) $row->regular_score_id
+                && (int) ($current['response_run_id'] ?? 0) === (int) $row->response_run_id
                 && $current['score_revision'] === (int) $row->score_revision
                 && $current['score'] === number_format((float) $row->score, 2, '.', ''), 404);
             return ['score' => $current['score'], 'published_at' => $p->published_at];
