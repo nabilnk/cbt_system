@@ -1,3 +1,4 @@
+
 <?php
 
 return [
@@ -120,8 +121,93 @@ return [
             [
                 'label' => 'Monitoring',
                 'icon' => 'monitor',
-                'route' => null,
-                'roles' => ['admin', 'teacher'],
+                'route' => 'admin.exam-monitoring.index',
+                'active' => 'admin.exam-monitoring.*',
+                'roles' => ['admin'],
+            ],
+            [
+                'label' => 'Monitoring',
+                'icon' => 'monitor',
+                'route' => 'teacher.exam-monitoring.index',
+                'active' => 'teacher.exam-monitoring.*',
+                'roles' => ['teacher'],
+            ],
+            [
+                'label' => 'Pengawasan Ujian',
+                'icon' => 'shield',
+                'route' => 'admin.exam-security.index',
+                'active' => 'admin.exam-security.*',
+                'roles' => ['admin'],
+            ],
+            [
+                'label' => 'Pengawasan Ujian',
+                'icon' => 'shield',
+                'route' => 'teacher.exam-security.index',
+                'active' => 'teacher.exam-security.*',
+                'roles' => ['teacher'],
+            ],
+            [
+                'label' => 'Pemulihan Akses',
+                'icon' => 'shield',
+                'route' => 'admin.exam-recoveries.index',
+                'active' => 'admin.exam-recoveries.*',
+                'roles' => ['admin'],
+            ],
+            [
+                'label' => 'Pemulihan Akses',
+                'icon' => 'shield',
+                'route' => 'teacher.exam-recoveries.index',
+                'active' => 'teacher.exam-recoveries.*',
+                'roles' => ['teacher'],
+            ],
+            [
+                'label' => 'Koreksi Uraian',
+                'icon' => 'clipboard',
+                'route' => 'admin.essay-grading.index',
+                'active' => 'admin.essay-grading.*',
+                'roles' => ['admin'],
+            ],
+            [
+                'label' => 'Koreksi Uraian',
+                'icon' => 'clipboard',
+                'route' => 'teacher.essay-grading.index',
+                'active' => 'teacher.essay-grading.*',
+                'roles' => ['teacher'],
+            ],
+        ],
+    ],
+
+    [
+        'label' => 'Laporan',
+
+        'items' => [
+            [
+                'label' => 'Cetak Kartu',
+                'icon' => 'card',
+                'route' => 'admin.exam-cards.index',
+                'active' => 'admin.exam-cards.*',
+                'roles' => ['admin'],
+            ],
+            [
+                'label' => 'Publikasi Hasil',
+                'icon' => 'clipboard',
+                'route' => 'results.publication.form',
+                'active' => 'results.publication.*',
+                'roles' => ['admin'],
+            ],
+            [
+                'label' => 'Laporan Nilai',
+                'icon' => 'chart',
+                'route' => 'results.report',
+                'active' => 'results.report*',
+                'roles' => ['admin'],
+            ],
+            [
+                'label' => 'Analisis Jawaban',
+                'icon' => 'chart',
+                'route' => 'results.analysis',
+                'active' => 'results.analysis*',
+                'roles' => ['admin'],
             ],
         ],
     ],
@@ -130,18 +216,6 @@ return [
         'label' => 'Lainnya',
 
         'items' => [
-            [
-                'label' => 'Cetak Kartu',
-                'icon' => 'card',
-                'route' => null,
-                'roles' => ['admin'],
-            ],
-            [
-                'label' => 'Laporan Nilai',
-                'icon' => 'chart',
-                'route' => null,
-                'roles' => ['admin', 'teacher'],
-            ],
             [
                 'label' => 'Pengaturan',
                 'icon' => 'settings',

@@ -558,6 +558,9 @@ Route::middleware([
                 Route::get('/{package}/versions/{version}', [ExamLifecycleController::class, 'show'])->whereNumber('package')->whereNumber('version')->name('versions.show');
             });
 
+            Route::get('/kartu-peserta', [\App\Http\Controllers\PeriodParticipantCardController::class, 'index'])->name('exam-cards.index');
+            Route::get('/kartu-peserta/{period}/cetak', [\App\Http\Controllers\PeriodParticipantCardController::class, 'print'])->whereNumber('period')->middleware('throttle:10,1')->name('exam-cards.print');
+
             Route::prefix('sesi-ujian')->name('exam-sessions.')->group(function () {
                 Route::get('/', [ExamSessionController::class, 'index'])->name('index');
                 Route::get('/{session}/cards', \App\Http\Controllers\Admin\ExamParticipantCardController::class)
@@ -708,6 +711,8 @@ Route::middleware([
 
             Route::get('/dashboard', DashboardController::class)
                 ->name('dashboard');
+            Route::get('/kartu-peserta', [\App\Http\Controllers\PeriodParticipantCardController::class, 'index'])->name('exam-cards.index');
+            Route::get('/kartu-peserta/{period}/cetak', [\App\Http\Controllers\PeriodParticipantCardController::class, 'print'])->whereNumber('period')->middleware('throttle:10,1')->name('exam-cards.print');
 
             Route::prefix('sesi-ujian')->name('exam-sessions.')->group(function () {
                 Route::get('/', [ExamAdmissionController::class, 'index'])->name('index');
