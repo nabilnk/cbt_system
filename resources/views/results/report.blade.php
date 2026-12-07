@@ -10,12 +10,9 @@
 <a class="cbt-button cbt-button-secondary" href="{{ route('results.analysis', array_intersect_key($scope, array_flip(['period','package','version']))) }}">Analisis Jawaban</a>
         </div>
     </div>
-<form method="GET" action="{{ route('results.report') }}" class="space-y-4 rounded-xl border p-5" style="border-color:var(--cbt-border)">
-@foreach(['period'=>'ID Periode','package'=>'ID Paket','version'=>'ID Versi'] as $field=>$label)
-<label class="block text-sm font-medium">{{ $label }}<input class="cbt-input mt-1" type="number" min="1" required name="{{ $field }}" value="{{ old($field,$scope[$field] ?? '') }}"></label>
-@endforeach
-<button class="cbt-button cbt-button-primary" type="submit">Tampilkan laporan</button>
-</form>
+@include('results.partials.scope-selector', ['scopeRoute' => 'results.report'])
+@if($selectionReset)<p role="status" class="cbt-muted text-sm">Pilihan sebelumnya tidak tersedia. Silakan lengkapi pilihan ujian kembali.</p>@endif
+@if(!$report && !$unavailable)<p class="cbt-muted text-sm">Lengkapi pilihan periode, paket, dan versi untuk menampilkan laporan.</p>@endif
 @if($errors->any())<div role="alert" class="rounded-lg border border-red-500 p-3 text-sm text-red-700 dark:text-red-300">@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>@endif
 @if($unavailable)<p role="status" class="cbt-muted rounded-lg border p-3 text-sm">Laporan belum tersedia atau memerlukan peninjauan.</p>@endif
 @if($report)

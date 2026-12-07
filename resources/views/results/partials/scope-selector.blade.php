@@ -1,7 +1,7 @@
 @php
     $selected = [];
     foreach (['period','package','version'] as $key) {
-        $value = old($key, $scope[$key] ?? '');
+        $value = isset($scopeRoute) ? ($scope[$key] ?? '') : old($key, $scope[$key] ?? '');
         $selected[$key] = is_scalar($value) ? (string) $value : '';
     }
     // A successful preview must always use its actual server-validated scope.
@@ -16,7 +16,7 @@
 @endphp
 <x-ui.card title="Pilih ujian">
     <p class="cbt-muted text-sm mb-4">Pilih periode, paket, lalu versi paket yang telah diterbitkan.</p>
-    <form method="GET" action="{{ route('results.publication.form') }}" class="space-y-4">
+    <form method="GET" action="{{ route($scopeRoute ?? 'results.publication.form') }}" class="space-y-4">
         <div class="cbt-field">
             <label class="cbt-field-label" for="result-period">Periode ujian</label>
             <select class="cbt-input" id="result-period" name="period" required>
@@ -46,7 +46,7 @@
         </div>
         <div class="flex flex-wrap gap-2">
             <button class="cbt-button cbt-button-primary" type="submit">Terapkan pilihan</button>
-            <a class="cbt-button cbt-button-secondary" href="{{ route('results.publication.form') }}">Reset</a>
+            <a class="cbt-button cbt-button-secondary" href="{{ route($scopeRoute ?? 'results.publication.form') }}">Reset</a>
         </div>
         <p class="cbt-muted text-xs">Klik Terapkan pilihan setelah memilih atau mengganti periode, paket, atau versi.</p>
     </form>

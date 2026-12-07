@@ -28,4 +28,21 @@ final class ResultScopeOptions
                 'k.title as package_name', 'v.id as version', 'v.version_number', 'v.title as version_name'])
             ->map(fn ($row) => (array) $row)->all();
     }
+    /** Keep only the longest valid prefix of the selected school-scoped path. */
+    public function normalize(array $scope, array $options): array
+    {
+        $rows = collect($options);
+        $selected = [];
+        foreach (['period', 'package', 'version'] as $key) {
+            if (!isset($scope[$key])) {
+                break;
+            }
+            $rows = $rows->filter(fn ($row) => (int) $row[$key] === (int) $scope[$key]);
+            if ($rows->isEmpty()) {
+                break;
+            }
+            $selected[$key] = (int) $scope[$key];
+        }
+        return $selected;
+    }
 }
