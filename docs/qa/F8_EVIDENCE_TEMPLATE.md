@@ -1,0 +1,16 @@
+# QA case evidence
+- Case / source IDs:
+- Run ID / commit:
+- Environment / driver / isolation evidence:
+- Role / synthetic fixture:
+- Tool / version:
+- Preconditions:
+- Steps:
+- Expected:
+- Actual:
+- Status: PENDING
+- Command / exit code / counts:
+- Evidence paths:
+- Defect / retest commit:
+- Cleanup:
+- Reviewer / date:
