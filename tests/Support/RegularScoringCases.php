@@ -57,7 +57,7 @@ trait RegularScoringCases
         $this->package = $this->config->save($this->admin, $this->package->id, $data);
     }
 
-    private function regularReady(array $types = ['single_choice'], array $answers = ['item_01'], string $mode = 'equal', ?array $weights = null, ?array $points = null, bool $evaluate = true, bool $showResult = false): arrayrray
+    private function regularReady(array $types = ['single_choice'], array $answers = ['item_01'], string $mode = 'equal', ?array $weights = null, ?array $points = null, bool $evaluate = true, bool $showResult = false): array
     {
         $this->regularConfigure($mode, $weights, $showResult);
         $ids = $this->mainTypes($types);

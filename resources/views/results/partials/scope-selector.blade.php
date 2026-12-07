@@ -1,18 +1,30 @@
 @php
     $selected = [];
-    foreach (['period','package','version'] as $key) {
-        $value = isset($scopeRoute) ? ($scope[$key] ?? '') : old($key, $scope[$key] ?? '');
-        $selected[$key] = is_scalar($value) ? (string) $value : '';
+
+    foreach (['period', 'package', 'version'] as $key) {
+        $value = $scope[$key] ?? '';
+
+        $selected[$key] = is_scalar($value)
+            ? (string) $value
+            : '';
     }
-    // A successful preview must always use its actual server-validated scope.
-    if (!empty($preview)) {
-        foreach (['period','package','version'] as $key) $selected[$key] = (string) $scope[$key];
-    }
+
     $rows = collect($options);
+
     $periods = $rows->unique('period');
-    $packages = $rows->filter(fn ($r) => (string)$r['period'] === $selected['period'])->unique('package');
-    $versions = $packages->isEmpty() ? collect() : $rows->filter(fn ($r) => (string)$r['period'] === $selected['period'] && (string)$r['package'] === $selected['package']);
-    $chosen = $versions->first(fn ($r) => (string)$r['version'] === $selected['version']);
+
+    $packages = $rows
+        ->filter(
+            fn ($row) =>
+                (string) $row['period'] === $selected['period']
+        )
+        ->unique('package');
+
+    $versions = $rows->filter(
+        fn ($row) =>
+            (string) $row['period'] === $selected['period']
+            && (string) $row['package'] === $selected['package']
+    );
 @endphp
 <x-ui.card title="Pilih ujian">
     <p class="cbt-muted text-sm mb-4">Pilih periode, paket, lalu versi paket yang telah diterbitkan.</p>
