@@ -95,6 +95,21 @@ class LayoutFoundationTest extends TestCase
 
     public function test_pending_modules_are_disabled(): void
     {
+        config(['navigation' => [
+            ...config('navigation'),
+            [
+                'label' => 'Modul uji',
+                'items' => [
+                    [
+                        'label' => 'Modul belum tersedia',
+                        'icon' => 'dashboard',
+                        'route' => 'admin.qa-unavailable-module.index',
+                        'roles' => ['admin'],
+                    ],
+                ],
+            ],
+        ]]);
+
         $admin = User::factory()
             ->for($this->school)
             ->admin()

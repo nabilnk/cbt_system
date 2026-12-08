@@ -686,10 +686,6 @@
 
                 @include('admin.partials.dashboard-analytics')
 
-            @else
-
-       @if ($user->isTeacher())
-
             @endif
 
         @endif

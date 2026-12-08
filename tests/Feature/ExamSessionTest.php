@@ -3,7 +3,7 @@ namespace Tests\Feature;
 
 use App\Models\{ExamPackage, ExamPeriod, ExamSession, ExamVersion, Question, QuestionVersion, School, User};
 use App\Services\Academic\{AcademicCalendarService, MasterCatalogService};
-use App\Services\Exams\{ExamFoundationService, ExamConfigurationService, ExamQuestionService, ExamPracticeService, ExamSessionService};
+use App\Services\Exams\{ExamFoundationService, ExamConfigurationService, ExamQuestionService, ExamPracticeService, ExamLifecycleService, ExamSessionService};
 use App\Services\Questions\{QuestionBankService, ObjectiveQuestionService, WrittenQuestionService, QuestionPublicationService, DraftRevision};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\{DB, Hash, Storage};
@@ -196,9 +196,28 @@ class ExamSessionTest extends TestCase
         return route('admin.exam-sessions.update', $s->id);
     }
 
+    private function scheduledSessionForCards(): ExamSession
+    {
+        $license = $this->school->license()->getRelated()->newInstance();
+        $license->forceFill(['expires_on' => '2026-12-15', 'student_limit' => 500]);
+        $this->school->license()->save($license);
+
+        $package = app(ExamLifecycleService::class)->publish(
+            $this->admin,
+            $this->package->id,
+            $this->ref($this->package) + ['confirm' => 1]
+        );
+        $session = $this->save(['version_refs' => [$this->versionRef($package)]]);
+
+        return $this->sessions->schedule($this->admin, $session->id, [
+            'revision' => $session->revision,
+            'confirm' => 1,
+        ]);
+    }
+
     public function test_period_cards_listing_and_legacy_redirect(): void
     {
-        $s = $this->save();
+        $s = $this->scheduledSessionForCards();
         $this->get(route('admin.exam-cards.index', ['period_id' => $this->period->id, 'class_id' => $this->classId]))
             ->assertOk()->assertViewHas('cards', fn($p) => $p->total() === 1 && $p->perPage() === 50);
         $this->get(route('admin.exam-sessions.cards', $s->id))
@@ -210,7 +229,7 @@ class ExamSessionTest extends TestCase
     public function test_period_cards_student_ownership(): void
     {
         $other = $this->studentIn($this->classId);
-        $this->save();
+        $this->scheduledSessionForCards();
         $this->actingAs($this->student)->get(route('student.exam-cards.print', $this->period->id))
             ->assertOk()->assertViewHas('cards', fn($cards) => $cards->count() === 1 && (int) $cards->first()['id'] === (int) $this->student->id);
         $this->get(route('student.exam-cards.print', ['period' => $this->period->id, 'student' => $other->id]))->assertForbidden();
