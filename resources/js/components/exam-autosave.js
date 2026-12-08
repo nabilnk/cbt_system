@@ -341,7 +341,7 @@ export default function examAutosave() {
                     this.stop('Data telah berubah di halaman lain. Muat ulang halaman.'); return;
                 }
                 this.revision = ack.revision; this.answered = ack.answered;
-                const tile = this.$el.querySelector(`[data-question-position="${ack.question_position}"]`);
+                const tile = this.$root.querySelector(`[data-question-position="${ack.question_position}"]`);
                 if (tile) {
                     tile.dataset.answered = ack.question_answered ? '1' : '0';
                     tile.dataset.flagged = ack.question_flagged ? '1' : '0';

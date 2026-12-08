@@ -132,7 +132,9 @@ class ExamPracticeTest extends TestCase
     {
         $p=$this->package();
         foreach(['edit','catalog','update'] as $action) $this->assertTrue(Route::has('admin.exam-packages.practice.'.$action));
-        $this->actingAs($this->admin)->get($this->url($p,'edit'))->assertOk()->assertSee('Simpan Pengaturan Latihan')->assertViewHas('settings',fn($s)=>$s['required']===true && $s['duration_minutes']===5);
+        $response = $this->actingAs($this->admin)->get($this->url($p,'edit'))->assertOk()->assertSee('Simpan Pengaturan Latihan')->assertViewHas('settings',fn($s)=>$s['required']===true && $s['duration_minutes']===5);
+        $this->assertSame(1, substr_count($response->getContent(), 'id="practice-duration"'));
+        $this->assertSame(1, substr_count($response->getContent(), 'name="duration_minutes"'));
         $this->get(route('admin.exam-packages.edit',$p->id))->assertOk()->assertSee('Kelola Latihan');
         $this->assertNull($p->latestVersion->practice_config);
         $this->assertSame([], $this->rows($p));

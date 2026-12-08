@@ -89,11 +89,6 @@
                             <p class="cbt-muted text-xs">Durasi latihan tidak mengurangi durasi ujian utama ({{ $version->exam_config['duration_minutes'] }} menit).</p>
                         </div>
                         <div class="cbt-field">
-                            <label for="practice-duration" class="cbt-field-label">Durasi Latihan (menit)</label>
-                            <input id="practice-duration" type="number" name="duration_minutes" value="{{ $settings['duration_minutes'] }}" min="1" max="60" step="1" required class="cbt-input w-full sm:w-48">
-                            <p class="cbt-muted text-xs">Durasi latihan tidak mengurangi durasi ujian utama ({{ $version->exam_config['duration_minutes'] }} menit).</p>
-                        </div>
-                        <div class="cbt-field">
                             <label for="practice-instructions" class="cbt-field-label">Petunjuk dan Tata Tertib Ujian</label>
                             <textarea id="practice-instructions" name="instructions" rows="5" maxlength="5000" required class="cbt-input w-full resize-y">{{ $settings['instructions'] }}</textarea>
                         </div>

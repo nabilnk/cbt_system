@@ -9,7 +9,7 @@ function make() {
     const c = create();
     Object.assign(c,{ready:true,remaining:100,attemptId:1,revision:1,position:1,total:3,
         endpoint:'https://example.test/sync',baseUrl:'https://example.test/main',csrf:'fixture',
-        $el:{querySelector:()=>null},tick(){},collect(){return {answer:this.value,flagged:false};},value:'item_01',
+        $root:{querySelector:()=>null},tick(){},collect(){return {answer:this.value,flagged:false};},value:'item_01',
         scheduleRetry(){this.message='retry';}});
     return c;
 }
@@ -36,6 +36,28 @@ test('queued edit uses new request ID and acknowledged revision', async()=>{
     c.dirty=true; const first=c.pump(); c.value='item_02'; c.dirty=true;
     await c.pump(); assert.equal(bodies.length,1); resolve(); await first; cleanup(c);
     await c.pump(); assert.equal(bodies[1].revision,2); assert.notEqual(bodies[1].request_id,bodies[0].request_id); assert.equal(bodies[1].answer,'item_02'); assert.equal(c.revision,3); cleanup(c);
+});
+test('answer acknowledgement updates the navigator from the Alpine component root', async () => {
+    const component = make();
+    const attributes = new Map();
+    const flag = { hidden: true };
+    const tile = {
+        dataset: {},
+        setAttribute(name, value) { attributes.set(name, value); },
+        querySelector() { return flag; },
+    };
+    component.$el = { querySelector: () => null };
+    component.$root.querySelector = (selector) => {
+        assert.equal(selector, '[data-question-position="1"]');
+        return tile;
+    };
+    globalThis.fetch = async (url, options) => response(JSON.parse(options.body), { question_flagged: true });
+    component.dirty = true;
+    await component.pump();
+    assert.deepEqual(tile.dataset, { answered: '1', flagged: '1' });
+    assert.equal(attributes.get('aria-label'), 'Soal 1, terjawab, ragu-ragu');
+    assert.equal(flag.hidden, false);
+    cleanup(component);
 });
 test('navigation waits for ACK before leaving', async()=>{
     const c=make(); let resolve; moved=[];
