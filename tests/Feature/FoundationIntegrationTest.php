@@ -38,7 +38,7 @@ class FoundationIntegrationTest extends TestCase
 
         $this->actingAs($admin)
             ->get(route('admin.dashboard'))
-            ->assertRedirect(route('login'))
+            ->assertRedirect(route('staff.login'))
             ->assertSessionHasErrors('auth');
 
         $this->assertGuest();
@@ -114,7 +114,7 @@ class FoundationIntegrationTest extends TestCase
             ]);
 
         $this->post(route('logout'))
-            ->assertRedirect(route('login'))
+            ->assertRedirect(route('staff.login'))
             ->assertSessionMissing('foundation_probe');
 
         $this->assertGuest();

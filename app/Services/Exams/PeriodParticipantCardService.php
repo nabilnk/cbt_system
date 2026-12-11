@@ -28,7 +28,7 @@ final class PeriodParticipantCardService
             ->join('exam_sessions as s', function ($j) {
                 $j->on('s.id', '=', 'r.exam_session_id')->on('s.school_id', '=', 'r.school_id');
             })
-            ->where('r.school_id', $schoolId)->where('s.status', 'scheduled')
+            ->where('r.school_id', $schoolId)->whereNull('r.withdrawn_at')->where('s.status', 'scheduled')
             ->when($studentId !== null, fn ($q) => $q->where('r.student_id', $studentId));
     }
 
@@ -49,7 +49,7 @@ final class PeriodParticipantCardService
             ->when($class !== null, fn ($q) => $q->where('r.school_class_id', $class))
             ->join('users as u', function ($j) {
                 $j->on('u.id', '=', 'r.student_id')->on('u.school_id', '=', 'r.school_id');
-            })->where('u.role', 'student')->select('r.student_id as id', 'u.name', 'u.nisn')->distinct();
+            })->where('u.role', 'student')->select('r.student_id as id', 'u.name', 'u.nisn', 'u.participant_number')->distinct();
     }
 
     public function listing(User $actor, string $role, int $periodId, ?int $classId, int $page): array
@@ -88,11 +88,11 @@ final class PeriodParticipantCardService
             $base = $this->roster($sid, null)->where('s.exam_period_id', $periodId)->whereIn('r.student_id', $members);
             $rows = (clone $base)->join('users as u', function ($j) {
                 $j->on('u.id', '=', 'r.student_id')->on('u.school_id', '=', 'r.school_id');
-            })->join('school_classes as c', function ($j) {
+            })->leftJoin('school_classes as c', function ($j) {
                 $j->on('c.id', '=', 'r.school_class_id')->on('c.school_id', '=', 'r.school_id');
             })->where('u.role', 'student')->orderBy('u.name')->orderBy('r.student_id')
                 ->orderBy('s.starts_at')->orderBy('s.id')->limit(20001)
-                ->get(['r.student_id', 'u.name', 'u.nisn', 'c.grade', 'c.name as class_name',
+                ->get(['r.student_id', 'u.name', 'u.nisn', 'u.participant_number', 'c.grade', 'c.name as class_name',
                     's.id as session_id', 's.name as session_name', 's.starts_at', 's.ends_at', 's.timezone']);
             abort_if($rows->count() > 20000 || $rows->pluck('student_id')->unique()->count() !== $members->count(), 409, 'Data peserta memerlukan peninjauan.');
             abort_unless($rows->count() === (clone $base)->count(), 409, 'Data kepesertaan tidak konsisten.');
@@ -108,11 +108,11 @@ final class PeriodParticipantCardService
             $bySession = $exams->groupBy('exam_session_id');
             $cards = $rows->groupBy('student_id')->map(function ($group) use ($bySession) {
                 $first = $group->first();
-                return ['id' => $first->student_id, 'name' => $first->name, 'nisn' => $first->nisn,
+                return ['id' => $first->student_id, 'name' => $first->name, 'nisn' => $first->nisn, 'participant_number' => $first->participant_number,
                     'sessions' => $group->map(function ($row) use ($bySession) {
                         $items = $bySession->get($row->session_id);
                         abort_if(!$items || $items->isEmpty(), 409, 'Jadwal ujian belum lengkap.');
-                        return ['name' => $row->session_name, 'class' => $row->grade . '-' . $row->class_name,
+                        return ['name' => $row->session_name, 'class' => $row->class_name === null ? 'Independen' : $row->grade . '-' . $row->class_name,
                             'start' => \Illuminate\Support\Carbon::parse($row->starts_at, 'UTC')->setTimezone($row->timezone)->format('d/m/Y H:i'),
                             'end' => \Illuminate\Support\Carbon::parse($row->ends_at, 'UTC')->setTimezone($row->timezone)->format('d/m/Y H:i'),
                             'timezone' => $row->timezone, 'exams' => $items];

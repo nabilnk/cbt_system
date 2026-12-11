@@ -901,3 +901,16 @@
 }
 .cbt-rich-table th { font-weight: 600; }
 .cbt-rich-content [data-cbt-math] { max-width: 100%; }
+
+.cbt-exam-dialog {
+    margin: auto;
+    width: min(28rem, calc(100% - 2rem));
+    max-height: calc(100% - 2rem);
+    overflow: auto;
+    border: 1px solid var(--cbt-border);
+    border-radius: var(--cbt-radius);
+    padding: 1.25rem;
+    background: var(--cbt-surface);
+    color: var(--cbt-text);
+}
+.cbt-exam-dialog::backdrop { background: rgb(15 23 42 / 0.65); }

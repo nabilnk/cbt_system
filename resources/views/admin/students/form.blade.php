@@ -60,6 +60,7 @@
                 @endif
 
                 <div class="grid gap-5 sm:grid-cols-2">
+                    <x-ui.input name="participant_number" label="Nomor Peserta (opsional)" :value="$student?->participant_number" maxlength="40" />
 
                     <x-ui.input
                         name="nisn"

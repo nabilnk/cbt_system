@@ -40,7 +40,7 @@ class ExamAttemptService
         }
         abort_if($attempts->isNotEmpty(),409,'Referensi attempt tidak sesuai jadwal.');
         abort_unless($current,409,'Seluruh ujian pada sesi telah diselesaikan.');
-        if ((!$existing || $existing->status===ExamAttempt::PREPARED) && now('UTC')->addMinutes($remaining) > $session->ends_at) {
+        if (!$session->isFlexible() && (!$existing || $existing->status===ExamAttempt::PREPARED) && now('UTC')->addMinutes($remaining) > $session->ends_at) {
             throw ValidationException::withMessages(['session'=>'Waktu tersisa tidak cukup untuk ujian dan latihan yang belum diselesaikan.']);
         }
         if (!$existing && $create) {

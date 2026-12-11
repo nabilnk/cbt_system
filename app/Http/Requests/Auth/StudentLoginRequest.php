@@ -14,10 +14,13 @@ class StudentLoginRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'identity_type' => ['sometimes', 'in:nisn,participant_number'],
+            'participant_number' => $this->input('identity_type') === 'participant_number'
+                ? ['required', 'string', 'regex:/\A[A-Za-z0-9][A-Za-z0-9_-]{0,39}\z/']
+                : ['missing'],
             'nisn' => [
-                'required',
-                'string',
-                'regex:/^[0-9]{10}$/',
+                ...($this->input('identity_type') === 'participant_number'
+                    ? ['missing'] : ['required', 'string', 'regex:/\A[0-9]{10}\z/']),
             ],
 
             'password' => [
@@ -31,6 +34,8 @@ class StudentLoginRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'participant_number.required' => 'Nomor peserta wajib diisi.',
+            'participant_number.regex' => 'Gunakan huruf, angka, tanda hubung atau garis bawah pada nomor peserta.',
             'nisn.required' =>
                 'NISN wajib diisi.',
 

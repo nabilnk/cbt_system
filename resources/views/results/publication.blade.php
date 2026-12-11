@@ -16,11 +16,27 @@
             <form method="POST" action="{{ route('results.publication.preview') }}" class="flex flex-wrap gap-2">
                 @csrf
                 @foreach(['period','package','version'] as $field)<input type="hidden" name="{{ $field }}" value="{{ $chosen[$field] }}">@endforeach
-                <button class="cbt-button cbt-button-primary" type="submit">Periksa kesiapan</button>
+                @unless(($publicationMode ?? 'manual') === 'automatic')
+                    <button class="cbt-button cbt-button-primary" type="submit">Periksa kesiapan</button>
+                @endunless
                 <button class="cbt-button cbt-button-secondary" type="submit" formaction="{{ route('results.publication.history') }}">Riwayat publikasi</button>
                 <a class="cbt-button cbt-button-secondary" href="{{ route('results.report', array_intersect_key($chosen,array_flip(['period','package','version']))) }}">Laporan nilai</a>
             </form>
         </x-ui.card>
+        @if(($publicationMode ?? 'manual') === 'cohort')
+            <x-ui.card title="Kelompok Penilaian">
+                @if($cohortClosed)
+                    <p>Kelompok ditutup. Hasil tersedia setelah semua ujian dan koreksi selesai.</p>
+                @else
+                    <form method="POST" action="{{ route('results.publication.close') }}" class="space-y-3">
+                        @csrf
+                        @foreach(['period','package','version'] as $field)<input type="hidden" name="{{ $field }}" value="{{ $chosen[$field] }}">@endforeach
+                        <label class="flex items-center gap-2"><input type="checkbox" name="confirm" value="1" required> Saya sudah memeriksa daftar peserta kelompok.</label>
+                        <x-ui.button type="submit">Tutup Kelompok</x-ui.button>
+                    </form>
+                @endif
+            </x-ui.card>
+        @endif
         @if($preview)
             <x-ui.card title="Ringkasan kesiapan">
                 <p class="text-3xl font-bold tabular-nums">{{ $preview['count'] }}</p>
@@ -43,6 +59,7 @@
                 @endif
             </x-ui.card>
         @endif
+        @unless(($publicationMode ?? 'manual') === 'automatic')
         <x-ui.card title="Hitung ulang nilai">
             <p class="cbt-muted text-sm mb-4">Hitung nilai setelah seluruh sesi terkait selesai dan jawaban telah dikoreksi. Penghitungan tidak otomatis memublikasikan hasil. Periksa kesiapan kembali setelah selesai.</p>
             <form method="POST" action="{{ route('results.publication.recalculate') }}" class="space-y-4">
@@ -52,6 +69,7 @@
                 <button class="cbt-button cbt-button-secondary" type="submit">Hitung ulang</button>
             </form>
         </x-ui.card>
+        @endunless
     @else
         <p class="cbt-muted text-sm">Lengkapi dan terapkan pilihan ujian untuk menampilkan aksi.</p>
     @endif

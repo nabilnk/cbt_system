@@ -80,7 +80,7 @@ class QuestionBankService
         if ($actor->isTeacher()) {
             $effectiveSubjects = $this->assignments
                 ->effective($actor)
-                ->select('subject_id');
+                ->select('subject_id')->toBase()->union($this->independentSubjects($actor));
 
             $query->whereIn('id', $effectiveSubjects);
         }
@@ -98,7 +98,7 @@ class QuestionBankService
         if ($actor->isTeacher()) {
             $effectiveSubjects = $this->assignments
                 ->effective($actor)
-                ->select('subject_id');
+                ->select('subject_id')->toBase()->union($this->independentSubjects($actor));
 
             $query
                 ->where('created_by', $actor->id)
@@ -106,6 +106,12 @@ class QuestionBankService
         }
 
         return $query;
+    }
+
+    private function independentSubjects(User $actor): \Illuminate\Database\Query\Builder
+    {
+        return app(\App\Services\Teachers\IndependentTeacherAssignments::class)
+            ->effective($actor)->select('assignment.subject_id');
     }
 
     public function find(

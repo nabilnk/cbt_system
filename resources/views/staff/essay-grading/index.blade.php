@@ -26,7 +26,7 @@
                 </select>
             </div>
             <div><label for="search" class="cbt-field-label">Peserta</label>
-                <input id="search" name="search" class="cbt-input w-full" maxlength="100" value="{{ $filters['search'] ?? '' }}" placeholder="Nama atau NISN">
+                <input id="search" name="search" class="cbt-input w-full" maxlength="100" value="{{ $filters['search'] ?? '' }}" placeholder="Nama, NISN, atau nomor peserta">
             </div>
             <div><label for="status" class="cbt-field-label">Status</label>
                 <select id="status" name="status" class="cbt-input w-full">
@@ -46,7 +46,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3 border-b py-4" style="border-color:var(--cbt-border)">
                 <div class="min-w-0">
                     <p class="font-semibold break-words">{{ $a->student_name }} · {{ $a->class_grade }} {{ $a->class_name }}</p>
-                    <p class="cbt-muted text-sm">{{ $a->nisn ?: '—' }} · {{ $a->exam_title }} · {{ $a->session_name }}</p>
+                    <p class="cbt-muted text-sm">{{ $a->nisn ?? $a->participant_number ?? '—' }} · {{ $a->exam_title }} · {{ $a->session_name }}</p>
                     <p class="cbt-muted text-sm">{{ $a->graded_count }}/{{ $a->essay_count }} uraian dikoreksi</p>
                     @if((int)$a->graded_count === (int)$a->essay_count)
                         <p class="text-sm font-medium text-green-600 dark:text-green-400">Selesai dikoreksi</p>

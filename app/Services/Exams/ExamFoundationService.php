@@ -58,10 +58,12 @@ class ExamFoundationService
         return Subject::query()->where('school_id', $actor->school_id)->where('is_active', true);
     }
 
-    private function periodRules(bool $creating): array
+    private function periodRules(bool $creating, bool $independent = false): array
     {
         return [
-            'semester_id' => $creating ? ['required', 'integer', 'min:1'] : ['missing'],
+            'calendar_mode' => $creating ? ['sometimes', 'in:academic,independent'] : ['missing'],
+            'semester_id' => $creating && !$independent ? ['required', 'integer', 'min:1'] : ['missing'],
+            'independent_code' => ['missing'],
             'code' => $creating ? ['required', 'string', 'max:30', 'regex:/^[A-Za-z0-9_-]+$/D'] : ['missing'],
             'name' => ['required', 'string', 'max:150'],
             'starts_on' => ['required', 'date_format:Y-m-d'],
@@ -85,17 +87,20 @@ class ExamFoundationService
     public function createPeriod(User $actor, array $input): ExamPeriod
     {
         return $this->mutate($actor, function (User $actor) use ($input) {
-            $data = Validator::make($input, $this->periodRules(true))->validate();
-            $semester = $this->semesters($actor)->findOrFail((int) $data['semester_id']);
-            $this->checkDates($semester, $data['starts_on'], $data['ends_on']);
+            $data = Validator::make($input, $this->periodRules(true, ($input['calendar_mode'] ?? null) === 'independent'))->validate();
+            $semester = isset($data['semester_id']) ? $this->semesters($actor)->findOrFail((int) $data['semester_id']) : null;
+            if ($semester !== null) {
+                $this->checkDates($semester, $data['starts_on'], $data['ends_on']);
+            }
             $code = strtoupper($data['code']);
-            if ($this->periods($actor)->where('semester_id', $semester->id)->where('code', $code)->exists()) {
-                $this->invalid('code', 'Kode periode sudah digunakan pada semester ini.');
+            if ($this->periods($actor)->where('semester_id', $semester?->id)->where('code', $code)->exists()) {
+                $this->invalid('code', $semester ? 'Kode periode sudah digunakan pada semester ini.' : 'Kode periode independen sudah digunakan.');
             }
             $period = new ExamPeriod;
             $period->school_id = $actor->school_id;
-            $period->academic_year_id = $semester->academic_year_id;
-            $period->semester_id = $semester->id;
+            $period->calendar_mode = $data['calendar_mode'] ?? 'academic';
+            $period->academic_year_id = $semester?->academic_year_id;
+            $period->semester_id = $semester?->id;
             $period->code = $code;
             $period->name = trim($data['name']);
             if ($period->name === '') {
@@ -116,8 +121,9 @@ class ExamFoundationService
             $data = Validator::make($input, $this->periodRules(false))->validate();
             abort_if($period->revision !== (int) $data['revision'], 409, 'Data sudah berubah. Muat ulang halaman.');
             abort_if($period->isArchived(), 409, 'Periode sudah diarsipkan.');
-            $semester = $this->semesters($actor)->findOrFail($period->semester_id);
-            $this->checkDates($semester, $data['starts_on'], $data['ends_on']);
+            if (!$period->datesFitCalendar($data['starts_on'], $data['ends_on'])) {
+                $this->invalid('starts_on', 'Tanggal periode harus berada dalam rentang semester.');
+            }
             // Keep the period window stable after the first package is created.
             if (
                 $period->packages()->exists() && (
@@ -142,8 +148,9 @@ class ExamFoundationService
     private function assertUsablePeriod(User $actor, ExamPeriod $period): void
     {
         abort_if($period->isArchived(), 409, 'Periode sudah diarsipkan.');
-        $semester = $this->semesters($actor)->findOrFail($period->semester_id);
-        $this->checkDates($semester, $period->starts_on->format('Y-m-d'), $period->ends_on->format('Y-m-d'));
+        if (!$period->datesFitCalendar($period->starts_on->format('Y-m-d'), $period->ends_on->format('Y-m-d'))) {
+            $this->invalid('starts_on', 'Tanggal periode harus berada dalam rentang semester.');
+        }
     }
 
     public function archivePeriod(User $actor, int $id, array $input): ExamPeriod

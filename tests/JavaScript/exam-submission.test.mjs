@@ -5,16 +5,19 @@ const source=await readFile(new URL('../../resources/js/components/exam-autosave
 const {default:create}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
 Object.defineProperty(globalThis,'navigator',{configurable:true,value:{onLine:true}});
 let moved=[];
-globalThis.window={confirm:()=>true,location:{assign:url=>moved.push(url)}};
-function make(){navigator.onLine=true;moved=[];window.confirm=()=>true;
-    return Object.assign(create(),{ready:true,remaining:100,attemptId:1,revision:2,csrf:'fixture',finishEndpoint:'/submit',completionUrl:'/completion',submitThreshold:200});}
+globalThis.window={location:{assign:url=>moved.push(url)}};
+function make(){navigator.onLine=true;moved=[];
+    const dialog={open:false,showModal(){this.open=true;},close(){this.open=false;}};
+    return Object.assign(create(),{ready:true,remaining:100,attemptId:1,revision:2,csrf:'fixture',finishEndpoint:'/submit',completionUrl:'/completion',submitThreshold:200,$refs:{submitDialog:dialog}});}
 function response(status='submitted'){return {ok:true,status:200,json:async()=>({attempt_id:1,status,redirect_url:'/completion'})};}
 test('manual submit waits for saved answers and explicit confirmation',async()=>{
     const c=make();let calls=0;globalThis.fetch=async()=>{calls++;return response();};
     c.dirty=true;await c.finishExam();assert.equal(calls,0);c.dirty=false;
     c.flight={id:'pending'};await c.finishExam();assert.equal(calls,0);c.flight=null;
-    window.confirm=()=>false;await c.finishExam();assert.equal(calls,0);
-    window.confirm=()=>true;await c.finishExam();assert.equal(calls,1);assert.equal(c.finishDone,true);assert.deepEqual(moved,['/completion']);
+    c.openFinish();assert.equal(c.$refs.submitDialog.open,true);
+    c.$refs.submitDialog.close();assert.equal(calls,0);
+    c.openFinish();c.$refs.submitDialog.close();await c.finishExam();
+    assert.equal(calls,1);assert.equal(c.finishDone,true);assert.deepEqual(moved,['/completion']);
 });
 test('minimum and blocking and active security gate disable manual submit',async()=>{
     const c=make();let calls=0;globalThis.fetch=async()=>{calls++;return response();};
@@ -25,6 +28,15 @@ test('timeout is explicit and allowed even blocked and pending',async()=>{
     const c=make();c.remaining=0;c.securityRequired=true;c.securityBlocked=true;c.dirty=true;
     globalThis.fetch=async(_,opt)=>{assert.deepEqual(JSON.parse(opt.body),{attempt_id:1,revision:2,intent:'timeout',confirm:1});return response('auto_submitted');};
     await c.finishExam(true);assert.equal(c.finishDone,true);assert.deepEqual(moved,['/completion']);
+});
+test('timeout closes the confirmation dialog and still submits automatically',async()=>{
+    const c=make();c.openFinish();c.initial=0;c.anchor=performance.now();
+    let complete;
+    const sent=new Promise(resolve=>complete=resolve);
+    globalThis.fetch=async(_,opt)=>{assert.equal(JSON.parse(opt.body).intent,'timeout');complete();return response('auto_submitted');};
+    c.tick();await sent;
+    assert.equal(c.$refs.submitDialog.open,false);
+    assert.equal(c.finishTimeoutTried,true);
 });
 test('lost acknowledgement freezes manual editing and does not claim completion',async()=>{
     const c=make();globalThis.fetch=async()=>{throw new Error('lost');};await c.finishExam();

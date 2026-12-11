@@ -1,3 +1,5 @@
+@props(['showValidation' => true])
+
 @if (session('success') || session('status'))
 
     <div
@@ -30,7 +32,7 @@
 
 @endif
 
-@if (session('error') || $errors->any())
+@if (session('error') || ($showValidation && $errors->any()))
 
     <div
         class="cbt-flash cbt-flash-error"

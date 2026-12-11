@@ -83,7 +83,8 @@ class StudentController extends Controller
                     $query->where(function ($query) use ($search) {
                         $query
                             ->where('name', 'like', '%'.$search.'%')
-                            ->orWhere('nisn', 'like', '%'.$search.'%');
+                            ->orWhere('nisn', 'like', '%'.$search.'%')
+                            ->orWhere('participant_number', 'like', '%'.$search.'%');
                     });
                 }
             )
@@ -120,6 +121,9 @@ class StudentController extends Controller
     public function create(Request $request): View
     {
         $school = $this->school($request);
+        if ($request->boolean('independent') || old('account_context') === 'independent') {
+            return view('admin.students.independent', ['student' => null]);
+        }
 
         return view('admin.students.form', [
             'student' => null,
@@ -133,7 +137,12 @@ class StudentController extends Controller
 
     public function store(
         StudentRequest $request
-    ): RedirectResponse {
+    ): RedirectResponse|\Illuminate\Http\Response {
+        if ($request->validated('account_context') === 'independent') {
+            $credentials = $this->students->createIndependent($this->school($request), $request->validated());
+            return response()->view('admin.students.credentials', $credentials)
+                ->header('Cache-Control', 'private, no-store, max-age=0');
+        }
         $student = $this->students->create(
             $this->school($request),
             $request->validated()
@@ -154,6 +163,9 @@ class StudentController extends Controller
             $school,
             $student
         );
+        if ($record->nisn === null && $record->participant_number !== null) {
+            return view('admin.students.independent', ['student' => $record]);
+        }
 
         return view('admin.students.form', [
             'student' => $record,

@@ -67,9 +67,13 @@ class MainExamEngineService
             $this->questions->create($a);
             $now = now('UTC')->startOfSecond();
             // Current practice has finished; reserve current main and all future main/practice durations.
-            if ($now->copy()->addMinutes($remaining - $row->practice_minutes) > $s->ends_at) {
+            if ($now >= $s->ends_at || (!$s->isFlexible() && $now->copy()->addMinutes($remaining - $row->practice_minutes) > $s->ends_at)) {
                 throw ValidationException::withMessages(['session' => 'Waktu tersisa tidak cukup untuk seluruh ujian.']);
             }
+            // Admission holds the school lock, serializing starts across all sessions.
+            $anotherMain = ExamAttempt::query()->where('school_id',$a->school_id)->where('student_id',$a->student_id)
+                ->whereKeyNot($a->id)->where('status',ExamAttempt::IN_PROGRESS)->where('main_deadline_at','>',$now)->exists();
+            abort_if($anotherMain, 409, 'Selesaikan ujian utama yang sedang berlangsung terlebih dahulu.');
             if ($skip) {
                 $a->practice_started_at = $now;
                 $a->practice_deadline_at = $now;

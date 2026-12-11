@@ -37,8 +37,7 @@ class ExamReadinessService
             (int)$version->exam_package_id === (int)$package->id, 403);
         $period = $package->period;
         if ($period->isArchived() || ! $package->subject->is_active ||
-            $period->starts_on->format('Y-m-d') < $period->semester->starts_on->format('Y-m-d') ||
-            $period->ends_on->format('Y-m-d') > $period->semester->ends_on->format('Y-m-d')) {
+            !$period->datesFitCalendar($period->starts_on->format('Y-m-d'), $period->ends_on->format('Y-m-d'))) {
             $this->invalid('Periode atau mata pelajaran tidak tersedia.');
         }
         if (! is_string($version->title) || trim($version->title)==='' || mb_strlen($version->title)>150 ||

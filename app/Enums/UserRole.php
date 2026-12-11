@@ -30,9 +30,9 @@ enum UserRole: string
     {
         return match ($this) {
             self::Admin,
-            self::Teacher => 'login',
+            self::Teacher => 'staff.login',
 
-            self::Student => 'student.login',
+            self::Student => 'login',
         };
     }
 }

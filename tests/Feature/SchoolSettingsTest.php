@@ -91,11 +91,11 @@ class SchoolSettingsTest extends TestCase
 
         $this->assertGuest();
 
-        $this->get(route('login'))
+        $this->get(route('staff.login'))
             ->assertOk()
             ->assertSee('CBT Testing');
 
-        $this->get(route('student.login'))
+        $this->get(route('login'))
             ->assertOk()
             ->assertSee('CBT Testing');
     }

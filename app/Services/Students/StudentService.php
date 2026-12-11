@@ -141,6 +141,7 @@ class StudentService
                 $student->email = null;
 
                 $student->nisn = $data['nisn'];
+                $student->participant_number = $this->participantNumber($school, $data['participant_number'] ?? null);
                 $student->name = $data['name'];
                 $student->gender = $data['gender'];
 
@@ -163,6 +164,44 @@ class StudentService
         );
     }
 
+    private function participantNumber(School $school, ?string $number, ?int $except = null): ?string
+    {
+        if ($number === null) {
+            return null;
+        }
+        $number = strtoupper(trim($number));
+        if (!preg_match('/\A[A-Z0-9][A-Z0-9_-]{0,39}\z/', $number)) {
+            throw ValidationException::withMessages(['participant_number' => 'Nomor peserta tidak valid.']);
+        }
+        if ($school->users()->where('participant_number', $number)
+            ->when($except !== null, fn ($query) => $query->whereKeyNot($except))->exists()) {
+            throw ValidationException::withMessages(['participant_number' => 'Nomor peserta sudah digunakan di sekolah ini.']);
+        }
+        return $number;
+    }
+
+    public function createIndependent(School $school, array $input): array
+    {
+        $data = \Illuminate\Support\Facades\Validator::make($input, [
+            'name' => ['required', 'string', 'max:255'],
+            'participant_number' => ['required', 'string', 'max:40'],
+        ])->validate();
+
+        return $this->mutate($school, function (School $school) use ($data) {
+            $this->ensureCapacity($school, 1);
+            $password = Str::password(20);
+            $student = new User();
+            $student->school_id = $school->id;
+            $student->role = UserRole::Student;
+            $student->participant_number = $this->participantNumber($school, $data['participant_number']);
+            $student->name = $data['name'];
+            $student->password = Hash::make($password);
+            $student->is_active = true;
+            $student->save();
+            return compact('student', 'password');
+        });
+    }
+
     public function update(
         School $school,
         int $id,
@@ -173,18 +212,20 @@ class StudentService
             function (School $school) use ($id, $data) {
                 $student = $this->student($school, $id);
 
-                $this->ensureUniqueNisn(
-                    $school,
-                    $data['nisn'],
-                    $student->id
-                );
+                if ($student->nisn !== null) {
+                    $this->ensureUniqueNisn($school, $data['nisn'], $student->id);
+                }
+                $number = array_key_exists('participant_number', $data)
+                    ? $this->participantNumber($school, $data['participant_number'], $student->id)
+                    : $student->participant_number;
 
-                $revoke = $student->nisn !== $data['nisn']
+                $revoke = $student->nisn !== ($data['nisn'] ?? null) || $student->participant_number !== $number
                     || ($student->is_active && ! (bool) $data['is_active']);
 
-                $student->nisn = $data['nisn'];
+                $student->nisn = $data['nisn'] ?? null;
+                $student->participant_number = $number;
                 $student->name = $data['name'];
-                $student->gender = $data['gender'];
+                $student->gender = $data['gender'] ?? null;
                 $student->is_active = (bool) $data['is_active'];
 
                 $student->save();
@@ -238,6 +279,9 @@ class StudentService
                     $school,
                     $studentId
                 );
+                if ($student->nisn === null && $student->participant_number !== null) {
+                    throw ValidationException::withMessages(['school_class_id' => 'Gunakan daftar peserta sesi untuk akun independen.']);
+                }
 
                 $class = $this->resolveClass(
                     $school,

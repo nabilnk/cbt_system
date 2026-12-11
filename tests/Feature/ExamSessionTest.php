@@ -132,7 +132,7 @@ class ExamSessionTest extends TestCase
         if (!$ready)
             return $p;
         $p = $this->config->save($this->admin, $p->id, $this->ref($p) + [
-            'class_ids' => [$class ?? $this->classId],
+            'class_ids' => $period?->isIndependent() ? [] : [$class ?? $this->classId],
             'duration_minutes' => 90,
             'submit_mode' => 'flexible',
             'navigation_mode' => 'free',
@@ -215,6 +215,88 @@ class ExamSessionTest extends TestCase
         ]);
     }
 
+    public function test_flexible_sessions_reject_multiple_packages_in_posted_payload(): void
+    {
+        $second = $this->package();
+        $this->postJson($this->storeUrl(), $this->data([
+            'timing_mode'=>'flexible','starts_at'=>'2026-12-01','ends_at'=>'2026-12-15',
+            'version_refs'=>[$this->versionRef($this->package),$this->versionRef($second)],
+        ]))->assertUnprocessable()->assertJsonValidationErrors([
+            'version_refs'=>'Sesi fleksibel mendukung satu paket ujian.',
+        ]);
+        $this->assertDatabaseCount('exam_sessions',0);
+    }
+
+    public function test_flexible_independent_session_enrolls_without_class_until_exclusive_cutoff(): void
+    {
+        $this->school->license()->create(['expires_on'=>'2026-12-15','student_limit'=>2]);
+        $period = $this->exams->createPeriod($this->admin, [
+            'calendar_mode'=>'independent','code'=>'FLEX','name'=>'Seleksi','starts_on'=>'2026-12-01','ends_on'=>'2026-12-15',
+        ]);
+        $package = $this->package(period: $period);
+        $package = app(ExamLifecycleService::class)->publish($this->admin,$package->id,$this->ref($package) + ['confirm'=>1]);
+        $session = $this->save([
+            'exam_period_id'=>$period->id,'timing_mode'=>'flexible','starts_at'=>'2026-12-01','ends_at'=>'2026-12-05',
+            'version_refs'=>[$this->versionRef($package)],'class_ids'=>[],'enrollment_mode'=>'selected',
+        ]);
+        $this->assertSame('2026-12-05 17:00:00', $session->ends_at->format('Y-m-d H:i:s'));
+        $this->get(route('admin.exam-sessions.edit',$session))->assertOk()->assertDontSee('Kelas Peserta');
+        $session = $this->sessions->schedule($this->admin, $session->id,['revision'=>$session->revision,'confirm'=>1]);
+        $url = route('admin.exam-sessions.enroll',$session);
+        $this->post($url,['name'=>'Peserta Baru','participant_number'=>'0006'])->assertOk();
+        $this->assertNull($session->participants()->sole()->school_class_id);
+        $this->post($url,['name'=>'Melebihi Kuota','participant_number'=>'0007'])->assertSessionHasErrors('quota');
+        $this->post($url,['student_id'=>$this->student->id])->assertSessionHasNoErrors();
+        $this->assertSame(2,$session->participants()->count());
+        $this->get(route('admin.exam-sessions.edit',$session))->assertOk()->assertSee('Peserta Baru');
+        $this->assertDatabaseCount('exam_enrollment_events',2);
+        $this->travelTo($session->ends_at);
+        $this->post($url,['student_id'=>$this->student->id])->assertSessionHasErrors('enrollment');
+    }
+
+    public function test_scheduled_enrollment_rejects_exact_start_and_rolls_back_unqualified_account(): void
+    {
+        $session = $this->scheduledSessionForCards();
+        $other = $this->classB();
+        $url = route('admin.exam-sessions.enroll', $session);
+        $this->travelTo($session->starts_at->subSecond());
+        $this->post($url,['name'=>'Peserta Salah Kelas','nisn'=>'1234000001','gender'=>'L','school_class_id'=>$other])
+            ->assertSessionHasErrors('student_id');
+        $this->assertDatabaseMissing('users',['nisn'=>'1234000001']);
+        $this->travelTo($session->starts_at);
+        $this->post($url,['student_id'=>$this->student->id])->assertSessionHasErrors('enrollment');
+    }
+
+    public function test_active_token_can_be_revealed_without_rotation_and_legacy_hash_stays_intact(): void
+    {
+        $session = $this->scheduledSessionForCards();
+        $issued = $this->sessions->issueToken($this->admin,$session->id,['revision'=>$session->revision]);
+        $session->refresh();
+        $this->travelTo($session->token_valid_from);
+        $url = route('admin.exam-sessions.token.reveal',$session);
+        $this->post($url)->assertOk()->assertSee($issued['token'])->assertHeader('Cache-Control','max-age=0, no-store, private');
+        $this->assertDatabaseHas('exam_token_access_events',['exam_session_id'=>$session->id,'action'=>'revealed']);
+        $this->assertSame($session->token_hash,$session->fresh()->token_hash);
+        $this->assertSame($session->revision,$session->fresh()->revision);
+        DB::table('exam_sessions')->where('id',$session->id)->update(['token_ciphertext'=>null]);
+        $this->post($url)->assertSessionHasErrors('token');
+        $this->assertTrue(Hash::check($issued['token'],$session->fresh()->token_hash));
+        $this->travelTo($session->token_expires_at);
+        $this->post($url)->assertSessionHasErrors('token');
+    }
+
+    public function test_reveal_rejects_ciphertext_from_a_previous_token_generation(): void
+    {
+        $session = $this->scheduledSessionForCards();
+        $this->sessions->issueToken($this->admin,$session->id,['revision'=>$session->revision]);
+        $old = $session->fresh();
+        $this->travelTo($old->token_valid_from);
+        $this->sessions->issueToken($this->admin,$session->id,['revision'=>$old->revision]);
+        DB::table('exam_sessions')->where('id',$session->id)->update(['token_ciphertext'=>$old->token_ciphertext]);
+        $this->post(route('admin.exam-sessions.token.reveal',$session))->assertSessionHasErrors('token');
+        $this->assertDatabaseMissing('exam_token_access_events',['exam_session_id'=>$session->id,'action'=>'revealed']);
+    }
+
     public function test_period_cards_listing_and_legacy_redirect(): void
     {
         $s = $this->scheduledSessionForCards();
@@ -242,6 +324,25 @@ class ExamSessionTest extends TestCase
         $this->get(route('admin.exam-sessions.index'))->assertOk()->assertSee('Belum ada sesi');
         $this->get(route('admin.exam-sessions.create'))->assertOk()->assertSee('Pilih Periode');
         $this->get(route('admin.exam-sessions.create', ['period_id' => $this->period->id]))->assertOk()->assertSee('Urutan Ujian');
+    }
+    public function test_session_form_has_version_specific_targets_and_keeps_valid_edit_class(): void
+    {
+        $otherClass = $this->classB();
+        $other = $this->package($otherClass);
+        $create = $this->get(route('admin.exam-sessions.create', ['period_id' => $this->period->id]))->assertOk();
+        $versions = $create->viewData('versions')->keyBy('id');
+        $this->assertSame([$this->classId], $versions[$this->package->latestVersion->id]->targetClasses->modelKeys());
+        $this->assertSame([$otherClass], $versions[$other->latestVersion->id]->targetClasses->modelKeys());
+        $create->assertSee('Pilih Semua Kelas yang Sesuai');
+
+        $record = $this->save();
+        $edit = route('admin.exam-sessions.edit', $record->id);
+        $this->get($edit)->assertOk()->assertSee('value="'.$this->classId.'" x-model="classIds"', false);
+        $this->assertSame([$this->classId], $record->targetClasses->modelKeys());
+        $this->from($edit)->patch(route('admin.exam-sessions.update', $record->id), [
+            'revision' => $record->revision, 'class_ids' => [$this->classId],
+        ])->assertRedirect($edit)->assertSessionHasInput('class_ids', [$this->classId]);
+        $this->assertSame([$this->classId], $record->fresh()->targetClasses->modelKeys());
     }
     public function test_session_creation_pins_order_duration_and_utc(): void
     {

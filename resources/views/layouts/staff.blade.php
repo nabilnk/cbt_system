@@ -22,7 +22,7 @@
                 class="cbt-page"
             >
 
-                <x-ui.flash />
+                <x-ui.flash :show-validation="! $__env->hasSection('validation-in-form')" />
 
                 @yield('content')
 

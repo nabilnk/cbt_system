@@ -18,7 +18,8 @@ class MainExamClock
         abort_unless($a->submitted_at===null && $start && $deadline && $a->practice_finished_at
             && $minutes>=1 && $minutes<=480 && $start >= $a->practice_finished_at
             && $start >= $session->starts_at && $start <= now('UTC')
-            && $extra>=0 && $extra<=30 && $deadline->equalTo($start->addMinutes($minutes+$extra)) && $deadline <= $session->ends_at
+            && $extra>=0 && $extra<=30 && $deadline->equalTo($start->addMinutes($minutes+$extra))
+            && ($session->isFlexible() ? $start < $session->ends_at : $deadline <= $session->ends_at)
             && $a->main_revision>=1 && $a->current_position>=1,409,'Timer ujian utama tidak konsisten.');
         $this->assertLedger($a,$minutes);
     }

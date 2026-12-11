@@ -17,20 +17,28 @@
         @if($editing)
             <div class="mb-5 grid gap-3 sm:grid-cols-2">
                 <div><p class="cbt-muted text-xs">Kode</p><p class="font-medium">{{ $period->code }}</p></div>
-                <div><p class="cbt-muted text-xs">Tahun Ajaran / Semester</p><p class="font-medium">{{ $period->academicYear->label }} / {{ $period->semester->number === 1 ? 'Ganjil' : 'Genap' }}</p></div>
+                <div><p class="cbt-muted text-xs">Kalender</p><p class="font-medium">{{ $period->isIndependent() ? 'Independen' : $period->academicYear->label.' / '.($period->semester->number === 1 ? 'Ganjil' : 'Genap') }}</p></div>
             </div>
         @endif
         @if($archived)
             <div class="space-y-2"><x-ui.badge variant="neutral">Diarsipkan</x-ui.badge><p>{{ $period->name }}</p><p>{{ $period->starts_on->format('d/m/Y') }} – {{ $period->ends_on->format('d/m/Y') }}</p></div>
         @else
-            <form method="POST" action="{{ $editing ? route('admin.exam-periods.update',$period->id) : route('admin.exam-periods.store') }}" class="space-y-4">
+            <form method="POST" action="{{ $editing ? route('admin.exam-periods.update',$period->id) : route('admin.exam-periods.store') }}" class="space-y-4"
+                @unless($editing) x-data="{ calendar: @js(old('calendar_mode') === 'independent' ? 'independent' : 'academic') }" @endunless>
                 @csrf
                 @if($editing)
                     @method('PATCH')
                     <input type="hidden" name="revision" value="{{ old('revision',$period->revision) }}">
                 @else
-                    <div class="cbt-field"><label for="semester_id" class="cbt-field-label">Tahun Ajaran / Semester</label>
-                        <select id="semester_id" name="semester_id" class="cbt-input w-full" required>
+                    <div class="cbt-field">
+                        <label for="calendar_mode" class="cbt-field-label">Kalender</label>
+                        <select id="calendar_mode" name="calendar_mode" class="cbt-input w-full" x-model="calendar">
+                            <option value="academic">Kalender akademik</option>
+                            <option value="independent">Independen</option>
+                        </select>
+                    </div>
+                    <div class="cbt-field" x-show="calendar === 'academic'"><label for="semester_id" class="cbt-field-label">Tahun Ajaran / Semester</label>
+                        <select id="semester_id" name="semester_id" class="cbt-input w-full" :required="calendar === 'academic'" :disabled="calendar !== 'academic'">
                             <option value="">Pilih semester</option>
                             @foreach($semesters as $semester)
                                 <option value="{{ $semester->id }}" @selected((string)old('semester_id') === (string)$semester->id)>{{ $years[$semester->academic_year_id] }} / {{ $semester->number === 1 ? 'Ganjil' : 'Genap' }} ({{ $semester->starts_on->format('d/m/Y') }} – {{ $semester->ends_on->format('d/m/Y') }})</option>

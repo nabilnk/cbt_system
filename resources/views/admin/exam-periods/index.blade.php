@@ -26,7 +26,13 @@
                 @foreach($records as $period)
                     <tr>
                         <td><div class="font-semibold">{{ $period->name }}</div><span class="cbt-muted text-xs">{{ $period->code }}</span></td>
-                        <td>{{ $period->academicYear->label }}<br><span class="cbt-muted text-xs">{{ $period->semester->number === 1 ? 'Ganjil' : 'Genap' }}</span></td>
+                        <td>
+                            @if($period->isIndependent())
+                                Independen
+                            @else
+                                {{ $period->academicYear->label }}<br><span class="cbt-muted text-xs">{{ $period->semester->number === 1 ? 'Ganjil' : 'Genap' }}</span>
+                            @endif
+                        </td>
                         <td>{{ $period->starts_on->format('d/m/Y') }} – {{ $period->ends_on->format('d/m/Y') }}</td>
                         <td>{{ $period->packages_count }}</td>
                         <td><x-ui.badge :variant="$period->isArchived() ? 'neutral' : 'success'">{{ $period->isArchived() ? 'Diarsipkan' : 'Tersedia' }}</x-ui.badge></td>

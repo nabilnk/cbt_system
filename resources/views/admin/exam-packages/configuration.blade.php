@@ -36,6 +36,9 @@
         <input type="hidden" name="version_id" value="{{ old('version_id', $version->id) }}">
         <input type="hidden" name="draft_revision" value="{{ old('draft_revision', $version->draft_revision) }}">
         <fieldset @disabled($readOnly) class="space-y-6 min-w-0">
+            @if($package->period->isIndependent())
+                <x-ui.card title="Peserta Ujian"><p class="cbt-muted text-sm">Peserta periode independen dipilih pada sesi ujian.</p></x-ui.card>
+            @else
             <x-ui.card title="Kelas Peserta">
                 <p class="cbt-muted text-sm mb-3">Pilih kelas dari tahun ajaran periode ujian. {{ $package->period->name }}</p>
                 @if($classes->isEmpty())
@@ -51,6 +54,7 @@
                 </div>
                 <p class="cbt-muted text-xs mt-3">Kelas nonaktif tidak dapat dipilih untuk penyimpanan baru.</p>
             </x-ui.card>
+            @endif
             <x-ui.card title="Waktu dan Navigasi">
                 <div class="grid gap-4 sm:grid-cols-2">
                     <x-ui.input name="duration_minutes" label="Durasi (menit)" type="number" :value="$config['duration_minutes']" min="1" max="480" step="1" required />
@@ -97,6 +101,14 @@
                     </div>
                     <p x-show="scoringMode === 'regular' && weightMode === 'per_question'" x-cloak class="cbt-muted text-sm">Bobot ditentukan saat memilih soal paket.</p>
                     <p x-show="scoringMode === 'response_based'" x-cloak class="cbt-muted text-sm">Hasil akhir mengikuti proses penilaian kelompok peserta yang sesuai.</p>
+                    <input type="hidden" name="publication_mode" value="cohort" :disabled="scoringMode !== 'response_based'">
+                    <div class="cbt-field" x-show="scoringMode === 'regular'" x-cloak>
+                        <label class="cbt-field-label" for="publication-mode">Publikasi Hasil</label>
+                        <select id="publication-mode" name="publication_mode" class="cbt-input" :disabled="scoringMode !== 'regular'">
+                            <option value="manual" @selected(old('publication_mode', $config['publication_mode'] ?? 'manual') === 'manual')>Manual oleh Admin</option>
+                            <option value="automatic" @selected(old('publication_mode', $config['publication_mode'] ?? '') === 'automatic')>Otomatis setelah koreksi selesai</option>
+                        </select>
+                    </div>
                 </div>
             </x-ui.card>
             <x-ui.card title="Pengacakan dan Hasil">

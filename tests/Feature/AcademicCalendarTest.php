@@ -628,8 +628,9 @@ class AcademicCalendarTest extends TestCase
         $this->actingAs($student)
             ->get(route('student.dashboard'))
             ->assertOk()
-            ->assertSee('2026/2027')
-            ->assertSee('Semester Ganjil')
+            ->assertSee('Sesi Ujian')
+            ->assertDontSee('2026/2027')
+            ->assertDontSee('Semester Ganjil')
             ->assertDontSee('Kelola Tahun Ajaran');
     }
 

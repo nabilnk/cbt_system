@@ -18,10 +18,12 @@ import examAutosave from './components/exam-autosave';
 import examMonitor from './components/exam-monitor';
 
 import examHeartbeat from './components/exam-heartbeat';
+import examSessionForm from './components/exam-session-form';
 
 window.Alpine = Alpine;
 
 Alpine.data('loginPortal', () => ({
+    identityType: 'nisn',
 
     showPassword: false,
 
@@ -80,8 +82,11 @@ Alpine.data('examAutosave', examAutosave);
 Alpine.data('examMonitor', examMonitor);
 
 Alpine.data('examHeartbeat', examHeartbeat);
+Alpine.data('examSessionForm', examSessionForm);
 
 Alpine.start();
+
+document.addEventListener('exam-question-rendered', event => renderRichMath(event.target));
 
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => renderRichMath(), { once: true });

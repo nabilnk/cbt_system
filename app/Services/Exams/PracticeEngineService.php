@@ -66,7 +66,7 @@ class PracticeEngineService
                 // Recheck time AFTER validation. Reserve all remaining exams, including practice.
                 $remaining=$s->exams()->where('position','>=',$row->position)->get()->sum(fn($r)=>$r->main_minutes+$r->practice_minutes);
                 $now=now('UTC')->startOfSecond();
-                if ($now->copy()->addMinutes($remaining)>$s->ends_at) {
+                if ($now >= $s->ends_at || (!$s->isFlexible() && $now->copy()->addMinutes($remaining)>$s->ends_at)) {
                     throw ValidationException::withMessages(['session'=>'Waktu tersisa tidak cukup untuk seluruh ujian.']);
                 }
                 $a->status=ExamAttempt::PRACTICE;

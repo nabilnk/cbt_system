@@ -276,6 +276,19 @@ class PracticeEngineTest extends TestCase
         $this->assertNotContains($main,array_column($r['questions'],'id'));
         $this->get($this->url('practice',$s))->assertOk()->assertSee('Pertanyaan contoh.')->assertDontSee('scoring_config')->assertDontSee('correct_option_keys')->assertDontSee($g->browser_hash);
     }
+
+    public function test_active_practice_uses_an_internal_finish_dialog(): void
+    {
+        [$session] = $this->runPractice();
+
+        $this->get($this->url('practice', $session))
+            ->assertOk()
+            ->assertSee('<dialog', false)
+            ->assertSee('Selesaikan Latihan?')
+            ->assertSee('Batal')
+            ->assertDontSee('return confirm(', false);
+    }
+
     public function test_single_choice_saved_and_restored_without_score(): void
     {
         [$s,$a]=$this->runPractice(); $this->saveAnswer($s,$a,'item_01');

@@ -10,6 +10,14 @@ use Illuminate\Validation\ValidationException;
 
 final class ResultPublicationController extends Controller
 {
+    public function close(Request $request, \App\Services\Exams\ScoringCohortClosure $closure)
+    {
+        $request->validate(['confirm'=>['accepted']]);
+        $scope = $this->scope($request);
+        $closure->close($request->user(),(int)$scope['period'],(int)$scope['package'],(int)$scope['version']);
+        return redirect()->route('results.publication.form',$scope)->with('status','Kelompok penilaian ditutup.');
+    }
+
     public function form(
         Request $request,
         ResultPublicationAccess $access,
@@ -38,11 +46,16 @@ final class ResultPublicationController extends Controller
             );
         }
 
+        $configured = $chosen ? \App\Models\ExamVersion::query()->where('school_id',$request->user()->school_id)
+            ->findOrFail($chosen['version']) : null;
         return response()->view('results.publication', [
             'preview' => null,
             'scope' => $scope,
             'options' => $rows,
             'chosen' => $chosen,
+            'publicationMode' => $configured?->exam_config['publication_mode'] ?? 'manual',
+            'cohortClosed' => $configured && app(\App\Services\Exams\ScoringCohortClosure::class)
+                ->records($request->user()->school_id,[$configured->id])->exists(),
         ])->header('Cache-Control', 'private, no-store');
     }
 

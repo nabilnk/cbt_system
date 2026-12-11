@@ -60,22 +60,25 @@ class EssayGradingAccess
             ->join('users as u', function ($j) {
                 $j->on('u.id', '=', 'a.student_id')->on('u.school_id', '=', 'a.school_id');
             })
-            ->join('school_classes as c', function ($j) {
+            ->leftJoin('school_classes as c', function ($j) {
                 $j->on('c.id', '=', 'r.school_class_id')->on('c.school_id', '=', 'r.school_id');
             })
             ->where('a.school_id', $actor->school_id)
+            ->whereNull('r.withdrawn_at')
             ->whereIn('a.status', [ExamAttempt::SUBMITTED, ExamAttempt::AUTO_SUBMITTED])
             ->whereNotNull('a.submitted_at')
             ->where('a.evaluation_status', ExamAttempt::EVALUATION_COMPLETED)
             ->whereNotNull('a.evaluated_at')
             ->whereNull('a.evaluation_error_code')
             ->where('s.status', 'scheduled')
-            ->where('s.ends_at', '<=', now('UTC'))
+            ->where(fn (Builder $q) => $q->where('s.ends_at', '<=', now('UTC'))
+                ->orWhere('v.exam_config->publication_mode', 'automatic'))
             ->where('v.status', 'published')
             ->whereNotNull('v.published_at')
             ->whereColumn('v.draft_revision', 'a.planned_revision')
             ->whereColumn('p.exam_period_id', 's.exam_period_id')
-            ->whereColumn('c.academic_year_id', 'ep.academic_year_id')
+            ->where(fn (Builder $q) => $q->whereColumn('c.academic_year_id', 'ep.academic_year_id')
+                ->orWhere(fn (Builder $independent) => $independent->where('ep.calendar_mode', 'independent')->whereNull('r.school_class_id')))
             ->whereExists(function (Builder $q) {
                 $q->selectRaw('1')->from('exam_session_exams as se')
                     ->whereColumn('se.school_id', 'a.school_id')
@@ -86,7 +89,8 @@ class EssayGradingAccess
             ->whereExists($this->essays()->selectRaw('1'));
 
         if ($actor->isTeacher()) {
-            $query->whereExists(function (Builder $q) use ($actor) {
+            $query->where(function (Builder $query) use ($actor) {
+                $query->whereExists(function (Builder $q) use ($actor) {
                 $q->selectRaw('1')->from('teacher_assignments as ta')
                     ->where('ta.teacher_id', $actor->id)->where('ta.is_active', true)
                     ->whereColumn('ta.school_id', 'a.school_id')
@@ -94,6 +98,9 @@ class EssayGradingAccess
                     ->whereColumn('ta.academic_year_id', 'ep.academic_year_id')
                     ->whereColumn('ta.semester_id', 'ep.semester_id')
                     ->whereColumn('ta.school_class_id', 'r.school_class_id');
+                })->orWhereExists(app(\App\Services\Teachers\IndependentTeacherAssignments::class)->effective($actor)
+                    ->selectRaw('1')->whereColumn('assignment.exam_period_id', 'ep.id')
+                    ->whereColumn('assignment.subject_id', 'p.subject_id'));
             });
         }
         return $query;
@@ -104,7 +111,7 @@ class EssayGradingAccess
         return $query->select([
             'a.id', 'a.exam_session_id', 'a.exam_version_id', 'a.submitted_at',
             's.name as session_name', 's.timezone', 'v.title as exam_title',
-            'u.name as student_name', 'u.nisn', 'c.grade as class_grade', 'c.name as class_name',
+            'u.name as student_name', 'u.nisn', 'u.participant_number', 'c.grade as class_grade', 'c.name as class_name',
         ])->selectSub($this->essays()->selectRaw('COUNT(*)'), 'essay_count')
             ->selectSub($this->essays(ExamAttemptQuestion::EVALUATED)->selectRaw('COUNT(*)'), 'graded_count');
     }
@@ -124,7 +131,8 @@ class EssayGradingAccess
         if (!empty($filters['search'])) {
             $search = trim($filters['search']);
             $query->where(function (Builder $q) use ($search) {
-                $q->where('u.name', 'like', '%'.$search.'%')->orWhere('u.nisn', 'like', '%'.$search.'%');
+                $q->where('u.name', 'like', '%'.$search.'%')->orWhere('u.nisn', 'like', '%'.$search.'%')
+                    ->orWhere('u.participant_number','like','%'.$search.'%');
             });
         }
         if (($filters['status'] ?? null) === 'pending') {

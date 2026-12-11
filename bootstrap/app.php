@@ -31,8 +31,8 @@ return Application::configure(
 
         $middleware->redirectGuestsTo(
             function (Request $request): string {
-                if ($request->is('siswa', 'siswa/*')) {
-                    return route('student.login');
+                if ($request->is('admin', 'admin/*', 'guru', 'guru/*')) {
+                    return route('staff.login');
                 }
 
                 return route('login');

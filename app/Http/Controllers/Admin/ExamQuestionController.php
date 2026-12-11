@@ -18,7 +18,7 @@ class ExamQuestionController extends Controller
         $version = $package->latestVersion;
         abort_unless($version, 404);
         $readOnly = ! $version->isDraft() || $package->period->isArchived() || ! $package->subject->is_active;
-        $configured = is_array($version->exam_config) && $version->targetClasses()->exists();
+        $configured = is_array($version->exam_config) && ($package->period->isIndependent() || $version->targetClasses()->exists());
         $selected = $this->questions->selected($version);
         $issues = $this->questions->compositionIssues($version);
         $types = QuestionType::cases();

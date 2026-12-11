@@ -36,7 +36,14 @@ class QuestionImportController extends Controller
         // Role middleware plus service authorization.
         $bank->availableSubjects($request->user());
         abort_unless(in_array($format,['xlsx','docx'],true),404);
-        $bytes = $format==='xlsx' ? $templates->xlsx() : $templates->docx();
+        $variant = $request->query('versi');
+        abort_unless(in_array($variant, [null, 'lanjutan', 'kosong'], true), 404);
+        $bytes = match ([$format, $variant]) {
+            ['xlsx', 'lanjutan'] => $templates->xlsx(),
+            ['docx', 'lanjutan'] => $templates->docx(),
+            ['docx', 'kosong'] => $templates->teacherDocx([]),
+            default => $format === 'xlsx' ? $templates->teacherXlsx() : $templates->teacherDocx(),
+        };
         $mime = $format==='xlsx' ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
             : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
         return response($bytes,200,['Content-Type'=>$mime,'Content-Disposition'=>'attachment; filename="template-bank-soal.'.$format.'"',

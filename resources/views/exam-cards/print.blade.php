@@ -10,7 +10,7 @@
         @if($school->logo_path)<img src="{{ route('branding.logo') }}" alt="Logo sekolah" width="64" height="64" style="object-fit:contain">@endif
         <div><h1>{{ $school->name }}</h1><p>KARTU PESERTA UJIAN</p><p>{{ $period->name }}</p><p>{{ $period->starts_on }} – {{ $period->ends_on }}</p></div>
     </header>
-    <div class="identity"><strong>Nama:</strong> {{ $card['name'] }}<br><strong>NISN:</strong> {{ $card['nisn'] }}</div>
+    <div class="identity"><strong>Nama:</strong> {{ $card['name'] }}<br><strong>{{ $card['nisn'] === null ? 'Nomor Peserta' : 'NISN' }}:</strong> {{ $card['nisn'] ?? $card['participant_number'] }}</div>
     @foreach($card['sessions'] as $session)
         <section class="session"><h2>{{ $session['name'] }} · Kelas {{ $session['class'] }}</h2>
             <div>{{ $session['start'] }} – {{ $session['end'] }} <small>({{ $session['timezone'] }})</small></div>

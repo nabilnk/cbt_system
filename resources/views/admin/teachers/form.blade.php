@@ -238,6 +238,37 @@
     @if ($editing)
 
         @include('admin.teachers.assignments')
+        <x-ui.card title="Penugasan Periode Independen">
+            <form method="POST" action="{{ route('admin.teachers.assignments.independent', $teacher) }}" class="space-y-3">
+                @csrf
+                <label for="independent-period" class="cbt-field-label">Periode</label>
+                <select id="independent-period" name="exam_period_id" class="cbt-input" required>
+                    <option value="">Pilih periode</option>
+                    @foreach($independentPeriods as $period)
+                        <option value="{{ $period->id }}">{{ $period->name }} · {{ $period->code }}</option>
+                    @endforeach
+                </select>
+                <label for="independent-subject" class="cbt-field-label">Mata Pelajaran</label>
+                <select id="independent-subject" name="subject_id" class="cbt-input" required>
+                    <option value="">Pilih mata pelajaran</option>
+                    @foreach($subjects as $subject)
+                        <option value="{{ $subject->id }}">{{ $subject->name }}</option>
+                    @endforeach
+                </select>
+                <label for="independent-status" class="cbt-field-label">Status</label>
+                <select id="independent-status" name="is_active" class="cbt-input">
+                    <option value="1">Aktif</option><option value="0">Nonaktif</option>
+                </select>
+                <x-ui.button type="submit" :disabled="$independentPeriods->isEmpty() || $subjects->isEmpty()">Simpan Penugasan</x-ui.button>
+            </form>
+            @foreach($independentAssignments as $assignment)
+                <p class="cbt-muted mt-2 text-sm">
+                    {{ $independentPeriods->find($assignment->exam_period_id)?->name ?? 'Periode tidak aktif' }} ·
+                    {{ $subjects->find($assignment->subject_id)?->name ?? 'Mata pelajaran tidak aktif' }} ·
+                    {{ $assignment->is_active ? 'Aktif' : 'Nonaktif' }}
+                </p>
+            @endforeach
+        </x-ui.card>
 
     @endif
 

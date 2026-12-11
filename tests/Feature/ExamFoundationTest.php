@@ -96,6 +96,43 @@ class ExamFoundationTest extends TestCase
         $this->get(route('admin.exam-periods.edit',$p->id))->assertOk()->assertSee('PAS-01');
     }
     // 03
+    public function test_independent_assignment_adds_and_revokes_question_bank_scope_without_package_access(): void
+    {
+        $teacher = User::factory()->for($this->school)->teacher()->create();
+        $period = $this->exams->createPeriod($this->admin, [
+            'calendar_mode'=>'independent','code'=>'ASSIGN','name'=>'Seleksi','starts_on'=>'2026-12-01','ends_on'=>'2027-02-01',
+        ]);
+        $bank = app(\App\Services\Questions\QuestionBankService::class);
+        $assignment = ['exam_period_id'=>$period->id,'subject_id'=>$this->subjectId,'is_active'=>true];
+        $url = route('admin.teachers.assignments.independent', $teacher);
+        $this->assertFalse($bank->availableSubjects($teacher)->whereKey($this->subjectId)->exists());
+        $this->actingAs($this->admin)->post($url, $assignment)->assertSessionHasNoErrors();
+        $this->assertTrue($bank->availableSubjects($teacher)->whereKey($this->subjectId)->exists());
+        $this->actingAs($teacher)->get(route('admin.exam-packages.index'))->assertForbidden();
+        $this->actingAs($this->admin)->post($url, array_replace($assignment, ['is_active'=>false]))->assertSessionHasNoErrors();
+        $this->assertFalse($bank->availableSubjects($teacher)->whereKey($this->subjectId)->exists());
+    }
+
+    public function test_independent_period_keeps_calendar_empty_and_accepts_packages(): void
+    {
+        $input = ['calendar_mode'=>'independent','code'=>'INT-1','name'=>'Seleksi','starts_on'=>'2026-12-30','ends_on'=>'2027-08-01'];
+        $this->actingAs($this->admin)->post(route('admin.exam-periods.store'), $input)->assertSessionHasNoErrors();
+        $period = ExamPeriod::sole();
+        $this->assertTrue($period->isIndependent());
+        $this->assertNull($period->semester_id);
+        $this->assertNull($period->academic_year_id);
+        $this->get(route('admin.exam-periods.edit', $period))->assertOk()->assertSee('Independen');
+        $this->get(route('admin.exam-periods.index'))->assertOk()->assertSee('Independen');
+        $package = $this->package($period);
+        $this->assertSame($period->id, $package->exam_period_id);
+        $this->patch(route('admin.exam-periods.update', $period), $this->pu($period, ['calendar_mode'=>'academic']))
+            ->assertSessionHasErrors('calendar_mode');
+        $this->post(route('admin.exam-periods.store'), $input)->assertSessionHasErrors('code');
+        $this->post(route('admin.exam-periods.store'), $input + ['semester_id'=>$this->semesterId])
+            ->assertSessionHasErrors('semester_id');
+        $this->assertDatabaseCount('exam_periods', 1);
+    }
+
     public function test_period_dates_must_fit_semester(): void
     {
         $this->actingAs($this->admin);

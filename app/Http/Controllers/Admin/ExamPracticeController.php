@@ -19,7 +19,7 @@ class ExamPracticeController extends Controller
         $version = $package->latestVersion;
         abort_unless($version,404);
         $readOnly = ! $version->isDraft() || $package->period->isArchived() || ! $package->subject->is_active;
-        $configured = is_array($version->exam_config) && $version->targetClasses()->exists();
+        $configured = is_array($version->exam_config) && ($package->period->isIndependent() || $version->targetClasses()->exists());
         $selected = $this->questions->selected($version, true);
         $settings = $version->practice_config ?? $this->practice->defaults();
         $types = QuestionType::cases();

@@ -60,7 +60,7 @@ class ExamMonitoringService
     {
         $now=now('UTC');
         $plan=$s->exams()->where('school_id',$s->school_id)->with(['examVersion'=>fn($q)=>$q->select('id','school_id','title')->withCount(['practiceAssignments','questionAssignments'])])->get();
-        $roster=$s->participants()->where('school_id',$s->school_id)->with(['student'=>fn($q)=>$q->select('id','school_id','name','nisn','is_active'),
+        $roster=$s->participants()->where('school_id',$s->school_id)->with(['student'=>fn($q)=>$q->select('id','school_id','name','nisn','participant_number','is_active'),
                 'schoolClass'=>fn($q)=>$q->select('id','school_id','grade','name')])->orderBy('student_id')->get();
         $grants=ExamSessionAdmission::query()->where('school_id',$s->school_id)->where('exam_session_id',$s->id)
             ->get(['id','student_id','admitted_at'])->keyBy('student_id');
@@ -125,6 +125,7 @@ class ExamMonitoringService
             $connectionLabels=['not_applicable'=>'Tidak berlaku','unobserved'=>'Belum terpantau','stale'=>'Sinyal terlambat','recent'=>'Sinyal baru'];
             $rows[]=['connection'=>$connection,'connection_label'=>$connectionLabels[$connection],'last_seen_at'=>$this->iso($seen),
                 'student_id' =>(int)$p->student_id,'name'=>$p->student?->name??'Peserta tidak tersedia','nisn'=>$p->student?->nisn,
+                'participant_number'=>$p->student?->participant_number,
                 'class'=>$p->schoolClass?->displayName()??'—','account_active'=>(bool)$p->student?->is_active,'admitted'=>$grant!==null,
                 'state'=>$state,'state_label'=>self::LABELS[$state],'completed_exams'=>$finished,'total_exams'=>$plan->count(),
                 'current'=>$current,'violations'=>$violations,'last_activity_at'=>$last,

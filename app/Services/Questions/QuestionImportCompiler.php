@@ -25,6 +25,15 @@ class QuestionImportCompiler
         throw ValidationException::withMessages(['file' => $message]);
     }
 
+    private function label(string $field): string
+    {
+        $labels = array_flip(TeacherQuestionImport::FIELDS) + [
+            'type' => 'Jenis Soal', 'title' => 'Judul', 'prompt' => 'Soal', 'method' => 'Penilaian',
+            'guidance' => 'Pedoman Koreksi', 'correct' => 'Pilihan dengan Kunci', 'wrong' => 'Pilihan lainnya',
+        ];
+        return $labels[$field] ?? 'rincian tambahan';
+    }
+
     public function group(array $rows): array
     {
         $groups = []; $last = null;
@@ -35,10 +44,12 @@ class QuestionImportCompiler
             if (! preg_match('/\A[A-Z][A-Z0-9_-]{0,19}\z/', $key)
                 || ! preg_match('/\A[a-z_]{1,30}\z/', $field)
                 || mb_strlen($value) > 16000 || ($value === '' && $images === [])) {
-                $this->invalid("Baris $number: kode, field, atau value tidak valid.");
+                $location = $row['location'] ?? "Baris $number";
+                $this->invalid("$location: periksa nomor, bagian, dan isi. Isi maksimal 16.000 karakter per bagian.");
             }
             if ($key !== $last && isset($groups[$key])) { $this->invalid("Baris $number: setiap blok soal harus berurutan."); }
-            $groups[$key][] = ['row'=>$number, 'field'=>$field, 'value'=>$value, 'images'=>$images];
+            $groups[$key][] = ['row'=>$number, 'field'=>$field, 'value'=>$value, 'images'=>$images,
+                'location'=>$row['location'] ?? "Baris $number"];
             $last = $key;
             if (count($groups) > self::MAX_QUESTIONS || count($groups[$key]) > 40) {
                 $this->invalid('Maksimal 25 soal per file dan 40 baris per soal.');
@@ -52,15 +63,15 @@ class QuestionImportCompiler
     {
         $entries = $fields[$name] ?? [];
         if (count($entries) > 1 || ($required && count($entries) !== 1)) {
-            $this->invalid("Field $name harus diisi tepat satu kali.");
+            $this->invalid($this->label($name).' harus diisi tepat satu kali.');
         }
-        if (($entries[0]['images'] ?? []) !== []) { $this->invalid("Field $name tidak boleh berisi gambar."); }
+        if (($entries[0]['images'] ?? []) !== []) { $this->invalid($this->label($name).' hanya menerima teks.'); }
         return $entries[0]['value'] ?? $default;
     }
 
     private function singleRow(array $fields, string $name): array
     {
-        if (count($fields[$name] ?? []) !== 1) { $this->invalid("Field $name harus diisi tepat satu kali."); }
+        if (count($fields[$name] ?? []) !== 1) { $this->invalid($this->label($name).' harus diisi tepat satu kali.'); }
         return $fields[$name][0];
     }
 
@@ -127,12 +138,18 @@ class QuestionImportCompiler
             QuestionType::ShortAnswer => ['case_sensitive','answer'],
             QuestionType::Essay => ['guidance','criterion'],
         });
-        foreach (array_diff(array_keys($fields), $allowed) as $name) { $this->invalid("Field $name tidak sesuai jenis soal."); }
+        foreach (array_diff(array_keys($fields), $allowed) as $name) {
+            $this->invalid($this->label($name).' tidak sesuai jenis soal. Periksa jenis soal atau hapus bagian tersebut.');
+        }
         $metadata = Validator::make([
             'type'=>$type->value,
             'title'=>$this->one($fields, 'title', true),
             'competency'=>$this->one($fields, 'competency') ?: null,
-        ], ['type'=>['required'], 'title'=>['required','string','max:150'], 'competency'=>['nullable','string','max:255']])->validate();
+        ], ['type'=>['required'], 'title'=>['required','string','max:150'], 'competency'=>['nullable','string','max:255']], [
+            'title.required'=>'Isi Judul soal.',
+            'title.max'=>'Judul maksimal 150 karakter.',
+            'competency.max'=>'Kompetensi maksimal 255 karakter.',
+        ])->validate();
         $prompt = $this->singleRow($fields, 'prompt');
         $rich = ['prompt'=>$this->richField($prompt, $key, $prompt['value'])];
         $payload = ['version_id'=>1, 'prompt'=>$rich['prompt']['plain']];
@@ -185,10 +202,10 @@ class QuestionImportCompiler
         $stimulus = null;
         if ($stimulusKey !== '' && ! preg_match('/\A[A-Z][A-Z0-9_-]{0,19}\z/', $stimulusKey)) { $this->invalid('Kode stimulus tidak valid.'); }
         if (isset($fields['stimulus'])) {
-            if ($stimulusKey === '' || $stimulusTitle === '' || mb_strlen($stimulusTitle)>150) { $this->invalid('Definisi stimulus memerlukan stimulus_key dan stimulus_title.'); }
+            if ($stimulusKey === '' || $stimulusTitle === '' || mb_strlen($stimulusTitle)>150) { $this->invalid('Isi Kode Bacaan dan Judul Bacaan (maksimal 150 karakter) bersama isi Bacaan.'); }
             $row = $this->singleRow($fields, 'stimulus');
             $stimulus = $this->richField($row,$key,$row['value']);
-        } elseif ($stimulusTitle !== '') { $this->invalid('stimulus_title hanya untuk definisi stimulus.'); }
+        } elseif ($stimulusTitle !== '') { $this->invalid('Isi Judul Bacaan hanya pada soal yang memuat isi Bacaan.'); }
         return compact('key','metadata','payload','rich','stimulusKey','stimulusTitle','stimulus');
     }
 

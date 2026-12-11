@@ -95,7 +95,8 @@ class ExamSecurityService
             $school=School::query()->lockForUpdate()->findOrFail($actor->school_id);
             $fresh=$school->users()->findOrFail($actor->id); $fresh->setRelation('school',$school); $this->staff($fresh);
             $a=$this->visible($fresh)->lockForUpdate()->findOrFail($attempt); $s=$a->session;
-            abort_unless($s->status==='scheduled' && $a->status===ExamAttempt::IN_PROGRESS && $a->main_deadline_at && now('UTC')<$a->main_deadline_at && now('UTC')<$s->ends_at,409,'Ujian tidak aktif.');
+            abort_unless($s->status==='scheduled' && $a->status===ExamAttempt::IN_PROGRESS && $a->main_deadline_at
+                && now('UTC')<$a->main_deadline_at && ($s->isFlexible() || now('UTC')<$s->ends_at),409,'Ujian tidak aktif.');
             $row=$s->exams()->where('school_id',$a->school_id)->where('exam_version_id',$a->exam_version_id)->with('examVersion')->firstOrFail();
             abort_unless($row->planned_revision===$a->planned_revision && $row->examVersion->draft_revision===$a->planned_revision && $row->examVersion->status==='published' && $row->examVersion->published_at!==null,409,'Versi ujian tidak konsisten.');
             $student=$school->users()->findOrFail($a->student_id);
@@ -126,7 +127,7 @@ class ExamSecurityService
             abort_unless((int)$a->extra_minutes===(int)$d['expected_extra'],409,'Tambahan waktu telah berubah. Muat ulang halaman.');
             $n=(int)$d['minutes']; $total=(int)$a->extra_minutes+$n; $before=$a->main_deadline_at; $after=$before->addMinutes($n);
             $later=$s->exams()->where('position','>',$row->position)->get()->sum(fn($r)=>$r->main_minutes+$r->practice_minutes);
-            if($total>30 || $after->addMinutes($later)>$s->ends_at)
+            if($total>30 || (!$s->isFlexible() && $after->addMinutes($later)>$s->ends_at))
                 throw ValidationException::withMessages(['minutes'=>'Tambahan waktu melampaui batas atau alokasi sesi.']);
             $now=now('UTC')->startOfSecond(); abort_unless($now<$before,409,'Waktu ujian telah berakhir.');
             DB::table('exam_time_extensions')->insert(['school_id'=>$a->school_id,'exam_attempt_id'=>$a->id,'actor_id'=>$fresh->id,
@@ -149,7 +150,8 @@ class ExamSecurityService
             $a=$this->visible($fresh)->lockForUpdate()->findOrFail($attempt);
             $s=$a->session;
             abort_unless($a->status===ExamAttempt::IN_PROGRESS&&$a->blocked_at!==null&&(int)$d['epoch']===$a->security_epoch
-                &&$s->status==='scheduled'&&now('UTC')<$s->ends_at&&now('UTC')<$a->main_deadline_at,409,'Blokir tidak lagi dapat dibuka.');
+                &&$s->status==='scheduled'&&($s->isFlexible() || now('UTC')<$s->ends_at)
+                &&now('UTC')<$a->main_deadline_at,409,'Blokir tidak lagi dapat dibuka.');
             $a->blocked_at=null; $a->violation_cycle=0; $a->last_violation_at=null; $a->security_epoch++; $a->main_revision++; $a->save();
             $this->event($a,$fresh,null,'unblock',false,$reason);
             return $a;

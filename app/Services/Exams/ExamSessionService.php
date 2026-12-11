@@ -58,8 +58,7 @@ class ExamSessionService
     {
         $p = $this->foundation->periods($actor)->with('semester')->findOrFail($id);
         if (
-            $p->isArchived() || $p->starts_on->format('Y-m-d') < $p->semester->starts_on->format('Y-m-d') ||
-            $p->ends_on->format('Y-m-d') > $p->semester->ends_on->format('Y-m-d')
+            $p->isArchived() || !$p->datesFitCalendar($p->starts_on->format('Y-m-d'), $p->ends_on->format('Y-m-d'))
         ) {
             $this->invalid('exam_period_id', 'Periode tidak tersedia atau berada di luar semester.');
         }
@@ -75,13 +74,17 @@ class ExamSessionService
             ->whereHas('questionAssignments')->where(fn($q) => $q->whereHas('practiceAssignments')->orWhere('practice_config->required', false))
             ->where(fn($q) => $q->where(fn($d) => $d->where('status', 'draft')->whereNull('published_at'))
                 ->orWhere(fn($p) => $p->where('status', 'published')->whereNotNull('published_at')))
-            ->with('examPackage.subject')->orderBy('title')->orderBy('id')->get();
+            ->with(['examPackage.subject', 'targetClasses:id'])->orderBy('title')->orderBy('id')->get();
+        $roster = $period->isIndependent()
+            ? User::query()->where('school_id',$actor->school_id)->where('role','student')->where('is_active',true)
+                ->orderBy('name')->orderBy('id')->get(['id as student_id','name','nisn','participant_number'])
+            : $this->activeRoster($actor, $period)->orderBy('u.name')->orderBy('u.id')
+                ->get(['e.student_id', 'e.school_class_id', 'u.name', 'u.nisn']);
         return [
             'versions' => $versions,
             'classes' => SchoolClass::query()->where('school_id', $actor->school_id)
                 ->where('academic_year_id', $period->academic_year_id)->where('is_active', true)->orderBy('grade')->orderBy('name')->get(),
-            'roster' => $this->activeRoster($actor, $period)->orderBy('u.name')->orderBy('u.id')
-                ->get(['e.student_id', 'e.school_class_id', 'u.name', 'u.nisn']),
+            'roster' => $roster,
             'teachers' => User::query()->where('school_id', $actor->school_id)->where('role', 'teacher')
                 ->where('is_active', true)->orderBy('name')->get(),
         ];
@@ -120,13 +123,17 @@ class ExamSessionService
     private function dates(ExamPeriod $period, string $zone, array $data): array
     {
         $tz = $this->timezone($zone);
-        $start = $this->localDate($data['starts_at'], $tz, 'starts_at');
-        $end = $this->localDate($data['ends_at'], $tz, 'ends_at');
+        $flexible = ($data['timing_mode'] ?? null) === 'flexible';
+        $start = $this->localDate($data['starts_at'].($flexible ? 'T00:00' : ''), $tz, 'starts_at');
+        $end = $this->localDate($data['ends_at'].($flexible ? 'T00:00' : ''), $tz, 'ends_at');
+        if ($flexible) {
+            $end = $end->modify('+1 day');
+        }
         $first = new DateTimeImmutable($period->starts_on->format('Y-m-d') . ' 00:00:00', $tz);
         $last = (new DateTimeImmutable($period->ends_on->format('Y-m-d') . ' 00:00:00', $tz))->modify('+1 day');
         $seconds = $end->getTimestamp() - $start->getTimestamp();
-        if ($start < $first || $end > $last || $seconds <= 0 || $seconds > 86400) {
-            $this->invalid('ends_at', 'Jadwal harus berada dalam periode, dengan durasi positif maksimal 24 jam.');
+        if ($start < $first || $end > $last || $seconds <= 0 || (!$flexible && $seconds > 86400)) {
+            $this->invalid('ends_at', $flexible ? 'Rentang tanggal sesi harus berada dalam periode.' : 'Jadwal harus berada dalam periode, dengan durasi positif maksimal 24 jam.');
         }
         $utc = new DateTimeZone('UTC');
         return [$start->setTimezone($utc)->format('Y-m-d H:i:s'), $end->setTimezone($utc)->format('Y-m-d H:i:s'), intdiv($seconds, 60)];
@@ -155,9 +162,10 @@ class ExamSessionService
     private function plan(User $actor, ExamPeriod $period, array $data, int $minutes): array
     {
         $refs = $this->refs($data['version_refs']);
+        app(ScoringCohortClosure::class)->assertOpen($actor->school_id,array_keys($refs));
         $versions = ExamVersion::query()->where('school_id', $actor->school_id)
             ->whereIn('id', array_keys($refs))->with('examPackage.subject')->get()->keyBy('id');
-        $classIds = array_map('intval', $data['class_ids']);
+        $classIds = array_map('intval', $data['class_ids'] ?? []);
         $teachers = array_map('intval', $data['supervisor_ids']);
         if (count($classIds) !== count(array_unique($classIds)) || count($teachers) !== count(array_unique($teachers))) {
             $this->invalid('class_ids', 'Kelas dan pengawas tidak boleh duplikat.');
@@ -214,8 +222,18 @@ class ExamSessionService
                 'practice_minutes' => $prep
             ];
         }
-        if ($total > $minutes)
+        if (($data['timing_mode'] ?? null) !== 'flexible' && $total > $minutes)
             $this->invalid('ends_at', 'Jadwal tidak cukup untuk seluruh ujian dan latihan (' . $total . ' menit).');
+        if ($period->isIndependent()) {
+            $ids = array_map('intval', $data['student_ids'] ?? []);
+            $participants = User::query()->where('school_id',$actor->school_id)->where('role','student')
+                ->where('is_active',true)->whereIn('id',$ids)->orderBy('id')->pluck('id')
+                ->map(fn ($id) => ['student_id'=>(int) $id,'school_class_id'=>null])->all();
+            if (count($participants) !== count($ids)) {
+                $this->invalid('student_ids', 'Peserta harus aktif di sekolah ini dan tidak boleh duplikat.');
+            }
+            return [$exams, [], $teachers, $participants, $packageIds];
+        }
         $roster = $this->activeRoster($actor, $period)->whereIn('e.school_class_id', $classIds);
         $selected = $data['enrollment_mode'] === 'selected' ? array_map('intval', $data['student_ids']) : null;
         if ($selected !== null)
@@ -237,16 +255,16 @@ class ExamSessionService
         }
         return [$exams, $classIds, $teachers, $participants, $packageIds];
     }
-    private function conflicts(User $actor, ?ExamSession $session, ExamPeriod $period, string $start, string $end, array $students, array $teachers, array $packages): void
+    private function conflicts(User $actor, ?ExamSession $session, ExamPeriod $period, string $start, string $end, array $students, array $teachers, array $packages, bool $flexible = false): void
     {
         $other = $this->sessions($actor)->where('status', '!=', 'cancelled');
         if ($session)
             $other->where('id', '!=', $session->id);
-        $overlap = (clone $other)->where('starts_at', '<', $end)->where('ends_at', '>', $start);
-        if ((clone $overlap)->whereHas('participants', fn($q) => $q->whereIn('student_id', $students))->exists()) {
+        $overlap = (clone $other)->where('timing_mode','scheduled')->where('starts_at', '<', $end)->where('ends_at', '>', $start);
+        if (!$flexible && (clone $overlap)->whereHas('participants', fn($q) => $q->whereIn('student_id', $students))->exists()) {
             $this->invalid('starts_at', 'Sebagian peserta memiliki sesi lain pada waktu yang bertumpang tindih.');
         }
-        if ((clone $overlap)->whereHas('supervisors', fn($q) => $q->whereIn('users.id', $teachers))->exists()) {
+        if (!$flexible && (clone $overlap)->whereHas('supervisors', fn($q) => $q->whereIn('users.id', $teachers))->exists()) {
             $this->invalid('supervisor_ids', 'Pengawas memiliki sesi lain pada waktu yang bertumpang tindih.');
         }
         if (
@@ -260,6 +278,7 @@ class ExamSessionService
     private function clearToken(ExamSession $session): void
     {
         $session->token_hash = null;
+        $session->token_ciphertext = null;
         $session->token_valid_from = null;
         $session->token_expires_at = null;
     }
@@ -272,30 +291,40 @@ class ExamSessionService
         return $this->mutate($actor, function (User $actor) use ($id, $input) {
             $creating = $id === null;
             $this->strictFields($input, array_merge(
-                ['name', 'starts_at', 'ends_at', 'version_refs', 'class_ids', 'supervisor_ids', 'enrollment_mode', 'student_ids', 'token_ttl_minutes'],
+                ['name', 'starts_at', 'ends_at', 'version_refs', 'class_ids', 'supervisor_ids', 'enrollment_mode', 'student_ids', 'token_ttl_minutes', 'timing_mode'],
                 $creating ? ['exam_period_id', 'code'] : ['revision']
             ));
+            $session = $creating ? new ExamSession : $this->sessions($actor)->lockForUpdate()->findOrFail($id);
+            $periodId = $creating
+                ? Validator::make($input, ['exam_period_id'=>['required','integer','min:1']])->validate()['exam_period_id']
+                : $session->exam_period_id;
+            $period = $this->period($actor, (int) $periodId);
+            $independent = $period->isIndependent();
+            $flexible = ($input['timing_mode'] ?? $session->timing_mode) === 'flexible';
+            $dateRule = $flexible ? 'date_format:Y-m-d' : 'date_format:Y-m-d\TH:i';
             $rules = [
                 'name' => ['required', 'string', 'max:150'],
-                'starts_at' => ['required', 'date_format:Y-m-d\TH:i'],
-                'ends_at' => ['required', 'date_format:Y-m-d\TH:i'],
+                'timing_mode' => ['sometimes', 'in:scheduled,flexible'],
+                'starts_at' => ['required', $dateRule],
+                'ends_at' => ['required', $dateRule],
                 'token_ttl_minutes' => ['required', 'integer', 'min:5', 'max:120'],
-                'version_refs' => ['required', 'array', 'list', 'min:1', 'max:' . self::MAX_EXAMS],
+                'version_refs' => ['required', 'array', 'list', 'min:1', 'max:' . ($flexible ? 1 : self::MAX_EXAMS)],
                 'version_refs.*' => ['required', 'string', 'regex:/^[1-9][0-9]{0,17}:(0|[1-9][0-9]{0,17})$/D', 'distinct'],
-                'class_ids' => ['required', 'array', 'list', 'min:1', 'max:100'],
+                'class_ids' => $independent ? ['sometimes','array','size:0'] : ['required', 'array', 'list', 'min:1', 'max:100'],
                 'class_ids.*' => ['required', 'integer', 'min:1', 'distinct'],
-                'enrollment_mode' => ['required', 'in:all,selected'],
-                'student_ids' => ($input['enrollment_mode'] ?? null) === 'selected' ? ['required', 'array', 'list', 'min:1', 'max:' . self::MAX_PARTICIPANTS] : ['missing'],
+                'enrollment_mode' => ['required', $independent ? 'in:selected' : 'in:all,selected'],
+                'student_ids' => $independent ? ['sometimes', 'array', 'list', 'max:' . self::MAX_PARTICIPANTS]
+                    : (($input['enrollment_mode'] ?? null) === 'selected'
+                        ? ['required', 'array', 'list', 'min:1', 'max:' . self::MAX_PARTICIPANTS] : ['missing']),
                 'student_ids.*' => ['required', 'integer', 'min:1', 'distinct'],
                 'supervisor_ids' => ['required', 'array', 'list', 'min:1', 'max:20'],
                 'supervisor_ids.*' => ['required', 'integer', 'min:1', 'distinct'],
             ];
             $rules += $creating ? ['exam_period_id' => ['required', 'integer', 'min:1'], 'code' => ['required', 'string', 'max:30', 'regex:/^[A-Za-z0-9_-]+$/D']] : ['revision' => ['required', 'integer', 'min:0']];
-            $data = Validator::make($input, $rules)->validate();
-            $session = $creating ? new ExamSession : $this->sessions($actor)->lockForUpdate()->findOrFail($id);
+            $data = Validator::make($input, $rules, $flexible ? ['version_refs.max'=>'Sesi fleksibel mendukung satu paket ujian.'] : [])->validate();
+            $data['timing_mode'] ??= $session->timing_mode;
             if (!$creating)
                 $this->guard($session, (int) $data['revision']);
-            $period = $this->period($actor, $creating ? (int) $data['exam_period_id'] : (int) $session->exam_period_id);
             $zone = $creating ? $actor->school->timezone : $session->timezone;
             [$start, $end, $minutes] = $this->dates($period, $zone, $data);
             $name = trim($data['name']);
@@ -312,8 +341,9 @@ class ExamSessionService
                 $session->timezone = $zone;
             }
             [$exams, $classes, $teachers, $participants, $packages] = $this->plan($actor, $period, $data, $minutes);
-            $this->conflicts($actor, $creating ? null : $session, $period, $start, $end, array_column($participants, 'student_id'), $teachers, $packages);
+            $this->conflicts($actor, $creating ? null : $session, $period, $start, $end, array_column($participants, 'student_id'), $teachers, $packages, $flexible);
             $session->name = $name;
+            $session->timing_mode = $data['timing_mode'];
             $session->starts_at = $start;
             $session->ends_at = $end;
             $session->enrollment_mode = $data['enrollment_mode'];
@@ -346,13 +376,16 @@ class ExamSessionService
             $data = Validator::make($input, ['revision' => ['required', 'integer', 'min:0'], 'confirm' => ['accepted']])->validate();
             $session = $this->sessions($actor)->lockForUpdate()->findOrFail($id);
             $this->guard($session, (int) $data['revision']);
-            if ($session->starts_at < now('UTC'))
+            if ($session->isFlexible() ? $session->ends_at <= now('UTC') : $session->starts_at < now('UTC'))
                 $this->invalid('starts_at', 'Jadwal mulai sesi sudah lewat.');
             $period = $this->period($actor, $session->exam_period_id);
             $zone = $session->timezone;
+            $format = $session->isFlexible() ? 'Y-m-d' : 'Y-m-d\TH:i';
+            $endLocal = $session->isFlexible() ? $session->ends_at->subSecond() : $session->ends_at;
             [$start, $end, $minutes] = $this->dates($period, $zone, [
-                'starts_at' => $session->starts_at->setTimezone($zone)->format('Y-m-d\TH:i'),
-                'ends_at' => $session->ends_at->setTimezone($zone)->format('Y-m-d\TH:i')
+                'timing_mode' => $session->timing_mode,
+                'starts_at' => $session->starts_at->setTimezone($zone)->format($format),
+                'ends_at' => $endLocal->setTimezone($zone)->format($format),
             ]);
             $this->readiness->assertLicense($actor, $session->ends_at->subSecond()->setTimezone($actor->school->timezone)->format('Y-m-d'));
             $saved = $session->exams()->with('examVersion.examPackage')->get();
@@ -360,8 +393,9 @@ class ExamSessionService
             $classes = $session->targetClasses()->pluck('school_classes.id')->map(fn($id) => (int) $id)->all();
             $teachers = $session->supervisors()->pluck('users.id')->map(fn($id) => (int) $id)->all();
             if (
-                $saved->isEmpty() || $saved->count() > self::MAX_EXAMS || $classes === [] || count($classes) > 100 ||
-                $teachers === [] || count($teachers) > 20 || $roster->isEmpty() || $roster->count() > self::MAX_PARTICIPANTS
+                $saved->isEmpty() || $saved->count() > ($session->isFlexible() ? 1 : self::MAX_EXAMS) ||
+                ($period->isIndependent() ? $classes !== [] : ($classes === [] || $roster->isEmpty())) ||
+                count($classes) > 100 || $teachers === [] || count($teachers) > 20 || $roster->count() > self::MAX_PARTICIPANTS
             ) {
                 $this->invalid('session', 'Rencana sesi belum lengkap.');
             }
@@ -374,7 +408,8 @@ class ExamSessionService
             }
             $refs = $saved->map(fn($r) => $r->exam_version_id . ':' . $r->planned_revision)->all();
             $studentIds = $roster->pluck('student_id')->map(fn($id) => (int) $id)->all();
-            $plan = ['version_refs' => $refs, 'class_ids' => $classes, 'supervisor_ids' => $teachers, 'enrollment_mode' => $session->enrollment_mode];
+            $plan = ['version_refs' => $refs, 'class_ids' => $classes, 'supervisor_ids' => $teachers,
+                'enrollment_mode' => $session->enrollment_mode, 'timing_mode' => $session->timing_mode];
             if ($session->enrollment_mode === 'selected')
                 $plan['student_ids'] = $studentIds;
             [$exams, , $teachers, $participants, $packages] = $this->plan($actor, $period, $plan, $minutes);
@@ -385,11 +420,12 @@ class ExamSessionService
                 'main_minutes' => $r->main_minutes,
                 'practice_minutes' => $r->practice_minutes
             ])->all();
-            $savedRoster = $roster->map(fn($r) => ['student_id' => (int) $r->student_id, 'school_class_id' => (int) $r->school_class_id])->all();
+            $savedRoster = $roster->map(fn($r) => ['student_id' => (int) $r->student_id,
+                'school_class_id' => $r->school_class_id === null ? null : (int) $r->school_class_id])->all();
             if ($snapshot !== $exams || $savedRoster !== $participants) {
                 $this->invalid('session', 'Daftar peserta atau durasi berubah. Simpan ulang rencana sesi sebelum menetapkan jadwal.');
             }
-            $this->conflicts($actor, $session, $period, $start, $end, $studentIds, $teachers, $packages);
+            $this->conflicts($actor, $session, $period, $start, $end, $studentIds, $teachers, $packages, $session->isFlexible());
             $session->status = 'scheduled';
             $session->revision++;
             $this->clearToken($session);
@@ -410,11 +446,114 @@ class ExamSessionService
                 409,
                 'Sesi sudah berubah atau tidak dapat dibatalkan.'
             );
+            app(ScoringCohortClosure::class)->assertOpen($session->school_id,$session->exams()->pluck('exam_version_id')->all());
             $session->status = 'cancelled';
             $session->revision++;
             $this->clearToken($session);
             $session->save();
             return $session;
+        });
+    }
+
+    private function enrollmentWindow(ExamSession $session): void
+    {
+        $now = now('UTC');
+        if ($session->status !== 'scheduled'
+            || ($session->isFlexible() ? ($now < $session->starts_at || $now >= $session->ends_at) : $now >= $session->starts_at)) {
+            $this->invalid('enrollment', 'Penambahan atau perubahan peserta pada sesi ini sudah tidak tersedia.');
+        }
+        $versions = $session->exams()->pluck('exam_version_id')->all();
+        app(ScoringCohortClosure::class)->assertOpen($session->school_id,$versions);
+        if (DB::table('exam_result_publications')->where('school_id',$session->school_id)
+            ->whereIn('exam_version_id',$versions)->exists()) {
+            $this->invalid('enrollment','Hasil kelompok sudah diterbitkan. Gunakan versi paket lain untuk peserta susulan.');
+        }
+    }
+
+    private function participantScope(User $actor, ExamSession $session)
+    {
+        return DB::table('exam_session_participants')->where('school_id', $actor->school_id)->where('exam_session_id', $session->id);
+    }
+
+    private function addParticipant(User $actor, ExamSession $session, int $studentId): void
+    {
+        $this->enrollmentWindow($session);
+        $period = $this->period($actor, $session->exam_period_id);
+        $student = $actor->school->users()->where('role','student')->where('is_active',true)->findOrFail($studentId);
+        $roster = $this->participantScope($actor, $session);
+        if ((clone $roster)->where('student_id',$student->id)->exists() || $roster->whereNull('withdrawn_at')->count() >= self::MAX_PARTICIPANTS) {
+            $this->invalid('student_id', 'Peserta sudah terdaftar atau kapasitas sesi penuh.');
+        }
+        $class = null;
+        if (!$period->isIndependent()) {
+            $class = $this->activeRoster($actor, $period)->where('e.student_id',$student->id)->value('e.school_class_id');
+            if (!$class || !$session->targetClasses()->where('school_classes.id',$class)->exists()) {
+                $this->invalid('student_id', 'Kelas peserta tidak sesuai dengan target sesi.');
+            }
+        }
+        $packages = $session->exams()->with('examVersion')->get()->pluck('examVersion.exam_package_id')->all();
+        $this->conflicts($actor,$session,$period,$session->starts_at->format('Y-m-d H:i:s'),$session->ends_at->format('Y-m-d H:i:s'),
+            [$student->id], [], $packages, $session->isFlexible());
+        DB::table('exam_session_participants')->insert(['school_id'=>$actor->school_id,'exam_session_id'=>$session->id,
+            'student_id'=>$student->id,'school_class_id'=>$class]);
+        $this->enrollmentEvent($actor, $session, $student->id, 'added');
+    }
+
+    public function enroll(User $actor, int $sessionId, array $input): ?array
+    {
+        return $this->mutate($actor, function (User $actor) use ($sessionId, $input) {
+            $session = $this->sessions($actor)->lockForUpdate()->findOrFail($sessionId);
+            $this->enrollmentWindow($session);
+            $accounts = app(\App\Services\Students\StudentService::class);
+            $accounts->ensureCapacity($actor->school, 0);
+            if (isset($input['student_id'])) {
+                $this->addParticipant($actor, $session, $input['student_id']);
+                return null;
+            }
+            if (!$session->period->isIndependent()) {
+                $data = Validator::make($input, [
+                    'name'=>['required','string','max:255'], 'nisn'=>['required','string','regex:/\A[0-9]{10}\z/'],
+                    'school_class_id'=>['required','integer','min:1'], 'gender'=>['required','in:L,P'],
+                ])->validate();
+                $password = \Illuminate\Support\Str::password(20);
+                $student = $accounts->create($actor->school, $data + ['password'=>$password,'is_active'=>true]);
+                $this->addParticipant($actor, $session, $student->id);
+                return compact('student', 'password');
+            }
+            $credentials = $accounts->createIndependent($actor->school, $input);
+            $this->addParticipant($actor, $session, $credentials['student']->id);
+            return $credentials;
+        });
+    }
+
+    private function enrollmentEvent(User $actor, ExamSession $session, int $studentId, string $action): void
+    {
+        DB::table('exam_enrollment_events')->insert(['school_id'=>$actor->school_id,'exam_session_id'=>$session->id,
+            'student_id'=>$studentId,'actor_id'=>$actor->id,'action'=>$action,'created_at'=>now('UTC')]);
+    }
+
+    public function removeParticipant(User $actor, int $sessionId, int $studentId, ?int $destination): void
+    {
+        $this->mutate($actor, function (User $actor) use ($sessionId, $studentId, $destination) {
+            if ($sessionId === $destination) {
+                $this->invalid('destination','Pilih sesi tujuan yang berbeda.');
+            }
+            $ids = array_filter([$sessionId,$destination]);
+            $sessions = $this->sessions($actor)->whereIn('id',$ids)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            abort_unless($sessions->count() === count($ids), 404);
+            $session = $sessions->get($sessionId);
+            $this->enrollmentWindow($session);
+            if (DB::table('exam_attempts')->where('school_id',$actor->school_id)->where('exam_session_id',$sessionId)
+                ->where('student_id',$studentId)->whereNotNull('main_started_at')->exists()) {
+                $this->invalid('enrollment','Peserta sudah memulai ujian utama. Riwayat ujian dipertahankan.');
+            }
+            abort_unless($this->participantScope($actor,$session)->where('student_id',$studentId)->whereNull('withdrawn_at')
+                ->update(['withdrawn_at'=>now('UTC')]) === 1, 404);
+            $this->enrollmentEvent($actor,$session,$studentId,$destination ? 'moved' : 'removed');
+            if ($destination !== null) {
+                app(\App\Services\Students\StudentService::class)->ensureCapacity($actor->school, 0);
+                $this->addParticipant($actor,$sessions->get($destination),$studentId);
+            }
         });
     }
     // Token issuance only; student admission is a separate future service.
@@ -445,11 +584,50 @@ class ExamSessionService
                 $expiry = $session->ends_at;
             $token = strtoupper(bin2hex(random_bytes(6)));
             $session->token_hash = Hash::make($token);
+            $session->token_ciphertext = \Illuminate\Support\Facades\Crypt::encryptString($this->tokenEnvelope($session, $token));
             $session->token_valid_from = $from;
             $session->token_expires_at = $expiry;
             $session->revision++;
             $session->save();
+            $this->recordTokenAccess($actor, $session, 'issued');
             return ['session' => $session, 'token' => $token];
         });
+    }
+
+    public function revealToken(User $actor, int $id): array
+    {
+        return $this->mutate($actor, function (User $actor) use ($id) {
+            $session = $this->sessions($actor)->lockForUpdate()->findOrFail($id);
+            $now = now('UTC');
+            if ($session->status !== 'scheduled' || !$session->token_hash || !$session->token_valid_from
+                || !$session->token_expires_at || $now < $session->token_valid_from || $now >= $session->token_expires_at) {
+                $this->invalid('token', 'Token sesi sedang tidak aktif.');
+            }
+            if (!$session->token_ciphertext) {
+                $this->invalid('token', 'Token lama tidak dapat ditampilkan ulang. Gunakan token lama atau ganti secara eksplisit.');
+            }
+            try {
+                $encrypted = \Illuminate\Support\Facades\Crypt::decryptString($session->token_ciphertext);
+            } catch (\Illuminate\Contracts\Encryption\DecryptException) {
+                $this->invalid('token', 'Token tidak dapat ditampilkan. Hubungi administrator.');
+            }
+            $token = substr($encrypted, -12);
+            if (!hash_equals($this->tokenEnvelope($session,$token),$encrypted) || !Hash::check($token,$session->token_hash)) {
+                $this->invalid('token', 'Token tidak dapat ditampilkan. Hubungi administrator.');
+            }
+            $this->recordTokenAccess($actor,$session,'revealed');
+            return compact('session','token');
+        });
+    }
+
+    private function tokenEnvelope(ExamSession $session, #[\SensitiveParameter] string $token): string
+    {
+        return implode(':', [$session->school_id,$session->id,$session->token_hash,$token]);
+    }
+
+    private function recordTokenAccess(User $actor, ExamSession $session, string $action): void
+    {
+        DB::table('exam_token_access_events')->insert(['school_id'=>$actor->school_id,'exam_session_id'=>$session->id,
+            'actor_id'=>$actor->id,'action'=>$action,'created_at'=>now('UTC')]);
     }
 }

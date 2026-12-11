@@ -223,6 +223,106 @@ class MainExamEngineTest extends TestCase
         return [$s,$a->fresh(),$g];
     }
     private function mainEngine(): MainExamEngineService { return app(MainExamEngineService::class); }
+
+    public function test_question_fragment_reuses_authorized_attempt_and_excludes_full_layout(): void
+    {
+        [$session,$attempt] = $this->main();
+        $url = route('student.exam-sessions.main.fragment', [$session,1]);
+        $response = $this->getJson($url)->assertOk()->assertJsonPath('attempt_id',$attempt->id)
+            ->assertJsonPath('revision',$attempt->main_revision)->assertJsonPath('position',1);
+        $this->assertStringContainsString('x-ref="answerForm"', $response->json('html'));
+        $this->assertStringNotContainsString('examAutosave', $response->json('html'));
+        foreach (['weight_points','normalized_credit','scoring_config','is_correct','correct_answer'] as $private) {
+            $this->assertStringNotContainsString($private, $response->getContent());
+        }
+        $this->switchBrowser(str_repeat('S',40));
+        $this->getJson($url)->assertForbidden();
+        $this->actingAs($this->studentIn($this->classId))->getJson($url)->assertNotFound();
+    }
+
+    public function test_flexible_main_started_at_2330_keeps_deadline_after_window_and_token_expiry(): void
+    {
+        $this->publishPackage();
+        $session = $this->save(['timing_mode'=>'flexible','starts_at'=>'2026-12-02','ends_at'=>'2026-12-02']);
+        $session = $this->sessions->schedule($this->admin,$session->id,$this->scheduleData($session));
+        $this->travelTo(Carbon::parse('2026-12-02 16:24:00','UTC'));
+        $token = $this->issue($session)['token'];
+        $this->admit($session,$token);
+        $this->prepared($session);
+        $attempt = ExamAttempt::query()->sole();
+        $this->postJson($this->url('practice.start',$session),$this->startData($attempt))->assertRedirect();
+        $this->postJson($this->url('practice.finish',$session),$this->startData($attempt) + ['revision'=>$attempt->fresh()->practice_revision])->assertRedirect();
+        $this->travelTo(Carbon::parse('2026-12-02 16:30:00','UTC'));
+        $this->postJson($this->url('main.start',$session),$this->startData($attempt))->assertRedirect($this->url('main',$session));
+        $deadline = $attempt->fresh()->main_deadline_at;
+        $this->assertSame('2026-12-03 01:00:00',$deadline->setTimezone('Asia/Jakarta')->format('Y-m-d H:i:s'));
+        $this->travelTo(Carbon::parse('2026-12-02 17:01:00','UTC'));
+        $this->assertFalse($this->viewMain($session)['expired']);
+        $this->assertSame(3540,$this->viewMain($session)['remaining_seconds']);
+        $newBrowser = str_repeat('R',40);
+        $ticket = $this->ticket($session,$newBrowser);
+        $this->recovery()->decide($this->admin,$ticket->id,$this->decision(),true);
+        $this->assertSame(3540, $this->mainEngine()->show($this->student,$session->id,$newBrowser,self::DESKTOP)['remaining_seconds']);
+        $this->travelTo($deadline);
+        $finalizer = app(\App\Services\Exams\ExamSubmissionService::class);
+        $this->assertSame('main',$finalizer->finalizeDue($this->school->id,$attempt->id));
+        $this->assertNull($finalizer->finalizeDue($this->school->id,$attempt->id));
+    }
+
+    public function test_flexible_prepared_attempt_cannot_start_at_window_boundary(): void
+    {
+        $this->publishPackage();
+        $session = $this->save(['timing_mode'=>'flexible','starts_at'=>'2026-12-02','ends_at'=>'2026-12-02']);
+        $session = $this->sessions->schedule($this->admin,$session->id,$this->scheduleData($session));
+        $this->travelTo($session->ends_at->subMinute());
+        $this->admit($session,$this->issue($session)['token']);
+        $this->prepared($session);
+        $attempt = ExamAttempt::query()->sole();
+        $this->travelTo($session->ends_at);
+        $this->postJson($this->url('main.start',$session),$this->startData($attempt))->assertUnprocessable();
+        $this->assertNull($attempt->fresh()->main_started_at);
+    }
+
+    public function test_withdrawing_a_flexible_prepared_participant_keeps_admission_and_attempt_history(): void
+    {
+        $this->publishPackage();
+        $session = $this->save(['timing_mode'=>'flexible','starts_at'=>'2026-12-02','ends_at'=>'2026-12-02']);
+        $session = $this->sessions->schedule($this->admin,$session->id,$this->scheduleData($session));
+        $this->travelTo($session->starts_at);
+        $this->admit($session,$this->issue($session)['token']);
+        $this->prepared($session);
+        $this->sessions->removeParticipant($this->admin,$session->id,$this->student->id,null);
+        $this->assertSame(0,$session->participants()->count());
+        $this->assertDatabaseCount('exam_attempts',1);
+        $this->assertDatabaseCount('exam_session_admissions',1);
+        $this->assertDatabaseHas('exam_enrollment_events',['exam_session_id'=>$session->id,'student_id'=>$this->student->id,'action'=>'removed']);
+        $this->getJson($this->url('preparation',$session))->assertNotFound();
+    }
+
+    public function test_overlapping_flexible_sessions_do_not_allow_two_active_main_attempts(): void
+    {
+        $packages = [$this->publishPackage(),$this->publishPackage($this->package())];
+        $sessions = [];
+        foreach ($packages as $index=>$package) {
+            $session = $this->save(['code'=>'FLEX-'.($index + 1),'timing_mode'=>'flexible',
+                'starts_at'=>'2026-12-02','ends_at'=>'2026-12-03','version_refs'=>[$this->versionRef($package)]]);
+            $sessions[] = $this->sessions->schedule($this->admin,$session->id,$this->scheduleData($session));
+        }
+        $this->travelTo($sessions[0]->starts_at);
+        $attempts = [];
+        foreach ($sessions as $session) {
+            $this->admit($session,$this->issue($session)['token']);
+            $this->prepared($session);
+            $attempt = ExamAttempt::query()->where('exam_session_id',$session->id)->sole();
+            $this->postJson($this->url('practice.start',$session),$this->startData($attempt))->assertRedirect();
+            $this->postJson($this->url('practice.finish',$session),$this->startData($attempt) + ['revision'=>$attempt->fresh()->practice_revision])->assertRedirect();
+            $attempts[] = $attempt;
+        }
+        $this->postJson($this->url('main.start',$sessions[0]),$this->startData($attempts[0]))->assertRedirect();
+        $this->postJson($this->url('main.start',$sessions[1]),$this->startData($attempts[1]))->assertConflict();
+        $this->assertNull($attempts[1]->fresh()->main_started_at);
+        $this->assertSame(1,ExamAttempt::query()->where('status',ExamAttempt::IN_PROGRESS)->count());
+    }
     private function viewMain(ExamSession $s,?int $pos=null): array
     { return $this->mainEngine()->show($this->student,$s->id,$this->browser,self::DESKTOP,$pos); }
     private function mainUrl(ExamSession $s,int $pos): string { return route('student.exam-sessions.main',[$s->id,$pos]); }

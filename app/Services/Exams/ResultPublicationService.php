@@ -3,7 +3,7 @@
 declare(strict_types=1);
 namespace App\Services\Exams;
 
-use App\Models\{School, User, ExamVersion};
+use App\Models\{School, User, ExamAttempt, ExamVersion};
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -25,6 +25,8 @@ final class ResultPublicationService
 
     private function candidate(int $school, int $period, int $package, int $version, bool $verify): array
     {
+        $configured = $this->scopedVersion($school,$period,$package,$version);
+        $this->requireReady(($configured->exam_config['publication_mode'] ?? 'manual') !== 'automatic');
         $r = $this->cohorts->inspect($school, $period, $package, $version);
         $this->requireReady($r['status'] === ScoringCohortService::READY);
         $m = $r['manifest'];
@@ -56,6 +58,21 @@ final class ResultPublicationService
         usort($rows, fn($a, $b) => $a['exam_attempt_id'] <=> $b['exam_attempt_id']);
         $hash = hash('sha256', json_encode([$r['fingerprint'], $rows], JSON_THROW_ON_ERROR));
         return ['key' => $m['key'], 'cohort' => $r['fingerprint'], 'fingerprint' => $hash, 'rows' => $rows];
+    }
+
+    private function scopedVersion(int $school, int $period, int $package, int $version): ExamVersion
+    {
+        return ExamVersion::query()->where('school_id',$school)->where('exam_package_id',$package)
+            ->whereHas('examPackage',fn ($q) => $q->where('school_id',$school)->where('exam_period_id',$period))
+            ->where('status','published')->whereNotNull('published_at')->findOrFail($version);
+    }
+
+    private function individualRows(int $school, ExamVersion $version)
+    {
+        return DB::table('exam_individual_publications as published')->join('exam_attempts as attempt', function ($join) {
+            $join->on('attempt.id','=','published.exam_attempt_id')->on('attempt.school_id','=','published.school_id');
+        })->where('published.school_id',$school)->where('attempt.exam_version_id',$version->id)
+            ->where('attempt.planned_revision',$version->draft_revision);
     }
 
     public function preview(User $actor, int $period, int $package, int $version): array
@@ -156,6 +173,18 @@ final class ResultPublicationService
         return DB::transaction(function () use ($actor, $school, $period, $package, $version) {
             School::query()->lockForUpdate()->findOrFail($school);
             $fresh = $this->access->requireFreshRole($actor, $school, 'admin', true);
+            $configured = $this->scopedVersion($school,$period,$package,$version);
+            if (($configured->exam_config['publication_mode'] ?? 'manual') === 'automatic') {
+                $published = $this->individualRows($school,$configured)
+                    ->join('users as student',fn ($join) => $join->on('student.id','=','attempt.student_id')->on('student.school_id','=','attempt.school_id'))
+                    ->orderByDesc('published.score_revision')->get(['attempt.student_id','student.name','published.score','published.score_revision','published.published_at'])
+                    ->unique('student_id')->values();
+                $this->requireReady($published->isNotEmpty());
+                $rows = $published->map(fn ($row) => ['student_id'=>(int)$row->student_id,'name'=>$row->name,
+                    'score'=>number_format((float)$row->score,2,'.','')])->all();
+                usort($rows, fn ($a,$b) => strnatcasecmp($a['name'],$b['name']) ?: $a['student_id'] <=> $b['student_id']);
+                return ['published_at'=>$published->max('published_at'),'revision'=>(int)$published->max('score_revision'),'rows'=>$rows];
+            }
             $c = $this->candidate($school, $period, $package, $version, false);
             $p = $this->latest($school, $version, (int) $c['key']['planned_revision']);
             $this->requireReady($p && (int) $p->exam_period_id === $period
@@ -193,6 +222,13 @@ final class ResultPublicationService
         return DB::transaction(function () use ($actor, $school, $period, $package, $version) {
             School::query()->lockForUpdate()->findOrFail($school);
             $this->access->requireFreshRole($actor, $school, 'admin', true);
+            $configured = $this->scopedVersion($school,$period,$package,$version);
+            if (($configured->exam_config['publication_mode'] ?? 'manual') === 'automatic') {
+                return $this->individualRows($school,$configured)->orderByDesc('published.id')
+                    ->get(['attempt.student_id','published.score','published.score_revision','published.published_at'])
+                    ->map(fn ($row) => ['revision'=>$row->score_revision,'published_at'=>$row->published_at,
+                        'published_by'=>null,'reason'=>'Publikasi otomatis','results'=>collect([$row])])->all();
+            }
             $r = $this->cohorts->inspect($school, $period, $package, $version);
             $rows = DB::table('exam_result_publications')->where('school_id', $school)
                 ->where('exam_period_id', $period)->where('exam_package_id', $package)
@@ -216,6 +252,15 @@ final class ResultPublicationService
         return DB::transaction(function () use ($actor, $school, $attempt) {
             School::query()->lockForUpdate()->findOrFail($school);
             $this->access->requireFreshRole($actor, $school, 'student', true);
+            $owned = ExamAttempt::query()->where('school_id',$school)->where('student_id',$actor->id)->with('examVersion')->findOrFail($attempt);
+            $config = $owned->examVersion->exam_config;
+            if (($config['publication_mode'] ?? 'manual') === 'automatic') {
+                abort_unless(($config['show_result'] ?? false) === true,404);
+                $release = $this->individualRows($school,$owned->examVersion)->where('attempt.id',$attempt)
+                    ->orderByDesc('score_revision')->first(['published.score','published.published_at']);
+                abort_unless($release,404);
+                return ['score'=>number_format((float)$release->score,2,'.',''),'published_at'=>$release->published_at];
+            }
             $row = DB::table('exam_published_results')->where('school_id', $school)
                 ->where('student_id', $actor->id)->where('exam_attempt_id', $attempt)->orderByDesc('publication_id')->first();
             abort_unless($row, 404);

@@ -90,6 +90,24 @@ class StudentManagementTest extends TestCase
         );
     }
 
+    public function test_independent_account_has_unique_number_and_uses_existing_login_guard(): void
+    {
+        $data = ['account_context'=>'independent','name'=>'Peserta QA','participant_number'=>'0001-A'];
+        $this->actingAs($this->admin)->post(route('admin.students.store'), $data)
+            ->assertOk()->assertViewIs('admin.students.credentials');
+        $student = $this->school->students()->sole();
+        $this->assertSame('0001-A', $student->participant_number);
+        $this->assertNull($student->nisn);
+        $this->assertDatabaseCount('student_enrollments', 0);
+        $this->post(route('admin.students.store'), array_replace($data, ['participant_number'=>'0001-a']))
+            ->assertSessionHasErrors('participant_number');
+        $this->students->resetPassword($this->school, $student->id, 'test-only-password');
+        auth()->logout();
+        $this->post(route('student.login.store'), ['identity_type'=>'participant_number','participant_number'=>'0001-a','password'=>'test-only-password'])
+            ->assertRedirect(route('student.dashboard'));
+        $this->assertAuthenticatedAs($student);
+    }
+
     private function data(array $extra = []): array
     {
         return array_merge([
@@ -636,7 +654,7 @@ class StudentManagementTest extends TestCase
     }
 
     // 16
-    public function test_dashboard_displays_student_statistics_and_current_class(): void
+    public function test_staff_dashboard_displays_student_statistics_and_student_dashboard_lists_exams(): void
     {
         $student = $this->createStudent();
 
@@ -651,7 +669,7 @@ class StudentManagementTest extends TestCase
         $this->actingAs($student)
             ->get(route('student.dashboard'))
             ->assertOk()
-            ->assertSee('Kelas Saat Ini')
-            ->assertSee('10-A');
+            ->assertSee('Sesi Ujian')
+            ->assertDontSee('Kelas Saat Ini');
     }
 }

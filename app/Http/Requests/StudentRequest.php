@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Closure;
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StudentRequest extends FormRequest
@@ -80,9 +81,15 @@ class StudentRequest extends FormRequest
         }
 
         $creating = $this->routeIs('admin.students.store');
+        $independent = $creating
+            ? $this->input('account_context') === 'independent'
+            : User::query()->where('school_id', $this->user()->school_id)
+                ->whereKey($this->route('student'))->whereNull('nisn')->whereNotNull('participant_number')->exists();
 
         return array_merge($protected, [
-            'nisn' => [
+            'account_context' => $creating ? ['sometimes','in:academic,independent'] : ['missing'],
+            'participant_number' => [$independent ? 'required' : 'nullable', 'string', 'max:40'],
+            'nisn' => $independent ? ['missing'] : [
                 'required',
                 'string',
                 'regex:/\A[0-9]{10}\z/',
@@ -94,21 +101,21 @@ class StudentRequest extends FormRequest
                 'max:255',
             ],
 
-            'gender' => [
+            'gender' => $independent ? ['missing'] : [
                 'required',
                 'in:L,P',
             ],
 
-            'is_active' => [
+            'is_active' => $creating && $independent ? ['missing'] : [
                 'required',
                 'boolean',
             ],
 
-            'school_class_id' => $creating
+            'school_class_id' => $creating && !$independent
                 ? ['required', 'integer', 'min:1']
                 : ['prohibited'],
 
-            'password' => $creating
+            'password' => $creating && !$independent
                 ? $this->passwordRules()
                 : ['prohibited'],
         ]);

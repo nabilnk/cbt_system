@@ -38,9 +38,9 @@
                 @else
                     <a class="cbt-button cbt-button-primary mb-3" href="{{ route('student.exam-cards.print', $periodId) }}">Cetak Kartu Saya</a>
                 @endif
-                <x-ui.table><thead><tr><th>Nama</th><th>NISN</th>@if($role === 'admin')<th>Aksi</th>@endif</tr></thead><tbody>
+                <x-ui.table><thead><tr><th>Nama</th><th>NISN / Nomor Peserta</th>@if($role === 'admin')<th>Aksi</th>@endif</tr></thead><tbody>
                     @foreach($cards as $card)
-                        <tr><td>{{ $card->name }}</td><td>{{ $card->nisn }}</td>@if($role === 'admin')<td><a class="cbt-button cbt-button-secondary" href="{{ route('admin.exam-cards.print', array_filter(['period'=>$periodId,'student'=>$card->id,'class_id'=>$classId])) }}">Cetak</a></td>@endif</tr>
+                        <tr><td>{{ $card->name }}</td><td>{{ $card->nisn ?? $card->participant_number }}</td>@if($role === 'admin')<td><a class="cbt-button cbt-button-secondary" href="{{ route('admin.exam-cards.print', array_filter(['period'=>$periodId,'student'=>$card->id,'class_id'=>$classId])) }}">Cetak</a></td>@endif</tr>
                     @endforeach
                 </tbody></x-ui.table>
             @else<p class="cbt-muted">Tidak ada peserta pada halaman ini.</p>@endif

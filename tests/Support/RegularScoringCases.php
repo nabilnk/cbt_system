@@ -35,7 +35,7 @@ trait RegularScoringCases
         return number_format((float) $this->regularRows($a)->reorder('revision', 'desc')->first()->score, 2, '.', '');
     }
 
-    private function regularConfigure(string $mode, ?array $weights = null, bool $showResult = false): void
+    private function regularConfigure(string $mode, ?array $weights = null, bool $showResult = false, ?string $publicationMode = null): void
     {
         $data = $this->ref($this->package) + [
             'class_ids' => [$this->classId],
@@ -51,15 +51,18 @@ trait RegularScoringCases
         if ($mode !== 'response_based') {
             $data['weight_mode'] = $mode;
         }
+        if ($publicationMode !== null) {
+            $data['publication_mode'] = $publicationMode;
+        }
         if ($mode === 'by_type') {
             $data['type_weights'] = array_replace(array_fill_keys(array_column(QuestionType::cases(), 'value'), 0), $weights);
         }
         $this->package = $this->config->save($this->admin, $this->package->id, $data);
     }
 
-    private function regularReady(array $types = ['single_choice'], array $answers = ['item_01'], string $mode = 'equal', ?array $weights = null, ?array $points = null, bool $evaluate = true, bool $showResult = false): array
+    private function regularReady(array $types = ['single_choice'], array $answers = ['item_01'], string $mode = 'equal', ?array $weights = null, ?array $points = null, bool $evaluate = true, bool $showResult = false, ?string $publicationMode = null): array
     {
-        $this->regularConfigure($mode, $weights, $showResult);
+        $this->regularConfigure($mode, $weights, $showResult, $publicationMode);
         $ids = $this->mainTypes($types);
         if ($points !== null) {
             $items = [];
@@ -83,6 +86,79 @@ trait RegularScoringCases
             $this->assertSame('completed', app(ExamAnswerEvaluationService::class)->evaluate($a->school_id, $a->id));
         }
         return [$s, $a->fresh()];
+    }
+
+    public function test_individual_publication_uses_official_score_while_session_is_still_open(): void
+    {
+        [$s, $attempt] = $this->regularReady(evaluate:false, showResult:true, publicationMode:'automatic');
+        $this->assertTrue(now('UTC') < $s->ends_at);
+        $this->assertDatabaseCount('exam_individual_publications',0);
+        $this->artisan('cbt:evaluate-exams')->assertExitCode(0);
+        $this->assertDatabaseCount('exam_individual_publications',0);
+        $this->artisan('cbt:score-regular')->assertExitCode(0);
+        $this->assertSame('unchanged',$this->regularCalculate($attempt));
+        $this->assertDatabaseCount('exam_individual_publications',1);
+        $this->assertDatabaseCount('exam_result_publications',0);
+        $service = app(\App\Services\Exams\ResultPublicationService::class);
+        $official = $service->studentResult($this->student,$attempt->id);
+        $this->assertSame($this->regularScore($attempt),$official['score']);
+        $report = $service->report($this->admin,$s->exam_period_id,$this->package->id,$attempt->exam_version_id);
+        $this->assertSame($official['score'],$report['rows'][0]['score']);
+        $download = $this->actingAs($this->admin)->get(route('results.report.excel', [
+            'period'=>$s->exam_period_id,'package'=>$this->package->id,'version'=>$attempt->exam_version_id,
+        ]))->assertOk();
+        $path = $download->baseResponse->getFile()->getPathname();
+        $book = null;
+        try {
+            $book = (new \PhpOffice\PhpSpreadsheet\Reader\Xlsx())->load($path);
+            $this->assertSame((float)$official['score'], (float)$book->getActiveSheet()->getCell('C'.$book->getActiveSheet()->getHighestDataRow())->getValue());
+        } finally {
+            $book?->disconnectWorksheets();
+            @unlink($path);
+        }
+    }
+
+    public function test_automatic_publication_without_show_result_keeps_score_hidden_from_student(): void
+    {
+        [, $attempt] = $this->regularReady(evaluate:false, publicationMode:'automatic');
+        $this->artisan('cbt:evaluate-exams')->assertExitCode(0);
+        $this->artisan('cbt:score-regular')->assertExitCode(0);
+        $this->assertDatabaseCount('exam_individual_publications',1);
+        $this->actingAs($this->student)->get(route('results.student.show', $attempt->id))->assertNotFound();
+    }
+
+    public function test_individual_publication_waits_for_essay_and_keeps_corrected_revision_history(): void
+    {
+        $this->regularConfigure('equal',showResult:true,publicationMode:'automatic');
+        [$session,$attempt,$question] = $this->essayReady(end:false);
+        $this->assertSame('waiting',$this->regularCalculate($attempt));
+        $this->assertDatabaseCount('exam_individual_publications',0);
+        $this->assertTrue(now('UTC') < $session->ends_at);
+        $url = $this->essayUrl('store',$attempt,$question);
+        $this->actingAs($this->admin)->postJson($url,$this->essayData())->assertRedirect();
+        $this->assertDatabaseCount('exam_individual_publications',0);
+        $this->artisan('cbt:evaluate-exams')->assertExitCode(0);
+        $this->artisan('cbt:score-regular')->assertExitCode(0);
+        $this->assertDatabaseCount('exam_individual_publications',1);
+        $this->postJson($url,$this->essayData(20,1,'Perbaikan koreksi sintetis'))->assertRedirect();
+        $this->assertSame('created',$this->regularCalculate($attempt));
+        $history = DB::table('exam_individual_publications')->where('exam_attempt_id',$attempt->id)
+            ->orderBy('score_revision')->pluck('score')->map(fn ($score)=>number_format((float)$score,2,'.',''))->all();
+        $this->assertSame(['75.00','100.00'],$history);
+        $this->assertSame('100.00',app(\App\Services\Exams\ResultPublicationService::class)->studentResult($this->student,$attempt->id)['score']);
+    }
+
+    public function test_response_based_publication_waits_for_explicit_cohort_closure(): void
+    {
+        [$s, $attempt] = $this->regularReady(mode:'response_based',publicationMode:'cohort');
+        $scope = [$this->school->id,$s->exam_period_id,$this->package->id,$attempt->exam_version_id];
+        $this->travelTo($s->ends_at->addSecond());
+        $cohorts = app(\App\Services\Exams\ScoringCohortService::class);
+        $this->assertSame('waiting_sessions',$cohorts->inspect(...$scope)['status']);
+        $closure = app(\App\Services\Exams\ScoringCohortClosure::class);
+        $closure->close($this->admin,$s->exam_period_id,$this->package->id,$attempt->exam_version_id);
+        $this->assertDatabaseCount('exam_scoring_cohort_closures',1);
+        $this->assertSame('ready',$cohorts->inspect(...$scope)['status']);
     }
 
     public function test_regular_scoring_equal_and_partial_credit(): void

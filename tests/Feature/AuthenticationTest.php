@@ -32,14 +32,21 @@ class AuthenticationTest extends TestCase
 
     public function test_login_portals_can_be_opened(): void
     {
-        $this->get(route('login'))
+        $this->get('/')->assertRedirect('/login');
+        $this->get('/siswa/login')->assertRedirect('/login');
+
+        $this->get('/staff/login')
             ->assertOk()
             ->assertSee('Portal Admin &amp; Guru', false)
+            ->assertSee('action="'.route('staff.login.store').'"', false)
+            ->assertSee('href="'.route('login').'"', false)
             ->assertSee($this->school->name);
 
-        $this->get(route('student.login'))
+        $this->get('/login')
             ->assertOk()
             ->assertSee('Portal Siswa')
+            ->assertSee('action="'.route('student.login.store').'"', false)
+            ->assertSee('href="'.route('staff.login').'"', false)
             ->assertSee('NISN');
     }
 
@@ -132,12 +139,12 @@ class AuthenticationTest extends TestCase
                 'password' => self::PASSWORD,
             ]);
 
-        $this->from(route('login'))
+        $this->from(route('staff.login'))
             ->post(route('staff.login.store'), [
                 'email' => $admin->email,
                 'password' => 'IncorrectPassword',
             ])
-            ->assertRedirect(route('login'))
+            ->assertRedirect(route('staff.login'))
             ->assertSessionHasErrors('auth');
 
         $this->assertGuest();
@@ -145,12 +152,12 @@ class AuthenticationTest extends TestCase
 
     public function test_invalid_nisn_is_rejected(): void
     {
-        $this->from(route('student.login'))
+        $this->from(route('login'))
             ->post(route('student.login.store'), [
                 'nisn' => '12345',
                 'password' => self::PASSWORD,
             ])
-            ->assertRedirect(route('student.login'))
+            ->assertRedirect(route('login'))
             ->assertSessionHasErrors('nisn');
 
         $this->assertGuest();
@@ -166,7 +173,7 @@ class AuthenticationTest extends TestCase
                 'password' => self::PASSWORD,
             ]);
 
-        $this->from(route('login'))
+        $this->from(route('staff.login'))
             ->post(route('staff.login.store'), [
                 'email' => $student->email,
                 'password' => self::PASSWORD,
@@ -186,7 +193,7 @@ class AuthenticationTest extends TestCase
                 'password' => self::PASSWORD,
             ]);
 
-        $this->from(route('student.login'))
+        $this->from(route('login'))
             ->post(route('student.login.store'), [
                 'nisn' => $teacher->nisn,
                 'password' => self::PASSWORD,
@@ -206,7 +213,7 @@ class AuthenticationTest extends TestCase
                 'password' => self::PASSWORD,
             ]);
 
-        $this->from(route('login'))
+        $this->from(route('staff.login'))
             ->post(route('staff.login.store'), [
                 'email' => $admin->email,
                 'password' => self::PASSWORD,
@@ -228,7 +235,7 @@ class AuthenticationTest extends TestCase
         $this->school->is_active = false;
         $this->school->save();
 
-        $this->from(route('login'))
+        $this->from(route('staff.login'))
             ->post(route('staff.login.store'), [
                 'email' => $admin->email,
                 'password' => self::PASSWORD,
@@ -249,7 +256,7 @@ class AuthenticationTest extends TestCase
                 'password' => self::PASSWORD,
             ]);
 
-        $this->from(route('login'))
+        $this->from(route('staff.login'))
             ->post(route('staff.login.store'), [
                 'email' => $admin->email,
                 'password' => self::PASSWORD,
@@ -279,7 +286,7 @@ class AuthenticationTest extends TestCase
                 'password' => 'OtherSchoolPassword123!',
             ]);
 
-        $this->from(route('student.login'))
+        $this->from(route('login'))
             ->post(route('student.login.store'), [
                 'nisn' => $otherStudent->nisn,
                 'password' => 'OtherSchoolPassword123!',
@@ -309,7 +316,7 @@ class AuthenticationTest extends TestCase
 
         for ($attempt = 0; $attempt < 5; $attempt++) {
 
-            $this->from(route('login'))
+            $this->from(route('staff.login'))
                 ->post(route('staff.login.store'), [
                     'email' => $admin->email,
                     'password' => 'WrongPassword',
@@ -317,7 +324,7 @@ class AuthenticationTest extends TestCase
                 ->assertSessionHasErrors('auth');
         }
 
-        $this->from(route('login'))
+        $this->from(route('staff.login'))
             ->post(route('staff.login.store'), [
                 'email' => $admin->email,
                 'password' => self::PASSWORD,
@@ -362,13 +369,16 @@ class AuthenticationTest extends TestCase
     public function test_guests_are_redirected_to_correct_portal(): void
     {
         $this->get(route('admin.dashboard'))
-            ->assertRedirect(route('login'));
+            ->assertRedirect(route('staff.login'));
 
         $this->get(route('teacher.dashboard'))
-            ->assertRedirect(route('login'));
+            ->assertRedirect(route('staff.login'));
 
         $this->get(route('student.dashboard'))
-            ->assertRedirect(route('student.login'));
+            ->assertRedirect(route('login'));
+
+        $this->get(route('results.student.show', ['attempt' => 1]))
+            ->assertRedirect(route('login'));
     }
 
     public function test_authenticated_user_cannot_open_login_page(): void
@@ -379,7 +389,10 @@ class AuthenticationTest extends TestCase
             ->create();
 
         $this->actingAs($admin)
-            ->get(route('login'))
+            ->get(route('staff.login'))
+            ->assertRedirect(route('dashboard'));
+
+        $this->get(route('login'))
             ->assertRedirect(route('dashboard'));
 
         $this->get(route('dashboard'))
@@ -411,7 +424,7 @@ class AuthenticationTest extends TestCase
 
         $this->actingAs($admin)
             ->get(route('admin.dashboard'))
-            ->assertRedirect(route('login'))
+            ->assertRedirect(route('staff.login'))
             ->assertSessionHasErrors('auth');
 
         $this->assertGuest();
@@ -426,11 +439,11 @@ class AuthenticationTest extends TestCase
 
         $this->actingAs($student)
             ->post(route('logout'))
-            ->assertRedirect(route('student.login'));
+            ->assertRedirect(route('login'));
 
         $this->assertGuest();
 
         $this->get(route('student.dashboard'))
-            ->assertRedirect(route('student.login'));
+            ->assertRedirect(route('login'));
     }
 }

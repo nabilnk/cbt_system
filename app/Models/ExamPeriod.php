@@ -8,7 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class ExamPeriod extends Model
 {
     protected $guarded = ['*'];
-    protected $attributes = ['revision' => 0];
+    protected $attributes = ['revision' => 0, 'calendar_mode' => 'academic'];
+    protected $hidden = ['independent_code'];
 
     protected function casts(): array
     {
@@ -22,4 +23,16 @@ class ExamPeriod extends Model
     public function creator(): BelongsTo { return $this->belongsTo(User::class, 'created_by'); }
     public function packages(): HasMany { return $this->hasMany(ExamPackage::class); }
     public function isArchived(): bool { return $this->archived_at !== null; }
+    public function isIndependent(): bool { return $this->calendar_mode === 'independent'; }
+
+    public function datesFitCalendar(string $start, string $end): bool
+    {
+        if ($this->isIndependent()) {
+            return $this->semester_id === null && $this->academic_year_id === null;
+        }
+
+        $semester = $this->semester;
+        return $semester !== null && $start >= $semester->starts_on->format('Y-m-d')
+            && $end <= $semester->ends_on->format('Y-m-d');
+    }
 }

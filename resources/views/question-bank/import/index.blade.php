@@ -8,12 +8,29 @@
         <a href="{{ route($routePrefix.'.index') }}" class="cbt-button cbt-button-secondary">Kembali ke Bank Soal</a>
     </div>
     <div class="grid items-start gap-6 lg:grid-cols-2">
-        <x-ui.card title="Unggah Dokumen">
-            @if ($errors->any())
-                <div class="mb-4 rounded-lg border border-red-500/40 p-3 text-sm" role="alert">
-                    @foreach ($errors->all() as $message)<p>{{ $message }}</p>@endforeach
+        <x-ui.card title="1. Unduh dan Isi Template">
+            <p class="cbt-muted mb-4 text-sm">Pilih Excel untuk mengisi lembar kerja atau Word untuk mengetik naskah ujian.</p>
+            <div class="flex flex-wrap gap-2">
+                <a href="{{ route($routePrefix.'.import.template', 'xlsx') }}" class="cbt-button cbt-button-secondary">Unduh Excel</a>
+                <a href="{{ route($routePrefix.'.import.template', ['format' => 'docx', 'versi' => 'kosong']) }}" class="cbt-button cbt-button-secondary">Unduh Word Kosong</a>
+                <a href="{{ route($routePrefix.'.import.template', 'docx') }}" class="cbt-button cbt-button-secondary">Unduh Contoh Word</a>
+            </div>
+            <div class="mt-4 space-y-2 text-sm">
+                <p><strong>Excel.</strong> Isi lembar Bank Soal dan gunakan No yang sama pada Rincian. Petunjuk dan contoh tersedia dalam file.</p>
+                <p><strong>Word.</strong> Gunakan contoh sebagai panduan. Ketik nomor soal dan label Jenis Soal pada paragraf tersendiri setelah teks soal. Jika memakai dokumen contoh, hapus penandanya dan ganti semua soal sebelum unggah.</p>
+                <p><strong>Gambar.</strong> Tempatkan sudut kiri atas gambar Excel pada sel Soal di kolom C. Di Word, sisipkan sebagai In Line with Text pada paragraf soal. Maksimal 10 gambar dengan total 2 MB.</p>
+            </div>
+            <details class="mt-4 text-sm">
+                <summary class="cursor-pointer font-medium">Template lanjutan</summary>
+                <p class="cbt-muted mt-2">Gunakan format lama untuk gambar pada pilihan, pasangan, atau bacaan bersama sesuai posisi yang didukung.</p>
+                <div class="mt-2 flex flex-wrap gap-2">
+                    @foreach (['xlsx' => 'Excel', 'docx' => 'Word'] as $format => $label)
+                        <a href="{{ route($routePrefix.'.import.template', ['format' => $format, 'versi' => 'lanjutan']) }}" class="cbt-button cbt-button-secondary">{{ $label }} Lanjutan</a>
+                    @endforeach
                 </div>
-            @endif
+            </details>
+        </x-ui.card>
+        <x-ui.card title="2. Unggah dan Periksa">
             @if ($subjects->isEmpty())
                 <x-ui.empty-state title="Mata pelajaran tidak tersedia" description="Periksa mata pelajaran aktif dan penugasan Anda." icon="book" />
             @else
@@ -34,19 +51,6 @@
                     <div class="flex justify-end"><x-ui.button type="submit">Periksa Dokumen</x-ui.button></div>
                 </form>
             @endif
-        </x-ui.card>
-        <x-ui.card title="Template Import">
-            <p class="cbt-muted mb-4 text-sm">Gunakan salah satu template yang berisi contoh enam jenis soal. Hapus contoh yang tidak diperlukan.</p>
-            <div class="flex flex-wrap gap-2">
-                <a href="{{ route($routePrefix.'.import.template', 'xlsx') }}" class="cbt-button cbt-button-secondary">Unduh Excel</a>
-                <a href="{{ route($routePrefix.'.import.template', 'docx') }}" class="cbt-button cbt-button-secondary">Unduh Word</a>
-            </div>
-            <div class="mt-5 space-y-2 text-sm">
-                <p>Gunakan tiga kolom: <strong>question, field, value</strong>. Satu kode soal dapat terdiri dari beberapa baris.</p>
-                <p>Excel: gunakan format Text. Word: gunakan satu tabel tanpa sel gabungan.</p>
-                <p>Gambar PNG/JPEG: letakkan di kolom value (Excel di atas sel C, Word In Line with Text). Maksimal 10 gambar, total 2 MB.</p>
-                <p>Periksa kunci jawaban pada pratinjau sebelum mengonfirmasi import.</p>
-            </div>
         </x-ui.card>
     </div>
     <x-ui.card title="Riwayat Import">

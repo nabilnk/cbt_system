@@ -5,6 +5,8 @@ export default function examAutosave() {
         ready: false, initial: 0, remaining: 0, anchor: 0, timer: null,
         attemptId: 0, revision: 0, position: 0, total: 0, answered: 0,
         endpoint: '', baseUrl: '', type: '', csrf: '', dirty: false,
+        fragmentUrl: '', navigationMode: 'free', destination: null, navigationController: null,
+        contentZoom: 100, fontSize: 100,
         flight: null, busy: false, intent: null, fatal: false, invalid: false,
         leaving: false, offline: false, message: '', debounce: null, retry: null,
         retryDelay: 1000, controller: null, stopped: false,
@@ -25,12 +27,13 @@ export default function examAutosave() {
             this.position = Number(d.position); this.total = Number(d.total);
             this.answered = Number(d.answered); this.endpoint = d.endpoint;
             this.baseUrl = d.baseUrl; this.type = d.questionType;
+            this.fragmentUrl = d.fragmentUrl; this.navigationMode = d.navigationMode;
             this.finishEndpoint = d.finishEndpoint || ''; this.completionUrl = d.completionUrl || '';
             this.submitThreshold = Number(d.submitThreshold ?? -1);
             this.offline = !navigator.onLine;
             this.initSecurity(d);
             this.message = d.saved === '1' ? 'Jawaban tersimpan.' : 'Belum ada jawaban tersimpan.';
-            this.onOnline = () => { this.offline = false; if (this.remaining === 0) { this.finishTimeoutTried = false; this.maybeTimeout(); return; } this.sendSecurity(); if (!this.invalid && !this.fatal) this.pump(); };
+            this.onOnline = () => { this.offline = false; if (this.remaining === 0) { this.finishTimeoutTried = false; this.maybeTimeout(); return; } this.sendSecurity(); if (!this.invalid && !this.fatal) this.retryNow(); };
             this.onOffline = () => { this.offline = true; if (this.pending()) this.message = 'Koneksi terputus. Jawaban menunggu pengiriman.'; };
             this.onUnload = e => { if (this.pending() && !this.leaving) { e.preventDefault(); e.returnValue = ''; } };
             // BFCache must not resurrect an old revision after moving to another question.
@@ -50,7 +53,7 @@ export default function examAutosave() {
         destroy() {
             this.stopped = true;
             clearInterval(this.timer); clearTimeout(this.debounce); clearTimeout(this.retry);
-            this.controller?.abort(); this.finishController?.abort();
+            this.controller?.abort(); this.finishController?.abort(); this.navigationController?.abort();
             clearTimeout(this.securityTimer); this.securityController?.abort();
             if (this.onFullscreen) document.removeEventListener('fullscreenchange', this.onFullscreen);
             if (this.onVisibility) document.removeEventListener('visibilitychange', this.onVisibility);
@@ -83,13 +86,16 @@ export default function examAutosave() {
             this.remaining = Math.max(0, Math.ceil(this.initial - (performance.now() - this.anchor) / 1000));
             if (this.remaining === 0) {
                 clearTimeout(this.debounce); clearTimeout(this.retry); clearInterval(this.timer);
+                this.navigationController?.abort();
+                const dialog = this.$refs?.submitDialog;
+                if (dialog?.open) dialog.close();
                 if (this.pending()) this.message = 'Waktu habis. Perubahan yang belum dikonfirmasi tidak dapat dijamin tersimpan.';
                 this.maybeTimeout();
             }
         },
         display() { return String(Math.floor(this.remaining / 60)).padStart(2, '0') + ':' + String(this.remaining % 60).padStart(2, '0'); },
         pending() { return this.dirty || this.flight !== null || this.intent !== null; },
-        locked() { return this.finishing || this.finishUncertain || this.securityLocked() || this.remaining === 0 || this.fatal || this.intent !== null || this.leaving; },
+        locked() { return this.finishing || this.finishUncertain || this.securityLocked() || this.remaining === 0 || this.fatal || this.intent !== null || this.destination !== null || this.leaving; },
         canFinish() {
             return !!(this.finishEndpoint && this.ready && !this.locked() && !this.pending() && !this.busy &&
                 navigator.onLine && this.submitThreshold >= 0 && this.remaining <= this.submitThreshold);
@@ -100,13 +106,13 @@ export default function examAutosave() {
             this.finishTimeoutTried = true;
             void this.finishExam(true);
         },
+        openFinish() {
+            if (this.canFinish()) this.$refs.submitDialog.showModal();
+        },
         async finishExam(automatic = false) {
             if (!this.finishEndpoint || !this.csrf || this.finishing || this.finishDone || this.leaving || this.stopped || !navigator.onLine) return;
             if (automatic) { if (this.remaining !== 0) return; }
-            else {
-                if (!this.canFinish()) return;
-                if (!window.confirm('Kumpulkan ujian sekarang? Jawaban yang sudah tersimpan tidak dapat diubah lagi.')) return;
-            }
+            else if (!this.canFinish()) return;
             this.finishing = true; this.finishMessage = 'Memeriksa pengumpulan…';
             this.finishController = new AbortController();
             const timer = setTimeout(() => this.finishController?.abort(), 12000);
@@ -174,7 +180,8 @@ export default function examAutosave() {
                 if (!this.securityPending) {
                     this.securityIncident = false;
                     this.securityMessage = 'Fullscreen aktif.';
-                    this.pump();
+                    if (this.destination === null) this.pump();
+                    else if (!this.busy) this.retryNavigation();
                 }
                 return;
             }
@@ -271,9 +278,61 @@ export default function examAutosave() {
             this.invalid = false; this.intent = { action: 'go', target: Number(target) };
             clearTimeout(this.debounce); this.pump();
         },
+        next() {
+            if (!this.ready || this.locked() || this.position >= this.total) return;
+            this.invalid = false; this.intent = { action: 'next', target: null };
+            clearTimeout(this.debounce); this.pump();
+        },
         retryNow() {
             if (!this.ready || this.fatal || this.remaining === 0) return;
+            if (this.destination !== null) { if (!this.busy) this.retryNavigation(); return; }
             this.invalid = false; clearTimeout(this.retry); this.pump();
+        },
+        async retryNavigation() {
+            if (this.destination === null || this.navigationController || this.securityLocked() ||
+                this.stopped || this.fatal || this.remaining === 0 || !navigator.onLine) return;
+            const destination = this.destination;
+            const controller = new AbortController();
+            this.navigationController = controller;
+            const timer = setTimeout(() => controller.abort(), 12000);
+            try {
+                const response = await fetch(`${this.fragmentUrl.replace(/\/$/, '')}/${destination}`, {
+                    credentials: 'same-origin', cache: 'no-store', redirect: 'error', signal: controller.signal,
+                    headers: { Accept: 'application/json' }
+                });
+                if ([401,403,404,409,423].includes(response.status)) {
+                    this.stop('Soal tidak dapat dibuka karena akses, posisi, atau waktu telah berubah. Periksa akses dari server.');
+                    return;
+                }
+                if (!response.ok) throw new Error('Content unavailable');
+                const data = await response.json();
+                if (this.stopped || this.finishDone || this.fatal || this.remaining === 0 || this.securityLocked()) return;
+                if (data.attempt_id !== this.attemptId || data.position !== destination || data.revision !== this.revision ||
+                    data.epoch !== this.securityEpoch || typeof data.html !== 'string' || !data.endpoint || !data.type) {
+                    this.stop('Isi soal tidak sesuai dengan konfirmasi terakhir. Periksa akses dari server.');
+                    return;
+                }
+                this.replaceQuestion(data);
+                this.destination = null;
+                this.message = 'Soal siap dikerjakan.';
+            } catch (_) {
+                if (!this.stopped && this.remaining > 0) this.message = 'Jawaban tersimpan. Soal belum dapat dibuka. Coba buka kembali.';
+            } finally {
+                clearTimeout(timer);
+                this.navigationController = null;
+            }
+        },
+        replaceQuestion(data) {
+            const root = this.$refs.questionContent;
+            this.position = data.position; this.endpoint = data.endpoint; this.type = data.type;
+            window.Alpine.mutateDom(() => {
+                Array.from(root.children).forEach(element => window.Alpine.destroyTree(element));
+                root.innerHTML = data.html;
+                Array.from(root.children).forEach(element => window.Alpine.initTree(element));
+            });
+            window.history.replaceState(null, '', `${this.baseUrl.replace(/\/$/, '')}/${this.position}`);
+            root.dispatchEvent(new CustomEvent('exam-question-rendered', { bubbles: true }));
+            root.focus({ preventScroll: true });
         },
         stop(message) {
             this.fatal = true; this.message = message;
@@ -289,7 +348,7 @@ export default function examAutosave() {
         },
         async pump() {
             this.tick();
-            if (this.finishing || this.finishUncertain || this.securityLocked() || !this.ready || this.stopped || this.busy || this.fatal || this.invalid || this.leaving || this.remaining === 0) return;
+            if (this.destination !== null || this.finishing || this.finishUncertain || this.securityLocked() || !this.ready || this.stopped || this.busy || this.fatal || this.invalid || this.leaving || this.remaining === 0) return;
             if (!this.pending()) return;
             if (!navigator.onLine) { this.offline = true; this.message = 'Koneksi terputus. Jawaban menunggu pengiriman.'; return; }
             clearTimeout(this.retry); clearTimeout(this.debounce);
@@ -349,13 +408,11 @@ export default function examAutosave() {
                     const label = tile.querySelector('[data-flag-label]'); if (label) label.hidden = !ack.question_flagged;
                 }
                 this.flight = null; this.retryDelay = 1000;
-                if (sent.moves && this.securityLocked()) {
-                    this.intent = null; this.stop('Posisi telah tersimpan. Muat ulang halaman untuk melanjutkan.'); return;
-                }
                 if (sent.moves) {
-                    this.intent = null; this.leaving = true;
-                    this.message = 'Tersimpan. Membuka soal…';
-                    window.location.assign(`${this.baseUrl.replace(/\/$/, '')}/${ack.position}`);
+                    this.intent = null;
+                    this.destination = ack.position;
+                    this.message = 'Jawaban tersimpan. Membuka soal…';
+                    await this.retryNavigation();
                     return;
                 }
                 this.message = this.pending() ? 'Perubahan menunggu pengiriman.' : 'Jawaban tersimpan.';

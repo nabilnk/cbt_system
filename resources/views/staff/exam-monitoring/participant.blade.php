@@ -10,7 +10,7 @@
     <div class="space-y-5">
         <div><a class="cbt-muted text-sm" href="{{ route($prefix . 'show', $session['id']) }}">&larr; Monitoring sesi</a>
             <h1 class="text-2xl font-bold">{{ $row['name'] }}</h1>
-            <p class="cbt-muted text-sm">{{ $session['name'] }} · {{ $row['nisn'] ?? '—' }} · {{ $row['class'] }}</p>
+            <p class="cbt-muted text-sm">{{ $session['name'] }} · {{ $row['nisn'] ?? $row['participant_number'] ?? '—' }} · {{ $row['class'] }}</p>
         </div>
         <x-ui.card title="Ringkasan peserta">
             <p class="text-sm mt-2">Sinyal koneksi: {{ $row['connection_label'] }} · {{ $local($row['last_seen_at']) }}</p>

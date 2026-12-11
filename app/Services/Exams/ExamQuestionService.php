@@ -150,7 +150,7 @@ class ExamQuestionService
                 if ($unknown !== []) {
                     throw ValidationException::withMessages(array_fill_keys($unknown, 'Field tidak dapat diubah melalui daftar soal.'));
                 }
-                if (!is_array($version->exam_config) || !$version->targetClasses()->exists()) {
+                if (!is_array($version->exam_config) || (!$period->isIndependent() && !$version->targetClasses()->exists())) {
                     $this->invalid('Simpan pengaturan dan kelas peserta terlebih dahulu.');
                 }
                 $data = Validator::make($input, ['selection' => ['required', 'string', 'max:50000', 'json']])->validate();

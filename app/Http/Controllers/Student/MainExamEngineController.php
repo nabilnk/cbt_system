@@ -27,6 +27,19 @@ class MainExamEngineController extends Controller
         $engine->start($r->user(),$session,$r->session()->getId(),$r->userAgent(),$r->all());
         return redirect()->route('student.exam-sessions.main',$session);
     }
+    public function fragment(Request $r, MainExamEngineService $engine, int $session, ?int $position = null): JsonResponse
+    {
+        abort_if($position === null, 404);
+        $record = $engine->show($r->user(), $session, $r->session()->getId(), $r->userAgent(), $position);
+        abort_if($record['security']['blocked'], 423);
+        abort_if($record['expired'] || $record['question'] === null, 409);
+        return response()->json([
+            'attempt_id'=>$record['attempt_id'], 'revision'=>$record['revision'], 'position'=>$record['position'],
+            'epoch'=>$record['security']['epoch'], 'type'=>$record['question']['type'],
+            'endpoint'=>route('student.exam-sessions.main.sync',[$session,$position]),
+            'html'=>view('student.exam-sessions.main-question', compact('record'))->render(),
+        ])->header('Cache-Control','private, no-store');
+    }
     public function answer(Request $r,int $session,int $position,MainExamEngineService $engine): RedirectResponse
     {
         $result=$engine->save($r->user(),$session,$position,$r->session()->getId(),$r->userAgent(),$r->all());

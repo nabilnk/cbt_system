@@ -53,7 +53,9 @@ class ExamSessionController extends Controller
         $period = $record->period;
         $periods = collect();
         $timezone = $record->timezone;
-        $choices = $record->isDraft() ? $this->sessions->choices($request->user(), $period) : ['versions' => collect(), 'classes' => collect(), 'teachers' => collect(), 'roster' => collect()];
+        $choices = $record->isDraft() || $record->status === 'scheduled'
+            ? $this->sessions->choices($request->user(), $period)
+            : ['versions' => collect(), 'classes' => collect(), 'teachers' => collect(), 'roster' => collect()];
         return view('admin.exam-sessions.form', compact('record', 'period', 'periods', 'timezone') + $choices);
     }
     public function update(Request $request, int $session): RedirectResponse
@@ -77,5 +79,33 @@ class ExamSessionController extends Controller
         $result = $this->sessions->issueToken($request->user(), $session, $request->all());
         // Do not put the plaintext token in flash, query string or persistent storage.
         return view('admin.exam-sessions.token', $result);
+    }
+
+    public function revealToken(Request $request, int $session): \Illuminate\Http\Response
+    {
+        return response()->view('admin.exam-sessions.token',$this->sessions->revealToken($request->user(),$session))
+            ->header('Cache-Control','private, no-store, max-age=0');
+    }
+
+    public function enroll(Request $request, int $session): RedirectResponse|\Illuminate\Http\Response
+    {
+        $data = $request->validate([
+            'student_id'=>['nullable','integer','min:1','required_without:name'],
+            'name'=>['nullable','string','max:255'], 'participant_number'=>['nullable','string','max:40'],
+            'nisn'=>['nullable','string'], 'school_class_id'=>['nullable','integer','min:1'], 'gender'=>['nullable','in:L,P'],
+        ]);
+        $credentials = $this->sessions->enroll($request->user(), $session, $data);
+        if ($credentials !== null) {
+            return response()->view('admin.students.credentials', $credentials)
+                ->header('Cache-Control','private, no-store, max-age=0');
+        }
+        return redirect()->route('admin.exam-sessions.edit',$session)->with('success','Peserta ditambahkan.');
+    }
+
+    public function removeParticipant(Request $request, int $session, int $student): RedirectResponse
+    {
+        $data = $request->validate(['confirm'=>['accepted'], 'destination'=>['nullable','integer','min:1']]);
+        $this->sessions->removeParticipant($request->user(),$session,$student,isset($data['destination']) ? (int) $data['destination'] : null);
+        return redirect()->route('admin.exam-sessions.edit',$session)->with('success','Daftar peserta diperbarui.');
     }
 }

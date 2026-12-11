@@ -30,7 +30,7 @@
                         <tbody>
                             <template x-for="row in snapshot.rows" :key="row.student_id">
                                 <tr>
-                                    <td><p class="font-semibold" x-text="row.name"></p><p class="cbt-muted text-xs" x-text="(row.nisn ?? '—')+' · '+row.class"></p></td>
+                                    <td><p class="font-semibold" x-text="row.name"></p><p class="cbt-muted text-xs" x-text="(row.nisn ?? row.participant_number ?? '—')+' · '+row.class"></p></td>
                                     <td><p x-text="row.state_label" :class="row.state==='blocked'?'text-red-600 dark:text-red-400':row.state==='completed'?'text-green-600 dark:text-green-400':''"></p><p class="cbt-muted text-xs" x-text="row.account_active?(row.admitted?'Sudah akses':'Belum akses'):'Akun nonaktif'"></p></td>
                                     <td><p x-text="row.current?.title ?? '—'"></p><p class="cbt-muted text-xs" x-text="row.completed_exams+' / '+row.total_exams+' ujian selesai'"></p></td>
                                     <td><p x-text="row.current?row.current.answered+' / '+row.current.total:'—'"></p><p class="cbt-muted text-xs" x-text="row.current && row.current.flagged?row.current.flagged+' ragu-ragu':''"></p></td>

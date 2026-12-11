@@ -87,6 +87,16 @@ final class ScoringCohortService
                 'open_sessions' => 0, 'items' => count($columns), 'roster' => null,
                 'not_started' => null, 'waiting_completion' => null, 'waiting_evaluation' => null,
                 'waiting_manual' => null, 'eligible' => null];
+            if (($config['publication_mode'] ?? null) === 'cohort') {
+                $closure = app(ScoringCohortClosure::class);
+                $closed = $closure->records($schoolId,[$versionId])->first();
+                if (!$closed) {
+                    return $this->result(self::WAITING_SESSIONS, $summary);
+                }
+                $manifest = json_decode($closed->manifest,true,512,JSON_THROW_ON_ERROR);
+                $current = $closure->manifest($schoolId,$versionId);
+                $this->check(($manifest['sessions'] ?? null) === $current['sessions'] && ($manifest['members'] ?? null) === $current['members']);
+            }
             $scheduled = [];
             $sessionManifest = [];
             $now = now('UTC');
@@ -112,12 +122,20 @@ final class ScoringCohortService
                     'starts_at' => $s->starts_at->format('Y-m-d H:i:s'),
                     'ends_at' => $s->ends_at->format('Y-m-d H:i:s')];
             }
-            $attemptQuery = ExamAttempt::query()->where('school_id', $schoolId)->where('exam_version_id', $versionId);
+            $attemptQuery = ExamAttempt::query()->where('school_id', $schoolId)->where('exam_version_id', $versionId)
+                ->whereNotExists(function ($query) {
+                    $query->selectRaw('1')->from('exam_session_participants as withdrawn')
+                        ->whereColumn('withdrawn.school_id', 'exam_attempts.school_id')
+                        ->whereColumn('withdrawn.exam_session_id', 'exam_attempts.exam_session_id')
+                        ->whereColumn('withdrawn.student_id', 'exam_attempts.student_id')
+                        ->whereNotNull('withdrawn.withdrawn_at');
+                });
             $this->check(!(clone $attemptQuery)->whereNotIn('exam_session_id', array_keys($scheduled))->exists());
             if ($summary['open_sessions'] > 0 || $summary['draft_sessions'] > 0) {
                 return $this->result(self::WAITING_SESSIONS, $summary);
             }
             $rosterQuery = DB::table('exam_session_participants')->where('school_id', $schoolId)
+                ->whereNull('withdrawn_at')
                 ->whereIn('exam_session_id', array_keys($scheduled));
             $count = (clone $rosterQuery)->count();
             $this->check($count <= self::MAX_ROSTER && $count * count($columns) <= self::MAX_CELLS);
@@ -139,7 +157,8 @@ final class ScoringCohortService
                 $s = $scheduled[$sessionId];
                 $a = $attempts->pull($sessionId.':'.$studentId);
                 $member = ['student_id' => $studentId, 'session_id' => $sessionId,
-                    'school_class_id' => (int) $r->school_class_id, 'attempt_id' => $a ? (int) $a->id : null];
+                    'school_class_id' => $r->school_class_id === null ? null : (int) $r->school_class_id,
+                    'attempt_id' => $a ? (int) $a->id : null];
                 if ($a) {
                     $this->check($a->planned_revision === $version->draft_revision);
                 }
@@ -155,7 +174,8 @@ final class ScoringCohortService
                     $state = 'waiting_completion';
                 } else {
                     $this->check($a->isSubmitted() && $a->main_started_at !== null && $a->main_deadline_at !== null
-                        && $a->main_started_at >= $s->starts_at && $a->main_deadline_at <= $s->ends_at
+                        && $a->main_started_at >= $s->starts_at
+                        && ($s->isFlexible() ? $a->main_started_at < $s->ends_at : $a->main_deadline_at <= $s->ends_at)
                         && $a->submitted_at >= $a->main_started_at && $a->submitted_at <= $a->main_deadline_at);
                     if ($a->evaluation_status !== ExamAttempt::EVALUATION_COMPLETED) {
                         $this->check(in_array($a->evaluation_status, [null, ExamAttempt::EVALUATION_PENDING, ExamAttempt::EVALUATION_FAILED], true));

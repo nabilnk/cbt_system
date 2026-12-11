@@ -28,11 +28,15 @@ class ExamRecoveryService
         return $reason;
     }
 
-    private function assertRecoverable(User $student,ExamSession $session,int $minutes): void
+    private function assertRecoverable(User $student,ExamSession $session,int $minutes): \Carbon\CarbonImmutable
     {
         // Same ordered resolver as the student engine. No creation or timer mutation.
         // A synthetic or corrupt practice status without timestamps remains rejected.
-        $this->attempts->resolve($student,$session,false,true);
+        [, $attempt] = $this->attempts->resolve($student,$session,false,true);
+        $limit = $session->isFlexible() && $attempt?->status === ExamAttempt::IN_PROGRESS
+            ? $attempt->main_deadline_at : $session->ends_at;
+        abort_unless($limit && now('UTC') < $limit, 409, 'Waktu pemulihan sesi sudah berakhir.');
+        return $limit;
     }
 
     private function queue(ExamSessionAdmission $grant): Builder
@@ -46,7 +50,7 @@ class ExamRecoveryService
         $reason=$this->reason($input);
         return $this->admission->withRecoveryCandidate($student,$id,$browser,$agent,
             function(User $student,ExamSession $session,ExamSessionAdmission $grant,string $hash,int $minutes) use ($reason) {
-                $this->assertRecoverable($student,$session,$minutes);
+                $limit=$this->assertRecoverable($student,$session,$minutes);
                 $existing=$this->queue($grant)->where('status','pending')->where('expires_at','>',now('UTC'))
                     ->where('from_browser_hash',$grant->browser_hash)->where('to_browser_hash',$hash)->first();
                 if ($existing) return $existing;
@@ -63,7 +67,7 @@ class ExamRecoveryService
                 $r->reason=$reason;
                 $r->status='pending';
                 $expiry=now('UTC')->addMinutes(10);
-                $r->expires_at=$expiry < $session->ends_at ? $expiry : $session->ends_at;
+                $r->expires_at=$expiry < $limit ? $expiry : $limit;
                 $r->save();
                 return $r;
             });
@@ -125,7 +129,8 @@ class ExamRecoveryService
             abort_unless(hash_equals($grant->browser_hash,$r->from_browser_hash)
                 && !hash_equals($grant->browser_hash,$r->to_browser_hash),409,'Akses browser telah berubah.');
             $session=ExamSession::query()->where('school_id',$actor->school_id)->lockForUpdate()->findOrFail($grant->exam_session_id);
-            abort_unless($session->status==='scheduled' && now('UTC') >= $session->starts_at && now('UTC') < $session->ends_at,409,
+            abort_unless($session->status==='scheduled' && now('UTC') >= $session->starts_at
+                && ($session->isFlexible() || now('UTC') < $session->ends_at),409,
                 'Sesi tidak sedang berlangsung.');
             if ($approve) {
                 $student=$actor->school->users()->findOrFail($grant->student_id);

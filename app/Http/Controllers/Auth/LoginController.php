@@ -62,12 +62,14 @@ class LoginController extends Controller
     public function loginStudent(
         StudentLoginRequest $request
     ): RedirectResponse {
+        $byNumber = $request->validated('identity_type') === 'participant_number';
+        $field = $byNumber ? 'participant_number' : 'nisn';
         $user = $this->authentication->authenticate(
             request: $request,
 
-            field: 'nisn',
+            field: $field,
 
-            identifier: $request->validated('nisn'),
+            identifier: strtoupper($request->validated($field)),
 
             password: $request->validated('password'),
 

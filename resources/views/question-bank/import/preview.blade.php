@@ -4,7 +4,7 @@
 @section('content')
 <div class="space-y-6">
     <div class="flex flex-wrap items-center justify-between gap-4">
-        <div><h1 class="text-2xl font-bold">Pratinjau Import</h1><p class="cbt-muted text-sm mt-1">{{ $subject->name }} — Periksa isi soal dan kunci jawaban.</p></div>
+        <div><h1 class="text-2xl font-bold">3. Pratinjau Import</h1><p class="cbt-muted text-sm mt-1">{{ $subject->name }} — Periksa isi soal dan kunci jawaban.</p></div>
         <a class="cbt-button cbt-button-secondary" href="{{ route($routePrefix.'.import.index') }}">Kembali</a>
     </div>
     <x-ui.card>
@@ -18,6 +18,7 @@
         <x-ui.card :title="$row['key'].($row['title'] ? ' — '.$row['title'] : '')">
             @if ($row['errors'])
                 <x-ui.badge variant="danger">Perlu Diperbaiki</x-ui.badge>
+                <p class="cbt-muted mt-2 text-sm">{{ implode(' ? ', $row['locations']) }}</p>
                 <div class="mt-3 space-y-1 text-sm" role="alert">@foreach ($row['errors'] as $message)<p>{{ $message }}</p>@endforeach</div>
             @else
                 @php $c = $row['configuration']; @endphp
@@ -29,7 +30,7 @@
                 @if (isset($c['items']))
                     <div class="mt-3 space-y-2 text-sm">
                         @foreach ($c['items'] as $item)
-                            <p class="whitespace-pre-wrap break-words">{{ $loop->iteration }}. {{ $item['content'] }} — <strong>{{ isset($item['target']) ? $c['targets'][$item['target']] : ($item['correct'] === '1' ? 'Benar' : 'Salah') }}</strong></p>
+                            <p class="whitespace-pre-wrap break-words">{{ isset($item['target']) ? $loop->iteration : chr(64 + $loop->iteration) }}. {{ $item['content'] }} — <strong>{{ isset($item['target']) ? $c['targets'][$item['target']] : ($item['correct'] === '1' ? 'Benar' : 'Salah') }}</strong></p>
                         @endforeach
                         @if (isset($c['targets']))<p class="cbt-muted">Pilihan pasangan: {{ implode(' · ', $c['targets']) }}</p>@endif
                     </div>

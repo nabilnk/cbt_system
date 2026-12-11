@@ -104,9 +104,22 @@ class ExamAdmissionService
 
     public function listing(User $actor): LengthAwarePaginator
     {
-        return $this->sessions($actor)->with('period')
-            ->orderByDesc('starts_at')->orderByDesc('id')->paginate(10)
-            ->through(fn(ExamSession $s) => $this->summary($s));
+        $page = $this->sessions($actor)->with('period')->withCount('exams')
+            ->orderByDesc('starts_at')->orderByDesc('id')->paginate(10);
+        $attempts = \App\Models\ExamAttempt::query()->where('school_id',$actor->school_id)->where('student_id',$actor->id)
+            ->whereIn('exam_session_id',$page->getCollection()->modelKeys())
+            ->get(['exam_session_id','status','main_deadline_at','practice_deadline_at'])->groupBy('exam_session_id');
+        return $page->through(function (ExamSession $session) use ($attempts) {
+            $summary = $this->summary($session);
+            $rows = $attempts->get($session->id, collect());
+            $now = now('UTC');
+            $active = $rows->contains(fn ($a) => ($a->status === 'in_progress' && $a->main_deadline_at > $now
+                    && ($summary['state'] === 'open' || $session->isFlexible()))
+                || ($summary['state'] === 'open' && (($a->status === 'practice' && $a->practice_deadline_at > $now)
+                    || $a->status === 'practice_completed')));
+            $completed = $session->exams_count > 0 && $rows->filter(fn ($a) => $a->isSubmitted())->count() === $session->exams_count;
+            return $summary + ['category'=>$completed ? 'completed' : ($active ? 'active' : $summary['state'])];
+        });
     }
 
     public function detail(User $actor, int $id, string $browserSessionId): array
@@ -123,13 +136,23 @@ class ExamAdmissionService
             'main_minutes' => $row->main_minutes,
             'practice_minutes' => $row->practice_minutes,
         ])->all();
-        return $this->summary($session) + ['admission' => $state, 'exams' => $exams];
+        $activeAttempts = \App\Models\ExamAttempt::query()
+            ->where('school_id', $actor->school_id)->where('exam_session_id', $id)->where('student_id', $actor->id)
+            ->whereIn('status',['in_progress','practice','practice_completed'])->get(['status','main_deadline_at','practice_deadline_at']);
+        $now = now('UTC');
+        $open = $this->window($session) === 'open';
+        $activeMain = ($open || $session->isFlexible()) && $activeAttempts->contains(fn ($a) =>
+            $a->status === 'in_progress' && $a->main_deadline_at > $now);
+        $activePractice = $open && $activeAttempts->contains(fn ($a) =>
+            ($a->status === 'practice' && $a->practice_deadline_at > $now) || $a->status === 'practice_completed');
+        return $this->summary($session) + ['admission' => $state, 'exams' => $exams,
+            'active_main' => $activeMain, 'active_practice' => $activePractice];
     }
 
     // School lock required. Mutable eligibility may be skipped ONLY for a started attempt.
-    private function eligible(User $actor, ExamSession $session, bool $continuing = false): int
+    private function eligible(User $actor, ExamSession $session, bool $continuing = false, bool $mainStarted = false): int
     {
-        if ($this->window($session) !== 'open') {
+        if ($this->window($session) !== 'open' && !($session->isFlexible() && $mainStarted)) {
             $this->invalid('session', 'Sesi belum dimulai atau sudah berakhir.');
         }
         $period = $session->period()->with('semester')->firstOrFail();
@@ -138,8 +161,7 @@ class ExamAdmissionService
         if (
             !$continuing && ($period->isArchived() || $startDate < $period->starts_on->format('Y-m-d') ||
                 $lastDate > $period->ends_on->format('Y-m-d') ||
-                $startDate < $period->semester->starts_on->format('Y-m-d') ||
-                $lastDate > $period->semester->ends_on->format('Y-m-d'))
+                !$period->datesFitCalendar($startDate, $lastDate))
         ) {
             $this->invalid('session', 'Periode sesi tidak lagi tersedia.');
         }
@@ -151,9 +173,10 @@ class ExamAdmissionService
         }
 
         $participant = ExamSessionParticipant::query()->where('school_id', $actor->school_id)
-            ->where('exam_session_id', $session->id)->where('student_id', $actor->id)->firstOrFail();
+            ->where('exam_session_id', $session->id)->where('student_id', $actor->id)->whereNull('withdrawn_at')->firstOrFail();
         $class = (int) $participant->school_class_id;
-        if (!$session->targetClasses()->where('school_classes.id', $class)->exists()) {
+        if ($period->isIndependent() ? $participant->school_class_id !== null
+            : !$session->targetClasses()->where('school_classes.id', $class)->exists()) {
             $this->invalid('enrollment', 'Data kelas peserta tidak sesuai jadwal.');
         }
         if (!$continuing) {
@@ -163,7 +186,7 @@ class ExamAdmissionService
                 ->where('e.academic_year_id', $period->academic_year_id)->where('c.academic_year_id', $period->academic_year_id)
                 ->where('e.school_class_id', $class)->where('e.current_slot', 1)->whereNull('e.ended_at')
                 ->where('c.is_active', true)->exists();
-            if (!$current) {
+            if (!$period->isIndependent() && !$current) {
                 $this->invalid('enrollment', 'Data kelas peserta berubah. Hubungi administrator.');
             }
             if (
@@ -192,7 +215,7 @@ class ExamAdmissionService
                 $v->status !== 'published' || $v->published_at === null ||
                 $row->planned_revision !== $v->draft_revision || $row->position !== $index + 1 ||
                 in_array((int) $p->id, $packages, true) ||
-                !$v->targetClasses()->where('school_classes.id', $class)->exists() ||
+                (!$period->isIndependent() && !$v->targetClasses()->where('school_classes.id', $class)->exists()) ||
                 ($v->exam_config['schema_version'] ?? null) !== 1 ||
                 ($v->exam_config['duration_minutes'] ?? null) !== $row->main_minutes ||
                 ($v->practice_config['schema_version'] ?? null) !== 1 ||
@@ -207,7 +230,7 @@ class ExamAdmissionService
             $packages[] = (int) $p->id;
             $minutes += $row->main_minutes + $row->practice_minutes;
         }
-        if ($session->starts_at->addMinutes($minutes) > $session->ends_at) {
+        if (!$session->isFlexible() && $session->starts_at->addMinutes($minutes) > $session->ends_at) {
             $this->invalid('session', 'Alokasi jadwal sesi tidak mencukupi.');
         }
         return $minutes;
@@ -241,7 +264,7 @@ class ExamAdmissionService
             }
         }
         abort_if($attempts->isNotEmpty(), 409, 'Referensi attempt tidak sesuai jadwal.');
-        return $this->eligible($actor, $session, $current !== null);
+        return $this->eligible($actor, $session, $current !== null, $current?->main_started_at !== null);
     }
 
     // Internal, staff recovery approval already holds the school lock.
@@ -271,12 +294,13 @@ class ExamAdmissionService
                 return $existing;
             }
             $now = now('UTC');
-            if ($now->copy()->addMinutes($minutes) > $session->ends_at) {
+            if (!$session->isFlexible() && $now->copy()->addMinutes($minutes) > $session->ends_at) {
                 $this->invalid('session', 'Waktu tersisa tidak cukup untuk seluruh latihan dan ujian.');
             }
-            $another = $this->grants($actor)->where('exam_session_id', '!=', $id)
+            $another = !$session->isFlexible() && $this->grants($actor)->where('exam_session_id', '!=', $id)
                 ->whereHas('session', fn($q) => $q->where('school_id', $actor->school_id)
-                    ->where('status', 'scheduled')->where('starts_at', '<=', $now)->where('ends_at', '>', $now))->exists();
+                    ->where('status', 'scheduled')->where('timing_mode', 'scheduled')
+                    ->where('starts_at', '<=', $now)->where('ends_at', '>', $now))->exists();
             abort_if($another, 409, 'Anda masih memiliki akses pada sesi lain yang sedang berlangsung.');
             $normalized = is_string($token) ? strtoupper(trim($token)) : '';
             if (

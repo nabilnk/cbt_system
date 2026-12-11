@@ -118,6 +118,10 @@ class TeacherController extends Controller
             'teacher' => $record,
 
             'assignments' => $assignments,
+            'independentPeriods' => \App\Models\ExamPeriod::query()->where('school_id', $school->id)
+                ->where('calendar_mode','independent')->whereNull('archived_at')->orderBy('name')->get(),
+            'independentAssignments' => \Illuminate\Support\Facades\DB::table('independent_teacher_assignments')
+                ->where('school_id', $school->id)->where('teacher_id', $record->id)->get(),
 
             'subjects' => $school->subjects()
                 ->where('is_active', true)

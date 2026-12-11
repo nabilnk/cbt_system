@@ -81,15 +81,17 @@ Route::get('/branding/logo', BrandingLogoController::class)
 |--------------------------------------------------------------------------
 */
 
+Route::get('/siswa/login', fn () => redirect()->route('login'));
+
 Route::middleware('guest')->group(function () {
 
     // Admin and Teacher
-    Route::get('/login', [
+    Route::get('/staff/login', [
         LoginController::class,
         'showStaff',
-    ])->name('login');
+    ])->name('staff.login');
 
-    Route::post('/login', [
+    Route::post('/staff/login', [
         LoginController::class,
         'loginStaff',
     ])
@@ -97,12 +99,12 @@ Route::middleware('guest')->group(function () {
         ->name('staff.login.store');
 
     // Student
-    Route::get('/siswa/login', [
+    Route::get('/login', [
         LoginController::class,
         'showStudent',
-    ])->name('student.login');
+    ])->name('login');
 
-    Route::post('/siswa/login', [
+    Route::post('/login', [
         LoginController::class,
         'loginStudent',
     ])
@@ -377,6 +379,9 @@ Route::middleware([
                     ])->whereNumber('teacher')
                         ->name('assignments.store');
 
+                    Route::post('/{teacher}/penugasan-independen', [TeacherAssignmentController::class, 'independent'])
+                        ->whereNumber('teacher')->name('assignments.independent');
+
                     Route::patch(
                         '/{teacher}/penugasan/{assignment}/status',
                         [
@@ -572,7 +577,12 @@ Route::middleware([
                 Route::patch('/{session}/cancel', [ExamSessionController::class, 'cancel'])->whereNumber('session')->name('cancel');
                 Route::post('/{session}/token', [ExamSessionController::class, 'issueToken'])->whereNumber('session')
                     ->middleware('throttle:10,1')->name('token');
+                Route::post('/{session}/token/lihat', [ExamSessionController::class, 'revealToken'])->whereNumber('session')
+                    ->middleware('throttle:10,1,exam-token-reveal')->name('token.reveal');
                 Route::post('/{session}/schedule', [ExamSessionController::class, 'schedule'])->whereNumber('session')->name('schedule');
+                Route::post('/{session}/peserta', [ExamSessionController::class, 'enroll'])->whereNumber('session')->name('enroll');
+                Route::patch('/{session}/peserta/{student}', [ExamSessionController::class, 'removeParticipant'])
+                    ->whereNumber(['session','student'])->name('participants.remove');
             });
 
         });
@@ -709,7 +719,7 @@ Route::middleware([
         ->middleware('role:student')
         ->group(function () {
 
-            Route::get('/dashboard', DashboardController::class)
+            Route::get('/dashboard', [ExamAdmissionController::class, 'index'])
                 ->name('dashboard');
             Route::get('/kartu-peserta', [\App\Http\Controllers\PeriodParticipantCardController::class, 'index'])->name('exam-cards.index');
             Route::get('/kartu-peserta/{period}/cetak', [\App\Http\Controllers\PeriodParticipantCardController::class, 'print'])->whereNumber('period')->middleware('throttle:10,1')->name('exam-cards.print');
@@ -751,6 +761,8 @@ Route::middleware([
                     ->whereNumber('session')->name('completion');
                 Route::get('/{session}/ujian/{position?}', [MainExamEngineController::class, 'show'])
                     ->whereNumber(['session', 'position'])->name('main');
+                Route::get('/{session}/ujian/konten/{position?}', [MainExamEngineController::class, 'fragment'])
+                    ->whereNumber(['session', 'position'])->name('main.fragment');
                 Route::get('/{session}/attempt', [ExamAttemptController::class, 'show'])
                     ->whereNumber('session')->name('attempt');
                 Route::get('/{session}/pemulihan', [StudentRecoveryController::class, 'show'])
@@ -768,6 +780,7 @@ Route::middleware([
         \Illuminate\Support\Facades\Route::post('/admin/result-publication/publish', [\App\Http\Controllers\ResultPublicationController::class, 'publish'])->name('results.publication.publish');
         \Illuminate\Support\Facades\Route::post('/admin/result-publication/recalculate', [\App\Http\Controllers\ResultPublicationController::class, 'recalculate'])->name('results.publication.recalculate');
         \Illuminate\Support\Facades\Route::post('/admin/result-publication/history', [\App\Http\Controllers\ResultPublicationController::class, 'history'])->name('results.publication.history');
+        \Illuminate\Support\Facades\Route::post('/admin/result-publication/close', [\App\Http\Controllers\ResultPublicationController::class, 'close'])->name('results.publication.close');
         \Illuminate\Support\Facades\Route::get('/admin/result-report', [\App\Http\Controllers\ExamResultReportController::class, '__invoke'])->name('results.report');
         \Illuminate\Support\Facades\Route::get('/admin/answer-analysis', [\App\Http\Controllers\AnswerAnalysisReportController::class, '__invoke'])->name('results.analysis');
         \Illuminate\Support\Facades\Route::get('/admin/result-report/excel', [\App\Http\Controllers\ReportExcelExportController::class, 'results'])->middleware('throttle:10,1')->name('results.report.excel');

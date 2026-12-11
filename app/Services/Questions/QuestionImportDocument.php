@@ -167,10 +167,36 @@ class QuestionImportDocument
         $part = 'xl/workbook.xml';
         $doc = $this->xml($part);
         $sheets = $this->nodes($doc, '/s:workbook/s:sheets/s:sheet');
-        if (count($sheets) !== 1 || in_array($sheets[0]->getAttribute('state'), ['hidden','veryHidden'], true)) {
-            $this->invalid('Excel harus memiliki tepat satu worksheet yang terlihat.');
+        $rels = $this->relationships($part);
+        if (count($sheets) === 1) {
+            return $this->worksheet($this->sheetPart($sheets[0], $rels), self::HEADERS);
         }
-        $sheetPart = $this->target($part, $this->relationships($part), $sheets[0]->getAttributeNS(self::R, 'id'), 'worksheet', 'xl/worksheets/');
+        $named = [];
+        foreach ($sheets as $sheet) {
+            $name = $sheet->getAttribute('name');
+            if (isset($named[$name]) || ! in_array($name, ['Bank Soal', 'Rincian', 'Petunjuk', 'Contoh', 'Contoh Rincian', 'Daftar'], true)) {
+                $this->invalid('Gunakan lembar dari template Excel. Nama lembar tambahan atau format campuran tidak didukung.');
+            }
+            $named[$name] = $sheet;
+        }
+        if (! isset($named['Bank Soal'], $named['Rincian'])) {
+            $this->invalid('Template Excel memerlukan lembar Bank Soal dan Rincian.');
+        }
+        $main = $this->worksheet($this->sheetPart($named['Bank Soal'], $rels), TeacherQuestionImport::MAIN, true, true);
+        $details = $this->worksheet($this->sheetPart($named['Rincian'], $rels), TeacherQuestionImport::DETAIL, true, false);
+        return (new TeacherQuestionImport())->convert($main, $details);
+    }
+
+    private function sheetPart(DOMElement $sheet, array $rels): string
+    {
+        if (in_array($sheet->getAttribute('state'), ['hidden', 'veryHidden'], true)) {
+            $this->invalid('Tampilkan kembali lembar yang berisi data soal.');
+        }
+        return $this->target('xl/workbook.xml', $rels, $sheet->getAttributeNS(self::R, 'id'), 'worksheet', 'xl/worksheets/');
+    }
+
+    private function worksheet(string $sheetPart, array $headers, bool $teacher = false, bool $allowImages = true): array
+    {
         $sheet = $this->xml($sheetPart);
         if ($this->nodes($sheet, '//s:f|//s:mergeCell|//s:hyperlink|//s:oleObject|//s:legacyDrawing')) {
             $this->invalid('Formula, merge cell, hyperlink dan objek lama tidak didukung.');
@@ -185,10 +211,10 @@ class QuestionImportDocument
         foreach ($this->nodes($sheet, '/s:worksheet/s:sheetData/s:row') as $row) {
             $n = (int) $row->getAttribute('r');
             if ($n < 1 || $n > self::MAX_ROWS || isset($rows[$n])) { $this->invalid('Nomor baris Excel tidak valid atau melebihi batas.'); }
-            $cells = ['', '', '']; $used = [];
+            $cells = array_fill(0, count($headers), ''); $used = [];
             foreach ($this->nodes($row, './s:c') as $cell) {
-                if (! preg_match('/\A([A-C])([1-9][0-9]*)\z/', $cell->getAttribute('r'), $m) || (int)$m[2] !== $n) {
-                    $this->invalid('Gunakan hanya kolom A, B, dan C.');
+                if (! preg_match('/\A([A-Z])([1-9][0-9]*)\z/', $cell->getAttribute('r'), $m) || (int)$m[2] !== $n || ord($m[1]) - 65 >= count($headers)) {
+                    $this->invalid('Gunakan hanya kolom dari template di lembar data.');
                 }
                 $col = ord($m[1]) - 65;
                 if (isset($used[$col])) { $this->invalid('Sel Excel duplikat.'); }
@@ -202,6 +228,8 @@ class QuestionImportDocument
                     $cells[$col] = $this->text($cell, './s:is/s:t|./s:is/s:r/s:t');
                 } elseif ($raw === '' && $type !== 'e') {
                     $cells[$col] = '';
+                } elseif ($teacher && in_array($type, ['', 'n'], true) && is_numeric($raw)) {
+                    $cells[$col] = $raw;
                 } else {
                     $this->invalid("Baris $n: seluruh sel harus berformat Text, bukan angka atau formula.");
                 }
@@ -209,7 +237,7 @@ class QuestionImportDocument
             $rows[$n] = ['cells'=>$cells, 'images'=>[]];
         }
         $drawings = $this->nodes($sheet, '/s:worksheet/s:drawing');
-        if (count($drawings) > 1) { $this->invalid('Drawing Excel tidak didukung.'); }
+        if (count($drawings) > 1 || (! $allowImages && $drawings !== [])) { $this->invalid('Drawing Excel tidak didukung.'); }
         foreach ($drawings as $drawing) {
             $p = $this->target($sheetPart, $this->relationships($sheetPart), $drawing->getAttributeNS(self::R, 'id'), 'drawing', 'xl/drawings/');
             $d = $this->xml($p); $rels = $this->relationships($p);
@@ -231,7 +259,7 @@ class QuestionImportDocument
             }
         }
         ksort($rows);
-        return $rows;
+        return $this->removeHeader($rows, $headers);
     }
 
     private function docx(): array
@@ -243,6 +271,31 @@ class QuestionImportDocument
             $this->invalid('Gunakan tabel biasa tanpa merge, perubahan terlacak, field, objek, atau rumus Word asli.');
         }
         $tables = $this->nodes($doc, '/w:document/w:body/w:tbl');
+        $paragraphs = $this->nodes($doc, '/w:document/w:body/w:p');
+        $first = $paragraphs[0] ?? null;
+        if ($first !== null && trim($this->text($first, './/w:t')) === TeacherQuestionImport::WORD) {
+            if ($tables !== [] || $this->nodes($doc, '//w:pPr/w:numPr') || $this->nodes($first, './/w:drawing')) {
+                $this->invalid('Naskah Word menggunakan paragraf dan nomor yang diketik. Hapus tabel dan penomoran otomatis.');
+            }
+            array_shift($paragraphs);
+            $lines = [];
+            foreach ($paragraphs as $index => $paragraph) {
+                if ($index >= self::MAX_ROWS - 1) { $this->invalid('Terlalu banyak paragraf Word.'); }
+                if (trim($this->paragraphText($paragraph)) === 'CONTOH — HAPUS BARIS INI DAN GANTI ISI SOAL SEBELUM UNGGAH') {
+                    $this->invalid('Hapus baris penanda CONTOH dan ganti isi contoh dengan soal Anda sebelum mengunggah.');
+                }
+                $images = [];
+                foreach ($this->nodes($paragraph, './/w:drawing') as $drawing) {
+                    $blips = $this->nodes($drawing, './wp:inline//a:blip');
+                    if (count($blips) !== 1 || $this->nodes($drawing, './wp:anchor')) {
+                        $this->invalid('Gunakan gambar Word dengan posisi In Line with Text.');
+                    }
+                    $images[] = $this->image($part, $rels, $blips[0], 'word/media/');
+                }
+                $lines[$index + 2] = ['text' => $this->paragraphText($paragraph), 'images' => $images];
+            }
+            return (new TeacherQuestionImport())->word($lines);
+        }
         if (count($tables) !== 1) { $this->invalid('Word harus berisi tepat satu tabel utama.'); }
         $outside = $this->nodes($doc, '/w:document/w:body/w:p//w:t|/w:document/w:body/w:p//w:drawing');
         foreach ($outside as $node) { if (trim($node->textContent) !== '' || $node->localName === 'drawing') { $this->invalid('Letakkan seluruh isi soal di dalam tabel.'); } }
@@ -255,11 +308,7 @@ class QuestionImportDocument
             foreach ($cells as $i=>$cell) {
                 $paragraphs = [];
                 foreach ($this->nodes($cell, './w:p') as $paragraph) {
-                    $text = '';
-                    foreach ($this->nodes($paragraph, './/w:t|.//w:tab|.//w:br|.//w:cr') as $node) {
-                        $text .= match ($node->localName) { 'tab'=>"\t", 'br','cr'=>"\n", default=>$node->textContent };
-                    }
-                    $paragraphs[] = $text;
+                    $paragraphs[] = $this->paragraphText($paragraph);
                 }
                 $texts[] = implode("\n", $paragraphs);
                 foreach ($this->nodes($cell, './/w:drawing') as $drawing) {
@@ -272,6 +321,24 @@ class QuestionImportDocument
             }
             $rows[$index+1] = ['cells'=>$texts, 'images'=>$images];
         }
+        return $this->removeHeader($rows, self::HEADERS);
+    }
+
+    private function paragraphText(DOMNode $paragraph): string
+    {
+        $text = '';
+        foreach ($this->nodes($paragraph, './/w:t|.//w:tab|.//w:br|.//w:cr') as $node) {
+            $text .= match ($node->localName) { 'tab' => "\t", 'br', 'cr' => "\n", default => $node->textContent };
+        }
+        return $text;
+    }
+
+    private function removeHeader(array $rows, array $headers): array
+    {
+        if (($rows[1]['cells'] ?? null) !== $headers || ($rows[1]['images'] ?? []) !== []) {
+            $this->invalid('Header tidak sesuai template. Unduh ulang template untuk format yang dipilih.');
+        }
+        unset($rows[1]);
         return $rows;
     }
 
@@ -291,10 +358,6 @@ class QuestionImportDocument
             if (stripos($ct, 'macroEnabled') !== false) { $this->invalid('Dokumen macro tidak didukung.'); }
             $rows = $ext === 'xlsx' ? $this->xlsx() : $this->docx();
         } finally { $this->zip->close(); }
-        if (($rows[1]['cells'] ?? null) !== self::HEADERS || ($rows[1]['images'] ?? []) !== []) {
-            $this->invalid('Header wajib question, field, value.');
-        }
-        unset($rows[1]);
         return $rows;
     }
 }

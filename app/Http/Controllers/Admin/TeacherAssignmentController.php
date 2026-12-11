@@ -44,6 +44,18 @@ class TeacherAssignmentController extends Controller
             );
     }
 
+    public function independent(Request $request, int $teacher, \App\Services\Teachers\IndependentTeacherAssignments $assignments): RedirectResponse
+    {
+        $this->school($request);
+        $data = $request->validate([
+            'exam_period_id'=>['required','integer','min:1'],
+            'subject_id'=>['required','integer','min:1'],
+            'is_active'=>['required','boolean'],
+        ]);
+        $assignments->save($request->user(), $teacher, $data);
+        return redirect()->route('admin.teachers.edit', $teacher)->with('success', 'Penugasan independen disimpan.');
+    }
+
     public function updateStatus(
         Request $request,
         int $teacher,

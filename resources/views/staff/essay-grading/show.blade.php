@@ -6,7 +6,7 @@
     <a href="{{ route($prefix.'index') }}" class="cbt-button">Kembali ke Daftar</a>
     <x-ui.card title="Informasi peserta">
         <h1 class="text-xl font-bold">{{ $record->student_name }}</h1>
-        <p class="cbt-muted text-sm">{{ $record->nisn ?: '—' }} · {{ $record->class_grade }} {{ $record->class_name }}</p>
+        <p class="cbt-muted text-sm">{{ $record->nisn ?? $record->participant_number ?? '—' }} · {{ $record->class_grade }} {{ $record->class_name ?? 'Independen' }}</p>
         <p>{{ $record->exam_title }} · {{ $record->session_name }}</p>
         <p class="cbt-muted text-sm">{{ $record->graded_count }}/{{ $record->essay_count }} uraian dikoreksi</p>
     </x-ui.card>

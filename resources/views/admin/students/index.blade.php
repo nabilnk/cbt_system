@@ -16,6 +16,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('admin.students.create', ['independent' => 1]) }}" class="cbt-button cbt-button-secondary">Tambah Peserta Independen</a>
             <a
                 href="{{ route('admin.students.import.index') }}"
                 class="cbt-button cbt-button-secondary"
@@ -131,7 +132,7 @@
                                 {{ $students->firstItem() + $loop->index }}
                             </td>
 
-                            <td class="font-mono">{{ $student->nisn }}</td>
+                            <td class="font-mono">{{ $student->nisn ?? $student->participant_number }}</td>
 
                             <td class="font-semibold">{{ $student->name }}</td>
 

@@ -59,11 +59,33 @@ test('answer acknowledgement updates the navigator from the Alpine component roo
     assert.equal(flag.hidden, false);
     cleanup(component);
 });
-test('navigation waits for ACK before leaving', async()=>{
-    const c=make(); let resolve; moved=[];
-    globalThis.fetch=async(url,opt)=>new Promise(r=>resolve=()=>r(response(JSON.parse(opt.body))));
-    c.intent={action:'go',target:3}; const first=c.pump(); assert.deepEqual(moved,[]); resolve(); await first;
-    assert.deepEqual(moved,['https://example.test/main/3']); assert.equal(c.leaving,true); cleanup(c);
+test('navigation waits for ACK then loads the approved question without leaving', async()=>{
+    const c=make(); let resolve; moved=[]; const calls=[];
+    c.fragmentUrl='/fragment';
+    c.replaceQuestion=data=>{ c.position=data.position; };
+    globalThis.fetch=async(url,opt)=>{
+        calls.push(url);
+        if (opt.body) return new Promise(r=>resolve=()=>r(response(JSON.parse(opt.body))));
+        return {ok:true,json:async()=>({attempt_id:1,position:3,revision:2,epoch:0,html:'<p>Soal</p>',endpoint:'/sync/3',type:'essay'})};
+    };
+    c.intent={action:'go',target:3}; const first=c.pump();
+    assert.equal(c.position,1); assert.equal(calls.length,1); resolve(); await first;
+    assert.equal(calls[1],'/fragment/3'); assert.equal(c.position,3);
+    assert.equal(c.leaving,false); assert.deepEqual(moved,[]); cleanup(c);
+});
+test('a failed fragment can be retried without replaying the acknowledged save', async()=>{
+    const c=make(); let posts=0, reads=0;
+    c.fragmentUrl='/fragment'; c.replaceQuestion=data=>{ c.position=data.position; };
+    globalThis.fetch=async(url,opt)=>{
+        if (opt.body) { posts++; return response(JSON.parse(opt.body)); }
+        if (++reads===1) throw Error('lost fragment');
+        return {ok:true,json:async()=>({attempt_id:1,position:2,revision:2,epoch:0,html:'<p>Soal</p>',endpoint:'/sync/2',type:'essay'})};
+    };
+    c.intent={action:'next',target:null}; await c.pump();
+    assert.equal(c.destination,2); assert.equal(c.locked(),true);
+    await c.retryNavigation();
+    assert.equal(posts,1); assert.equal(reads,2); assert.equal(c.position,2); assert.equal(c.destination,null);
+    cleanup(c);
 });
 test('409 stops queue and never overwrites with newer revision', async()=>{
     const c=make(); let calls=0;

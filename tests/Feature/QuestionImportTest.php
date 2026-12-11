@@ -9,6 +9,8 @@ use App\Models\User;
 use App\Services\Academic\AcademicCalendarService;
 use App\Services\Academic\MasterCatalogService;
 use App\Services\Questions\QuestionCreditService;
+use App\Services\Questions\QuestionImportCompiler;
+use App\Services\Questions\QuestionImportDocument;
 use App\Services\Questions\QuestionImportTemplate;
 use App\Services\Teachers\TeacherAssignmentService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -20,6 +22,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use PhpOffice\PhpSpreadsheet\Reader\Xlsx as XlsxReader;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Worksheet\Drawing;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
@@ -138,7 +141,7 @@ class QuestionImportTest extends TestCase
         }
     }
 
-    private function wordImage(array $rows, ?string $raw = null): UploadedFile
+    private function wordImage(array $rows, ?string $raw = null, bool $teacherFormat = false): UploadedFile
     {
         if ($raw === null) {
             $image = UploadedFile::fake()
@@ -148,10 +151,11 @@ class QuestionImportTest extends TestCase
                 $image->getRealPath()
             );
         }
-        $bytes = $this->zipModify($this->templates->docx($rows), function (ZipArchive $zip) use ($raw) {
+        $bytes = $teacherFormat ? $this->templates->teacherDocx($rows) : $this->templates->docx($rows);
+        $bytes = $this->zipModify($bytes, function (ZipArchive $zip) use ($raw, $teacherFormat) {
             $doc = $zip->getFromName('word/document.xml');
             $drawing = '<w:drawing xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><wp:inline><wp:extent cx="381000" cy="285750"/><wp:docPr id="1" name="Picture 1"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="0" name="picture.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImage"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="381000" cy="285750"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing>';
-            $needle = '<w:t xml:space="preserve">Jika 2x = 10, nilai x adalah...</w:t>';
+            $needle = '<w:t xml:space="preserve">'.($teacherFormat ? '1. ' : '').'Jika 2x = 10, nilai x adalah...</w:t>';
             $this->assertStringContainsString($needle, $doc);
             $zip->addFromString('word/document.xml', str_replace($needle, $needle . $drawing, $doc));
             $zip->addFromString('word/_rels/document.xml.rels', '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdImage" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/picture.png"/></Relationships>');
@@ -162,13 +166,25 @@ class QuestionImportTest extends TestCase
         return UploadedFile::fake()->createWithContent('questions.docx', $bytes);
     }
 
-    private function excelWithImage(): UploadedFile
+    private function excelWithImage(bool $teacherFormat = false, string $coordinate = 'C4'): UploadedFile
     {
         $workbook = new Spreadsheet();
+        if ($teacherFormat) {
+            $template = tempnam(sys_get_temp_dir(), 'cbt_teacher_xlsx_');
+            $this->assertIsString($template);
+            try {
+                file_put_contents($template, $this->templates->teacherXlsx(array_slice($this->templates->teacherExamples(), 0, 2)));
+                $workbook = (new XlsxReader())->load($template);
+            } finally {
+                @unlink($template);
+            }
+        }
         $sheet = $workbook->getActiveSheet();
-        foreach ($this->single() as $i => $row) {
-            foreach ($row as $j => $value) {
-                $sheet->setCellValueExplicit([$j + 1, $i + 1], $value, DataType::TYPE_STRING);
+        if (! $teacherFormat) {
+            foreach ($this->single() as $i => $row) {
+                foreach ($row as $j => $value) {
+                    $sheet->setCellValueExplicit([$j + 1, $i + 1], $value, DataType::TYPE_STRING);
+                }
             }
         }
         $temp = tempnam(sys_get_temp_dir(), 'cbt_pic_');
@@ -187,7 +203,7 @@ class QuestionImportTest extends TestCase
             );
             $drawing = new Drawing();
             $drawing->setPath($path);
-            $drawing->setCoordinates('C4');
+            $drawing->setCoordinates($coordinate);
             $drawing->setWorksheet($sheet);
             ob_start();
             try {
@@ -214,6 +230,109 @@ class QuestionImportTest extends TestCase
                 $this->assertStringContainsString('template-bank-soal.' . $format, $response->headers->get('Content-Disposition'));
             }
         }
+    }
+
+    public function test_teacher_excel_download_is_empty_and_has_native_validation(): void
+    {
+        $download = $this->get($this->routeFor('template', 'admin', ['format' => 'xlsx']))->assertOk();
+        $bytes = $this->zipModify($download->getContent(), function (ZipArchive $zip) {
+            $sheet = $zip->getFromName('xl/worksheets/sheet1.xml');
+            $this->assertStringContainsString('sqref="B2:B1000"', $sheet);
+            $this->assertStringContainsString('sqref="N2:N1000"', $sheet);
+            $this->assertStringContainsString('sqref="O2:O1000"', $sheet);
+            $this->assertStringContainsString('conditionalFormatting', $sheet);
+            $this->assertStringContainsString('autoFilter', $sheet);
+        });
+        $this->preview(UploadedFile::fake()->createWithContent('empty.xlsx', $bytes))
+            ->assertSessionHasErrors(['file' => 'Dokumen tidak memiliki soal.']);
+        $word = $this->get($this->routeFor('template', 'admin', ['format' => 'docx']))->assertOk();
+        $this->preview(UploadedFile::fake()->createWithContent('example.docx', $word->getContent()))
+            ->assertSessionHasErrors('file');
+        $this->emptyBank();
+    }
+
+    public function test_teacher_templates_match_legacy_canonical_payloads_and_commit_as_teacher(): void
+    {
+        $reader = app(QuestionImportDocument::class);
+        $compiler = app(QuestionImportCompiler::class);
+        $canonical = function (UploadedFile $file) use ($reader, $compiler) {
+            $compiled = [];
+            foreach ($compiler->group($reader->read($file)) as $key => $group) {
+                $record = $compiler->compile($key, $group);
+                unset($record['key']);
+                $compiled[] = $record;
+            }
+            return $compiled;
+        };
+        $existing = $this->token($this->file($this->single()));
+        $this->commit($existing)->assertSessionHasNoErrors();
+        $stored = QuestionVersion::query()->sole();
+        $expected = $canonical($this->file($this->sample()));
+        $formats = [
+            'xlsx' => $this->templates->teacherXlsx($this->templates->teacherExamples(), $this->templates->teacherDetails()),
+            'docx' => $this->templates->teacherDocx($this->templates->wordExamples()),
+        ];
+        $this->actingAs($this->teacher);
+        foreach ($formats as $format => $bytes) {
+            $file = UploadedFile::fake()->createWithContent('teacher.'.$format, $bytes);
+            $this->assertSame($expected, $canonical($file));
+            $count = QuestionVersion::count();
+            $token = $this->token($file, 'teacher');
+            $this->assertDatabaseCount('question_versions', $count);
+            $this->commit($token, 'teacher')->assertSessionHasNoErrors();
+            $this->assertDatabaseCount('question_versions', $count + 6);
+        }
+        $this->assertSame($stored->getAttributes(), $stored->fresh()->getAttributes());
+    }
+
+    public function test_teacher_excel_reports_duplicate_or_orphan_number_and_invalid_key(): void
+    {
+        $rows = $this->templates->teacherExamples();
+        $duplicate = $rows[1];
+        $duplicate[0] = '1';
+        $badKey = $rows[0];
+        $badKey[13] = 'D';
+        foreach ([
+            [[$rows[0], [], $duplicate], [], 'Bank Soal, baris 4, soal 1'],
+            [[$rows[0]], [['9', 'Rubrik', '20 | Isi']], 'Rincian, baris 2, soal 9'],
+            [[$badKey], [], 'Bank Soal, baris 2, soal 1'],
+        ] as [$main, $details, $location]) {
+            $file = UploadedFile::fake()->createWithContent('teacher.xlsx', $this->templates->teacherXlsx($main, $details));
+            $this->preview($file)->assertSessionHasErrors('file');
+            $this->assertStringContainsString($location, session('errors')->first('file'));
+        }
+        $this->emptyBank();
+    }
+
+    public function test_teacher_word_inline_image_is_validated_and_saved_privately(): void
+    {
+        $lines = array_slice($this->templates->wordExamples(), 0, 7);
+        $this->preview($this->wordImage($lines, 'bukan gambar', true))
+            ->assertOk()->assertViewHas('valid', false);
+        $this->emptyBank();
+        $this->commit($this->token($this->wordImage($lines, null, true)))->assertSessionHasNoErrors();
+        $media = QuestionMedia::query()->sole();
+        Storage::disk('question_media')->assertExists($media->path);
+        $this->assertFileDoesNotExist(public_path($media->path));
+        $url = route('admin.questions.media.show', ['question' => $media->origin_question_id, 'media' => $media->id]);
+        $this->get($url)->assertOk()->assertHeader('Content-Type', 'image/png')
+            ->assertHeader('Cache-Control', 'max-age=0, no-store, private');
+        $outsider = User::factory()->for(School::factory()->create())->admin()->create();
+        config(['cbt.school_code' => $outsider->school->code]);
+        $this->actingAs($outsider)->get($url)->assertNotFound();
+    }
+
+    public function test_teacher_excel_image_follows_its_question_row_and_rejects_other_columns(): void
+    {
+        $this->preview($this->excelWithImage(true, 'D3'))->assertSessionHasErrors('file');
+        $this->emptyBank();
+        $file = $this->excelWithImage(true, 'C3');
+        $this->commit($this->token($file))->assertSessionHasNoErrors();
+        $media = QuestionMedia::query()->sole();
+        $versions = $this->versions();
+        $this->assertSame($versions['multiple_choice']->question_id, $media->origin_question_id);
+        $this->assertStringNotContainsString('::image', $versions['single_choice']->rich_content['prompt']['source']);
+        Storage::disk('question_media')->assertExists($media->path);
     }
 
     // 02

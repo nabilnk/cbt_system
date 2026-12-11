@@ -144,6 +144,9 @@ class ExamSubmissionService
             if (now('UTC') < $deadline)
                 return null;
             $s = ExamSession::query()->where('school_id', $schoolId)->lockForUpdate()->findOrFail($a->exam_session_id);
+            if (!$s->participants()->where('school_id',$schoolId)->where('student_id',$a->student_id)->exists()) {
+                return null;
+            }
             $row = $this->row($a, $s);
             $this->practiceClock->assertState($a, $s, $row->practice_minutes);
             $this->mainClock->assertState($a, $s, $row->main_minutes);
@@ -222,7 +225,8 @@ class ExamSubmissionService
                 ];
             }
             abort_if($attempts->isNotEmpty() || $rows->isEmpty(), 409, 'Referensi attempt tidak sesuai jadwal.');
-            $canPrepare = $open && $current !== null && $current['attempt_id'] === null && $now->copy()->addMinutes($remaining) <= $s->ends_at;
+            $canPrepare = $open && $current !== null && $current['attempt_id'] === null
+                && ($s->isFlexible() || $now->copy()->addMinutes($remaining) <= $s->ends_at);
             $eligibilityBlocked = false;
             if ($open && $current !== null && in_array($current['status'], ['not_started', 'prepared'], true)) {
                 try {

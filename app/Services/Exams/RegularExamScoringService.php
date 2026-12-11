@@ -229,6 +229,7 @@ final class RegularExamScoringService
                     && $this->strategy->calculate($previous['config'], $previous['items'])
                         === number_format((float) $latest->score, 2, '.', ''));
                 if (hash_equals($latest->input_hash, $hash)) {
+                    $this->publishIndividual($attempt, $config, (int) $latest->revision, $score);
                     return self::UNCHANGED;
                 }
                 // A published regular calculation may change only through an
@@ -261,8 +262,20 @@ final class RegularExamScoringService
                 'essay_grade_watermark' => $watermark,
                 'calculated_at' => now('UTC')->startOfSecond(),
             ]);
+            $this->publishIndividual($attempt, $config, $revision, $score);
             return self::CREATED;
         }, 3);
+    }
+
+    private function publishIndividual(ExamAttempt $attempt, array $config, int $revision, string $score): void
+    {
+        if (($config['publication_mode'] ?? 'manual') !== 'automatic') {
+            return;
+        }
+        $key = ['school_id'=>$attempt->school_id,'exam_attempt_id'=>$attempt->id,'score_revision'=>$revision];
+        if (!DB::table('exam_individual_publications')->where($key)->exists()) {
+            DB::table('exam_individual_publications')->insert($key + ['score'=>$score,'published_at'=>now('UTC')->startOfSecond()]);
+        }
     }
 
     public function sweep(): array

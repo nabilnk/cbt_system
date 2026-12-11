@@ -49,7 +49,7 @@ class ExamConfigurationService
         throw ValidationException::withMessages([$field => $message]);
     }
 
-    private function validated(array $input): array
+    private function validated(array $input, ExamPeriod $period): array
     {
         $regular = ($input['scoring_mode'] ?? null) === 'regular';
         $byType = $regular && ($input['weight_mode'] ?? null) === 'by_type';
@@ -58,7 +58,7 @@ class ExamConfigurationService
         $rules = [
             'version_id' => ['required', 'integer', 'min:1'],
             'draft_revision' => ['required', 'integer', 'min:0'],
-            'class_ids' => ['required', 'array', 'list', 'min:1', 'max:100'],
+            'class_ids' => $period->isIndependent() ? ['sometimes', 'array', 'size:0'] : ['required', 'array', 'list', 'min:1', 'max:100'],
             'class_ids.*' => ['required', 'integer', 'min:1', 'distinct'],
             'duration_minutes' => ['required', 'integer', 'min:1', 'max:480'],
             'submit_mode' => ['required', Rule::in(['flexible', 'minimum', 'blocking'])],
@@ -70,6 +70,7 @@ class ExamConfigurationService
             'shuffle_questions' => ['required', 'boolean'],
             'shuffle_answers' => ['required', 'boolean'],
             'show_result' => ['required', 'boolean'],
+            'publication_mode' => $regular ? ['sometimes','in:manual,automatic'] : ['sometimes','in:cohort'],
             'violation_tolerance' => ['required', 'integer', 'min:0', 'max:20'],
         ];
         foreach ($keys as $key) {
@@ -89,6 +90,7 @@ class ExamConfigurationService
             'shuffle_questions',
             'shuffle_answers',
             'show_result',
+            'publication_mode',
             'violation_tolerance',
             '_token',
             '_method'
@@ -106,7 +108,7 @@ class ExamConfigurationService
             'minimum_submit_minutes.lt' => 'Waktu minimum harus lebih kecil daripada durasi ujian.',
         ])->validate();
 
-        $ids = array_map('intval', $data['class_ids']);
+        $ids = array_map('intval', $data['class_ids'] ?? []);
         if (count($ids) !== count(array_unique($ids))) {
             $this->invalid('class_ids', 'Kelas tidak boleh duplikat.');
         }
@@ -140,7 +142,7 @@ class ExamConfigurationService
                 'fullscreen_required' => true,
                 'single_active_device' => true,
                 'desktop_only' => true,
-            ]
+            ] + (isset($data['publication_mode']) ? ['publication_mode'=>$data['publication_mode']] : [])
         ];
     }
 
@@ -164,6 +166,9 @@ class ExamConfigurationService
         ] as $key) {
             $input[$key] = $stored[$key] ?? null;
         }
+        if (array_key_exists('publication_mode', $stored)) {
+            $input['publication_mode'] = $stored['publication_mode'];
+        }
         if (($stored['submit_mode'] ?? null) === 'minimum')
             $input['minimum_submit_minutes'] = $stored['minimum_submit_minutes'] ?? null;
         if (($stored['scoring_mode'] ?? null) === 'regular') {
@@ -171,7 +176,7 @@ class ExamConfigurationService
             if ($input['weight_mode'] === 'by_type')
                 $input['type_weights'] = $stored['type_weights'] ?? null;
         }
-        [$ids, $canonical] = $this->validated($input);
+        [$ids, $canonical] = $this->validated($input, $period);
         // JSON object key order is not meaningful; types and keys are.
         $sort = function (array $data) use (&$sort): array {
             foreach ($data as &$value)
@@ -198,7 +203,7 @@ class ExamConfigurationService
             $packageId,
             $input,
             function (User $actor, ExamPackage $package, ExamVersion $version, ExamPeriod $period) use ($input) {
-                [$ids, $config] = $this->validated($input);
+                [$ids, $config] = $this->validated($input, $period);
                 $found = SchoolClass::query()->where('school_id', $actor->school_id)
                     ->where('academic_year_id', $period->academic_year_id)
                     ->where('is_active', true)->whereIn('id', $ids)->count();

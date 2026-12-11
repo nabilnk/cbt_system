@@ -48,6 +48,7 @@
                     this.remaining = Math.max(0, Math.ceil(this.initial - (performance.now() - this.anchor) / 1000));
                     if (this.remaining === 0) {
                         clearInterval(this.timer);
+                        if (this.$refs.finishDialog.open) this.$refs.finishDialog.close();
                         if (!this.busy && navigator.onLine) this.$refs.finish.requestSubmit();
                     }
                 }, 250);
@@ -122,12 +123,20 @@
             @endif
             <x-ui.card title="Selesaikan Latihan">
                 <p class="mb-3 text-sm">Pastikan jawaban yang ingin disimpan sudah dikirim. Latihan yang selesai tidak dapat dibuka kembali.</p>
-                <form method="POST" action="{{ route('student.exam-sessions.practice.finish',$record['session_id']) }}" x-ref="finish" @submit="busy=true">
+                <form method="POST" action="{{ route('student.exam-sessions.practice.finish',$record['session_id']) }}" x-ref="finish" @submit="if (busy) $event.preventDefault(); else busy = true">
                     @csrf
                     <input type="hidden" name="attempt_id" value="{{ $record['attempt_id'] }}">
                     <input type="hidden" name="revision" value="{{ $record['revision'] }}">
                     <input type="hidden" name="confirm" value="1">
-                    <button type="submit" class="cbt-button cbt-button-primary" :disabled="busy" onclick="return confirm('Selesaikan latihan sekarang?')">Selesaikan Latihan</button>
+                    <button type="button" class="cbt-button cbt-button-primary" :disabled="busy" @click="$refs.finishDialog.showModal()">Selesaikan Latihan</button>
+                    <dialog class="cbt-exam-dialog" x-ref="finishDialog" aria-labelledby="practice-finish-title">
+                        <h2 id="practice-finish-title" class="text-lg font-bold">Selesaikan Latihan?</h2>
+                        <p class="mt-2 text-sm">Jawaban yang sudah disimpan akan dikumpulkan. Latihan tidak dapat dibuka kembali.</p>
+                        <div class="mt-4 flex flex-wrap gap-2">
+                            <button type="button" class="cbt-button cbt-button-secondary" @click="$refs.finishDialog.close()" autofocus>Batal</button>
+                            <button type="submit" class="cbt-button cbt-button-primary" :disabled="busy" @click="$refs.finishDialog.close()">Ya, Selesaikan</button>
+                        </div>
+                    </dialog>
                 </form>
                 <noscript><p class="cbt-muted mt-2 text-sm">JavaScript tidak aktif. Muat ulang halaman untuk melihat sisa waktu terbaru. Batas waktu tetap diperiksa server.</p></noscript>
             </x-ui.card>

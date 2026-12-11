@@ -360,7 +360,15 @@ class MasterDataIntegrationTest extends TestCase
         $this->actingAs($student)
             ->get(route('student.dashboard'))
             ->assertOk()
-            ->assertSee('10-A');
+            ->assertSee('Sesi Ujian')
+            ->assertDontSee('10-A');
+
+        $this->assertDatabaseHas('student_enrollments', [
+            'school_id' => $this->school->id,
+            'student_id' => $student->id,
+            'school_class_id' => $this->classA->id,
+            'current_slot' => 1,
+        ]);
 
         $this->get(route('admin.students.index'))
             ->assertForbidden();

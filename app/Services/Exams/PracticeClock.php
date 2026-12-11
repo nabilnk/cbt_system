@@ -26,7 +26,8 @@ class PracticeClock
         abort_unless(in_array($a->status,[ExamAttempt::PRACTICE,ExamAttempt::PRACTICE_COMPLETED,ExamAttempt::IN_PROGRESS],true)
             && $start && $deadline && $minutes>=1 && $minutes<=60
             && $start >= $a->prepared_at && $start >= $session->starts_at && $start <= now('UTC')
-            && $deadline->equalTo($start->addMinutes($minutes)) && $deadline <= $session->ends_at
+            && $deadline->equalTo($start->addMinutes($minutes))
+            && ($session->isFlexible() ? $start < $session->ends_at : $deadline <= $session->ends_at)
             && $a->practice_revision>=1,409,'Timer latihan tidak konsisten.');
         if ($a->status===ExamAttempt::PRACTICE) {
             abort_unless(!$finish && $reason===null,409,'Status latihan tidak konsisten.');

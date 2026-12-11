@@ -223,8 +223,24 @@
 
                 @csrf
 
-                <!-- Email / NISN -->
-                <div class="auth-field">
+                @if ($isStudent)
+                    <div class="auth-field">
+                        <label for="identity_type">Masuk dengan</label>
+                        <select id="identity_type" name="identity_type" class="auth-input" x-model="identityType"
+                            x-init="identityType = @js(old('identity_type') === 'participant_number' ? 'participant_number' : 'nisn')">
+                            <option value="nisn">NISN</option>
+                            <option value="participant_number">Nomor peserta</option>
+                        </select>
+                    </div>
+                    <div class="auth-field" x-show="identityType === 'participant_number'" x-cloak>
+                        <label for="participant_number">Nomor peserta</label>
+                        <input id="participant_number" name="participant_number" class="auth-input" maxlength="40"
+                            value="{{ is_string(old('participant_number')) ? old('participant_number') : '' }}"
+                            :disabled="identityType !== 'participant_number'" :required="identityType === 'participant_number'">
+                        @error('participant_number')<span class="auth-field-error">{{ $message }}</span>@enderror
+                    </div>
+                @endif
+                <div class="auth-field" @if ($isStudent) x-show="identityType === 'nisn'" @endif>
 
                     <label for="{{ $field }}">
                         {{ $isStudent ? 'NISN' : 'Email' }}
@@ -290,11 +306,12 @@
                                 inputmode="numeric"
                                 maxlength="10"
                                 pattern="[0-9]{10}"
+                                :disabled="identityType !== 'nisn'"
                             @else
                                 maxlength="255"
                             @endif
                             aria-invalid="{{ $errors->has($field) ? 'true' : 'false' }}"
-                            required
+                            @if ($isStudent) :required="identityType === 'nisn'" @else required @endif
                         >
 
                     </div>
@@ -468,15 +485,15 @@
 
                     <span>Admin atau guru?</span>
 
-                    <a href="{{ route('login') }}">
-                        Portal Pengajar
+                    <a href="{{ route('staff.login') }}">
+                        Login Admin/Guru
                     </a>
 
                 @else
 
                     <span>Peserta ujian?</span>
 
-                    <a href="{{ route('student.login') }}">
+                    <a href="{{ route('login') }}">
                         Portal Siswa
                     </a>
 

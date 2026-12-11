@@ -61,11 +61,11 @@ class QuestionImportService
                 $summaries[] = $this->compiler->summary($record) + ['errors'=>[]];
             } catch (ValidationException $e) {
                 $messages = [];
-                foreach ($e->errors() as $field=>$errors) {
-                    foreach ($errors as $message) { $messages[] = "$field: $message"; }
+                foreach ($e->errors() as $errors) {
+                    foreach ($errors as $message) { $messages[] = $message; }
                 }
                 $summaries[] = ['key'=>$key, 'title'=>'', 'type'=>'', 'prompt'=>'', 'configuration'=>[],
-                    'images'=>0, 'stimulus'=>'', 'errors'=>$messages];
+                    'images'=>0, 'stimulus'=>'', 'errors'=>$messages, 'locations'=>array_unique(array_column($rows, 'location'))];
             }
         }
         $token = null;
