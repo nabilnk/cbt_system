@@ -125,6 +125,7 @@ trait RegularScoringCases
         $this->artisan('cbt:score-regular')->assertExitCode(0);
         $this->assertDatabaseCount('exam_individual_publications',1);
         $this->actingAs($this->student)->get(route('results.student.show', $attempt->id))->assertNotFound();
+        $this->getJson(route('student.dashboard'))->assertOk()->assertExactJson(['available'=>[]]);
     }
 
     public function test_individual_publication_waits_for_essay_and_keeps_corrected_revision_history(): void

@@ -255,9 +255,11 @@ class ExamAdmissionTest extends TestCase
         $this->assertDatabaseCount('exam_session_admissions', 0);
     }
 
-    public function test_student_dashboard_link_and_empty_list(): void
+    public function test_student_dashboard_shows_identity_and_empty_list_without_shortcuts(): void
     {
-        $this->get(route('student.dashboard'))->assertOk()->assertSee($this->url('index'));
+        $this->get(route('student.dashboard'))->assertOk()->assertSee($this->student->name)
+            ->assertSee('Belum ada jadwal ujian')
+            ->assertDontSee(route('student.exam-cards.index'))->assertDontSee(route('results.student.index'));
         $this->get($this->url('index'))->assertOk()->assertSee('Belum ada jadwal ujian');
         $this->assertNoGrant();
     }
@@ -353,6 +355,20 @@ class ExamAdmissionTest extends TestCase
         }
         $this->postJson($this->url('admit', $s), ['token' => $token, 'student_id' => 999, 'browser_hash' => 'forged'])->assertUnprocessable()->assertJsonValidationErrors('request');
         $this->assertNoGrant();
+    }
+
+    public function test_dashboard_token_modal_keeps_errors_and_returns_preparation_after_valid_token(): void
+    {
+        [$session, $token] = $this->ready();
+        $headers = ['X-CBT-Dashboard'=>'1'];
+        $this->get(route('student.dashboard'))->assertOk()->assertSee('Mulai Mengerjakan')->assertDontSee($token);
+        $this->postJson($this->url('admit',$session),['token'=>'000000000000'],$headers)
+            ->assertUnprocessable()->assertJsonValidationErrors('token');
+        $this->assertNoGrant();
+        $this->postJson($this->url('admit',$session),['token'=>$token],$headers)->assertOk()
+            ->assertExactJson(['next'=>$this->url('preparation',$session)])->assertDontSee($token);
+        $this->assertDatabaseCount('exam_session_admissions',1);
+        $this->assertDatabaseCount('exam_attempts',0);
     }
     public function test_expired_token_at_exact_boundary_is_rejected(): void
     {

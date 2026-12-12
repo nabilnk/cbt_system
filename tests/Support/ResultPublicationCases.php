@@ -129,6 +129,8 @@ trait ResultPublicationCases
         $this->actingAs($this->student)->get(route('results.student.index'))
             ->assertOk()->assertSee('Hasil belum tersedia')
             ->assertDontSee(route('results.student.show', $a->id));
+        $this->get(route('student.dashboard'))->assertOk()->assertSee('Hasil ujian belum tersedia');
+        $this->getJson(route('student.dashboard'))->assertOk()->assertExactJson(['available'=>[]]);
         $this->get(route('results.student.show', $a->id))->assertNotFound();
         $this->travelTo($s->ends_at);
         $this->regularCalculate($a);
@@ -141,10 +143,14 @@ trait ResultPublicationCases
         $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
         $this->assertStringContainsString('private', $response->headers->get('Cache-Control'));
         $this->get(route('results.student.show', $a->id))->assertOk()->assertSee('100.00');
+        $this->getJson(route('student.dashboard'))->assertOk()->assertExactJson(['available'=>[$a->id]]);
+        $this->getJson(route('results.student.show', $a->id))->assertOk()->assertJsonPath('score','100.00');
         $other = $this->studentIn($this->classId);
         $this->actingAs($other)->get(route('results.student.index'))->assertOk()
             ->assertDontSee(route('results.student.show', $a->id));
         $this->get(route('results.student.show', $a->id))->assertNotFound();
+        $this->getJson(route('student.dashboard'))->assertOk()->assertExactJson(['available'=>[]]);
+        $this->getJson(route('results.student.show', $a->id))->assertNotFound();
         $this->actingAs($this->admin)->getJson(route('results.student.index'))->assertForbidden();
         $this->actingAs($this->teacher)->getJson(route('results.student.index'))->assertForbidden();
         $this->assertDatabaseCount('exam_result_publications', 1);
@@ -173,9 +179,9 @@ trait ResultPublicationCases
             ->assertSee(route('teacher.essay-grading.index'))
             ->assertDontSee(route('results.publication.form'));
         $this->actingAs($this->student)->get(route('student.dashboard'))
-            ->assertOk()->assertSee(route('student.exam-sessions.index'))
-            ->assertSee(route('student.exam-cards.index'))
-            ->assertSee(route('results.student.index'))
+            ->assertOk()->assertSee('Sesi Ujian')
+            ->assertDontSee(route('student.exam-cards.index'))
+            ->assertDontSee(route('results.student.index'))
             ->assertDontSee(route('results.publication.form'));
     }
 
@@ -186,7 +192,7 @@ trait ResultPublicationCases
         $response = $this->actingAs($this->student)->get($url);
         $response->assertNotFound()->assertViewIs('results.student-unavailable')
             ->assertSee('Hasil belum tersedia')
-            ->assertSee(route('results.student.index'));
+            ->assertSee(route('student.dashboard'));
         $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
         $this->assertStringContainsString('private', $response->headers->get('Cache-Control'));
         $this->getJson($url)->assertNotFound();

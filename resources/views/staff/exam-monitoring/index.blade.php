@@ -3,7 +3,7 @@
 @section('page-title','Monitoring Ujian')
 @section('content')
 <div class="space-y-5">
-    <div><h1 class="text-2xl font-bold">Monitoring Ujian</h1><p class="cbt-muted text-sm">Pantau peserta pada sesi yang telah dijadwalkan sesuai kewenangan Anda.</p></div>
+    <div><h1 class="text-2xl font-bold">Monitoring Ujian</h1><p class="cbt-muted text-sm">Pilih sesi untuk memantau peserta, melihat riwayat pengawasan, dan menangani pemulihan akses.</p></div>
     <x-ui.card title="Sesi ujian">
         @forelse($sessions as $s)
             <div class="flex flex-wrap items-center justify-between gap-3 border-b py-4" style="border-color:var(--cbt-border)">

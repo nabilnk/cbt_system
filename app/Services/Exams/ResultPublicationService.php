@@ -246,6 +246,23 @@ final class ResultPublicationService
         }, 3);
     }
 
+    public function publishedStudentAttempts(User $actor, array $attempts): array
+    {
+        if ($attempts === []) {
+            return [];
+        }
+        $school = $this->access->requireRole($actor, 'student');
+        $official = DB::table('exam_published_results')->where('school_id', $school)
+            ->where('student_id', $actor->id)->whereIn('exam_attempt_id', $attempts)->select('exam_attempt_id');
+        $individual = DB::table('exam_individual_publications as publication')
+            ->join('exam_attempts as attempt', function ($join) {
+                $join->on('attempt.id', 'publication.exam_attempt_id')->on('attempt.school_id', 'publication.school_id');
+            })->where('attempt.school_id', $school)->where('attempt.student_id', $actor->id)
+            ->whereIn('attempt.id', $attempts)->select('publication.exam_attempt_id');
+
+        return $official->union($individual)->pluck('exam_attempt_id')->map(fn ($id) => (int) $id)->all();
+    }
+
     public function studentResult(User $actor, int $attempt): array
     {
         $school = $this->access->requireRole($actor, 'student');

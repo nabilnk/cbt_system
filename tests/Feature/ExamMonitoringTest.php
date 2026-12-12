@@ -403,6 +403,33 @@ class ExamMonitoringTest extends TestCase
         $this->assertSame('blocked',$r['state']); $this->assertTrue($r['current']['blocked']);
         $this->assertSame(1,$r['violations']); $this->assertSame(0,$r['completed_exams']);
     }
+
+    public function test_compact_monitor_filters_projects_detail_and_rejects_duplicate_inline_unblock(): void
+    {
+        [$session, $attempt] = $this->blocked();
+        $before = $attempt->fresh();
+        $this->actingAs($this->admin);
+
+        $query = ['roster' => 1, 'q' => $this->student->nisn, 'violations' => 1];
+        $url = $this->monitorUrl('poll', $session, null, 'admin', $query);
+        $poll = $this->getJson($url)->assertOk()
+            ->assertJsonPath('total', 1)
+            ->assertJsonPath('rows.0.last_violation', 'Keluar layar penuh');
+        $this->getJson($this->monitorUrl('poll', $session, null, 'admin', ['roster' => 1, 'q' => 'Tidak Ada']))
+            ->assertOk()->assertJsonPath('total', 0);
+        $this->get($this->monitorUrl('participant', $session, $this->student, 'admin', ['panel' => 1]))
+            ->assertOk()->assertSee('Keluar layar penuh')->assertDontSee('data-testid="staff-sidebar"', false);
+
+        $action = $poll->json('rows.0.unblock_url');
+        $payload = ['epoch' => $before->security_epoch, 'reason' => 'Verifikasi peserta', 'confirm' => 1];
+        $headers = ['X-CBT-Monitoring' => '1'];
+        $this->postJson($action, $payload, $headers)->assertOk();
+        $this->postJson($action, $payload, $headers)->assertConflict();
+        $this->getJson($url)->assertOk()->assertJsonPath('rows.0.unblock_url', null);
+        $this->assertEquals($before->main_deadline_at, $attempt->fresh()->main_deadline_at);
+        $this->assertSame(1, DB::table('exam_security_events')->where('exam_attempt_id', $attempt->id)
+            ->where('kind', 'unblock')->count());
+    }
     public function test_worker_completes_blocked_attempt_without_historic_live_block(): void
     {
         [$s,$a]=$this->blocked(); $this->travelTo($a->main_deadline_at);

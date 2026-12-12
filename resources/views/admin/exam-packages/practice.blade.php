@@ -2,6 +2,7 @@
 @section('title', 'Latihan Ujian - '.auth()->user()->school->displayAppName())
 @section('page-title', 'Latihan Ujian')
 @section('content')
+<x-ui.read-only-detail title="Detail Versi Soal">
 <div class="space-y-6">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div><h1 class="text-2xl font-bold">Latihan Ujian</h1><p class="cbt-muted text-sm">{{ $version->title }} · {{ $package->subject->name }} · V{{ $version->version_number }}</p></div>
@@ -30,7 +31,7 @@
                 <a class="cbt-button cbt-button-secondary" href="{{ route('admin.exam-packages.configuration.edit',$package->id) }}">Pengaturan Ujian</a>
             @endif
             @forelse($selected as $row)
-                <div class="py-2 flex flex-wrap justify-between gap-2"><span>{{ $loop->iteration }}. {{ $row['title'] }} (V{{ $row['version_number'] }}) · {{ $row['type_label'] }}</span><a class="cbt-button cbt-button-secondary" href="{{ $row['detail_url'] }}">Lihat</a></div>
+                <div class="py-2 flex flex-wrap justify-between gap-2"><span>{{ $loop->iteration }}. {{ $row['title'] }} (V{{ $row['version_number'] }}) · {{ $row['type_label'] }}</span><a class="cbt-button cbt-button-secondary" href="{{ $row['detail_url'] }}" data-read-only-detail>Lihat</a></div>
             @empty
                 <p class="cbt-muted text-sm">Belum ada soal yang dipilih.</p>
             @endforelse
@@ -59,7 +60,7 @@
                     <template x-for="row in items" :key="row.version_id">
                         <div class="rounded-lg border p-3 flex flex-wrap justify-between items-center gap-3" style="border-color: var(--cbt-border)">
                             <div class="min-w-0 flex-1"><p class="font-medium break-words" x-text="row.title"></p><p class="cbt-muted text-xs" x-text="row.type_label + ' · V' + row.version_number"></p><p class="cbt-muted text-xs break-words" x-text="row.competency"></p></div>
-                            <a :href="row.detail_url" target="_blank" rel="noopener" class="cbt-button cbt-button-secondary">Lihat</a>
+                            <a :href="row.detail_url" target="_blank" rel="noopener" class="cbt-button cbt-button-secondary" data-read-only-detail>Lihat</a>
                             <button type="button" class="cbt-button cbt-button-secondary" @click="add(row)" :disabled="busy || has(row) || selected.length >= limit" x-text="has(row) ? 'Sudah Dipilih' : 'Tambah'"></button>
                         </div>
                     </template>
@@ -105,7 +106,7 @@
                             <div class="rounded-lg border p-3 flex flex-wrap items-center gap-2" style="border-color: var(--cbt-border)">
                                 <span class="font-semibold" x-text="index+1"></span>
                                 <div class="flex-1 min-w-[140px]"><p class="font-medium break-words" x-text="row.title"></p><p class="cbt-muted text-xs" x-text="row.type_label + ' · V' + row.version_number"></p></div>
-                                <a :href="row.detail_url" target="_blank" rel="noopener" class="cbt-button cbt-button-secondary">Lihat</a>
+                                <a :href="row.detail_url" target="_blank" rel="noopener" class="cbt-button cbt-button-secondary" data-read-only-detail>Lihat</a>
                                 <button type="button" class="cbt-button cbt-button-secondary" @click="move(index,-1)" :disabled="busy || index===0" :aria-label="'Naikkan soal '+(index+1)">↑</button>
                                 <button type="button" class="cbt-button cbt-button-secondary" @click="move(index,1)" :disabled="busy || index===selected.length-1" :aria-label="'Turunkan soal '+(index+1)">↓</button>
                                 <button type="button" class="cbt-button cbt-button-secondary" @click="remove(index)" :disabled="busy">Hapus</button>
@@ -120,4 +121,5 @@
         <noscript><p class="cbt-muted text-sm">Aktifkan JavaScript untuk mengelola daftar soal.</p></noscript>
     @endif
 </div>
+</x-ui.read-only-detail>
 @endsection

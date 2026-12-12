@@ -102,23 +102,38 @@ class ExamAdmissionService
         ];
     }
 
-    public function listing(User $actor): LengthAwarePaginator
+    public function listing(User $actor, ?string $browserSessionId = null): LengthAwarePaginator
     {
         $page = $this->sessions($actor)->with('period')->withCount('exams')
             ->orderByDesc('starts_at')->orderByDesc('id')->paginate(10);
         $attempts = \App\Models\ExamAttempt::query()->where('school_id',$actor->school_id)->where('student_id',$actor->id)
             ->whereIn('exam_session_id',$page->getCollection()->modelKeys())
-            ->get(['exam_session_id','status','main_deadline_at','practice_deadline_at'])->groupBy('exam_session_id');
-        return $page->through(function (ExamSession $session) use ($attempts) {
+            ->with(['examVersion'=>fn($q)=>$q->where('school_id',$actor->school_id)->select('id','title','exam_config')])
+            ->get(['id','exam_version_id','exam_session_id','status','submitted_at','main_deadline_at','practice_deadline_at','blocked_at'])->groupBy('exam_session_id');
+        $grants=$browserSessionId===null ? collect() : $this->grants($actor)
+            ->whereIn('exam_session_id',$page->getCollection()->modelKeys())->pluck('browser_hash','exam_session_id');
+        $binding=$browserSessionId===null ? null : $this->browserHash($browserSessionId);
+        return $page->through(function (ExamSession $session) use ($attempts,$grants,$binding) {
             $summary = $this->summary($session);
             $rows = $attempts->get($session->id, collect());
             $now = now('UTC');
-            $active = $rows->contains(fn ($a) => ($a->status === 'in_progress' && $a->main_deadline_at > $now
-                    && ($summary['state'] === 'open' || $session->isFlexible()))
-                || ($summary['state'] === 'open' && (($a->status === 'practice' && $a->practice_deadline_at > $now)
-                    || $a->status === 'practice_completed')));
+            $activeMain=($summary['state']==='open' || $session->isFlexible())
+                && $rows->contains(fn($a)=>$a->status==='in_progress' && $a->main_deadline_at>$now);
+            $activePractice=$summary['state']==='open' && $rows->contains(fn($a)=>
+                ($a->status==='practice' && $a->practice_deadline_at>$now) || $a->status==='practice_completed');
+            $active=$activeMain || $activePractice;
             $completed = $session->exams_count > 0 && $rows->filter(fn ($a) => $a->isSubmitted())->count() === $session->exams_count;
-            return $summary + ['category'=>$completed ? 'completed' : ($active ? 'active' : $summary['state'])];
+            $blocked=$active && $rows->contains(fn($a)=>$a->status==='in_progress'
+                && $a->main_deadline_at>$now && $a->blocked_at!==null);
+            $grant=$grants->get($session->id);
+            $admission=$grant===null?'none':(hash_equals($grant,$binding)?'authorized':'other_browser');
+            $results=$rows->filter(fn($a)=>$a->isSubmitted())->map(fn($a)=>[
+                'id'=>(int)$a->id, 'title'=>$a->examVersion?->title??'Ujian',
+                'enabled'=>in_array($a->examVersion?->exam_config['show_result']??null,[true,1,'1'],true),
+            ])->values()->all();
+            $awaitingFinalization=$rows->contains(fn($a)=>$a->status==='in_progress' && $a->main_deadline_at <= $now);
+            return $summary + ['category'=>$completed?'completed':($blocked?'blocked':($active?'active':($awaitingFinalization?'finishing':$summary['state']))),
+                'admission'=>$admission,'results'=>$results,'resume'=>$activeMain?'main':($activePractice?'attempt':'preparation')];
         });
     }
 

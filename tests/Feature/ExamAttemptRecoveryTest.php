@@ -360,7 +360,9 @@ class ExamAttemptRecoveryTest extends TestCase
     public function test_assigned_teacher_can_list_and_approve(): void
     {
         [$s,$g]=$this->granted(); $r=$this->ticket($s,Str::random(40));
-        $this->actingAs($this->teacher)->get(route('teacher.dashboard'))->assertOk()->assertSee($this->staffUrl('index',null,'teacher'));
+        $this->actingAs($this->teacher)->get(route('teacher.dashboard'))->assertOk()
+            ->assertSee(route('teacher.exam-monitoring.index'))
+            ->assertDontSee($this->staffUrl('index',null,'teacher'));
         $this->get($this->staffUrl('index',null,'teacher'))->assertOk()->assertSee($r->reference)->assertDontSee($r->to_browser_hash);
         $this->postJson($this->staffUrl('approve',$r,'teacher'),$this->decision())->assertRedirect($this->staffUrl('index',null,'teacher'));
         $this->assertSame($this->teacher->id,(int)$r->fresh()->decided_by);

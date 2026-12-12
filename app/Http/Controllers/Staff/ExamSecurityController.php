@@ -29,9 +29,12 @@ class ExamSecurityController extends Controller
         $service->extend($r->user(), $attempt, $r->all());
         return redirect()->route($this->prefix($r) . 'show', $attempt)->with('success', 'Tambahan waktu tercatat.');
     }
-    public function unblock(Request $r, int $attempt, ExamSecurityService $service): RedirectResponse
+    public function unblock(Request $r, int $attempt, ExamSecurityService $service): RedirectResponse|\Illuminate\Http\JsonResponse
     {
         $service->unblock($r->user(), $attempt, $r->all());
+        if ($r->expectsJson() && $r->header('X-CBT-Monitoring') === '1') {
+            return response()->json(['message'=>'Akses ujian dibuka kembali. Waktu ujian tetap berjalan.']);
+        }
         return redirect()->route($this->prefix($r) . 'show', $attempt)->with('success', 'Akses ujian dibuka kembali. Waktu ujian tetap berjalan.');
     }
 }

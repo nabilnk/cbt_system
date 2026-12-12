@@ -7,7 +7,7 @@
     <x-ui.card title="Informasi hasil ujian">
         <p class="cbt-muted text-sm">Hasil ujian tidak dapat ditampilkan saat ini. Silakan kembali ke daftar hasil ujian.</p>
         <div class="mt-4 flex flex-wrap gap-2">
-            <a class="cbt-button cbt-button-primary" href="{{ route('results.student.index') }}">Kembali ke Hasil Ujian</a>
+            <a class="cbt-button cbt-button-primary" href="{{ route('student.dashboard') }}">Kembali ke Ujian Saya</a>
             <a class="cbt-button cbt-button-secondary" href="{{ route('student.dashboard') }}">Dashboard</a>
         </div>
     </x-ui.card>

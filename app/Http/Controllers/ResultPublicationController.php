@@ -176,6 +176,9 @@ final class ResultPublicationController extends Controller
                 ->header('Cache-Control', 'private, no-store');
         }
 
+        if ($request->expectsJson()) {
+            return response()->json($result)->header('Cache-Control','private, no-store');
+        }
         return response()->view('results.student', ['result' => $result])
             ->header('Cache-Control', 'private, no-store');
     }

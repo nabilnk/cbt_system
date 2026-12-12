@@ -259,6 +259,10 @@ class MainExamEngineTest extends TestCase
         $this->travelTo(Carbon::parse('2026-12-02 17:01:00','UTC'));
         $this->assertFalse($this->viewMain($session)['expired']);
         $this->assertSame(3540,$this->viewMain($session)['remaining_seconds']);
+        $this->actingAs($this->admin)->getJson(route('admin.exam-monitoring.poll', ['session'=>$session->id,'roster'=>1]))
+            ->assertOk()->assertJsonPath('window','ended')->assertJsonPath('rows.0.state','in_progress')
+            ->assertJsonPath('rows.0.current.remaining_seconds',3540);
+        $this->actingAs($this->student);
         $newBrowser = str_repeat('R',40);
         $ticket = $this->ticket($session,$newBrowser);
         $this->recovery()->decide($this->admin,$ticket->id,$this->decision(),true);

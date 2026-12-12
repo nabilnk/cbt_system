@@ -31,6 +31,6 @@ class ExamLifecycleController extends Controller
         $package=$this->foundation->packages($request->user())->with(['period','subject'])->findOrFail($package);
         $version=$package->versions()->with(['targetClasses','questionAssignments.questionVersion.question',
             'practiceAssignments.questionVersion.question'])->findOrFail($version);
-        return view('admin.exam-packages.version',compact('package','version'));
+        return view($request->boolean('panel')?'admin.exam-packages.version-content':'admin.exam-packages.version',compact('package','version'));
     }
 }

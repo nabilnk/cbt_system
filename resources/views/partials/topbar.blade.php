@@ -86,6 +86,12 @@
 
         </button>
 
+        @unless ($staff ?? false)
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="cbt-button cbt-button-secondary">Keluar</button>
+            </form>
+        @else
         <!-- Profile Dropdown -->
 
         <div
@@ -161,6 +167,7 @@
 
         </div>
 
+        @endunless
     </div>
 
 </header>

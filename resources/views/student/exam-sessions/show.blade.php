@@ -41,8 +41,7 @@
                 <p class="cbt-muted mb-4 text-sm">Gunakan komputer atau laptop. Masukkan token yang diberikan oleh petugas.</p>
                 <div x-data x-init="@if($errors->has('token')) $refs.tokenDialog.showModal() @endif">
                     <button type="button" class="cbt-button cbt-button-primary" @click="$refs.tokenDialog.showModal()">Masukkan Token</button>
-                    <dialog x-ref="tokenDialog" aria-labelledby="token-dialog-title" class="cbt-exam-dialog" @close="$refs.tokenInput.value = ''">
-                        <h2 id="token-dialog-title" class="text-lg font-bold">Masukkan Token Ujian</h2>
+                    <x-ui.overlay-dialog title="Masukkan Token Ujian" label-id="token-dialog-title" x-ref="tokenDialog" @close="$refs.tokenInput.value = ''">
                         <form method="POST" action="{{ route('student.exam-sessions.admit', $record['id']) }}" class="mt-4 space-y-4" autocomplete="off">
                             @csrf
                             <label for="exam-token" class="cbt-field-label">Token Ujian</label>
@@ -54,7 +53,7 @@
                                 <x-ui.button type="submit">Verifikasi Token</x-ui.button>
                             </div>
                         </form>
-                    </dialog>
+                    </x-ui.overlay-dialog>
                 </div>
             @endif
             @if($record['admission'] === 'authorized')

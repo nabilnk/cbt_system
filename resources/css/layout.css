@@ -914,3 +914,9 @@
     color: var(--cbt-text);
 }
 .cbt-exam-dialog::backdrop { background: rgb(15 23 42 / 0.65); }
+
+.cbt-overlay-dialog {
+    width: min(94vw, 48rem);
+    max-height: 85dvh;
+    overflow-y: auto;
+}

@@ -15,7 +15,9 @@ import examQuestions from './components/exam-questions';
 
 import examAutosave from './components/exam-autosave';
 
+import readOnlyDetail from './components/read-only-detail';
 import examMonitor from './components/exam-monitor';
+import studentExamPortal from './components/student-exam-portal';
 
 import examHeartbeat from './components/exam-heartbeat';
 import examSessionForm from './components/exam-session-form';
@@ -79,7 +81,9 @@ Alpine.data('examQuestions', examQuestions);
 
 Alpine.data('examAutosave', examAutosave);
 
+Alpine.data('readOnlyDetail', readOnlyDetail);
 Alpine.data('examMonitor', examMonitor);
+Alpine.data('studentExamPortal', studentExamPortal);
 
 Alpine.data('examHeartbeat', examHeartbeat);
 Alpine.data('examSessionForm', examSessionForm);

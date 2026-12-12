@@ -496,21 +496,6 @@
                 </x-ui.card>
 
             </div>
-            <div class="grid gap-4 md:grid-cols-3">
-                <x-ui.card title="Sesi Ujian">
-                    <p class="cbt-muted mb-4 text-sm">Lihat jadwal ujian yang dapat Anda ikuti.</p>
-                    <a href="{{ route('student.exam-sessions.index') }}" class="cbt-button cbt-button-primary">Lihat Jadwal Ujian</a>
-                </x-ui.card>
-                <x-ui.card title="Kartu Peserta">
-                    <p class="cbt-muted mb-4 text-sm">Lihat dan cetak kartu peserta berdasarkan periode ujian.</p>
-                    <a href="{{ route('student.exam-cards.index') }}" class="cbt-button cbt-button-secondary">Buka Kartu Peserta</a>
-                </x-ui.card>
-                <x-ui.card title="Hasil Ujian">
-                    <p class="cbt-muted mb-4 text-sm">Periksa hasil ujian yang telah diterbitkan dan diizinkan untuk ditampilkan.</p>
-                    <a href="{{ route('results.student.index') }}" class="cbt-button cbt-button-secondary">Buka Hasil Ujian</a>
-                </x-ui.card>
-            </div>
-
         @else
 
             <!-- Staff Information -->
@@ -628,32 +613,6 @@
                 </x-ui.card>
 
             </div>
-
-            @if ($user->isAdmin() || $user->isTeacher())
-                <x-ui.card title="Pemulihan Akses Ujian">
-                    <p class="cbt-muted mb-4 text-sm">
-                        Kelola permintaan pemulihan akses peserta sesuai kewenangan Anda.
-                    </p>
-                    <a href="{{ route($user->isAdmin() ? 'admin.exam-recoveries.index' : 'teacher.exam-recoveries.index') }}"
-                        class="cbt-button cbt-button-primary">
-                        Lihat Permintaan Pemulihan
-                    </a>
-                </x-ui.card>
-            @endif
-
-
-            {{-- Tambahan Batch 5.6, setelah Pemulihan Akses Ujian --}}
-            @if ($user->isAdmin() || $user->isTeacher())
-                <x-ui.card title="Pengawasan Ujian">
-                    <p class="cbt-muted mb-4 text-sm">
-                        Periksa laporan aktivitas peserta dan kelola akses ujian sesuai kewenangan Anda.
-                    </p>
-                    <a href="{{ route($user->isAdmin() ? 'admin.exam-security.index' : 'teacher.exam-security.index') }}"
-                        class="cbt-button cbt-button-primary">
-                        Lihat Pengawasan Ujian
-                    </a>
-                </x-ui.card>
-            @endif
 
             @if ($user->isAdmin() || $user->isTeacher())
                 <x-ui.card title="Monitoring Ujian">

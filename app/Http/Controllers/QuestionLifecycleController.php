@@ -61,7 +61,7 @@ class QuestionLifecycleController extends Controller
         $stimulus=$v->stimulus;
         $stimulusHtml=$stimulus===null ? null : ($stimulus->rich_source===null
             ? $this->documents->literal($stimulus->content) : $this->documents->render($stimulus->rich_source,$url));
-        return view('question-bank.version-detail',['question'=>$q,'version'=>$v,'routePrefix'=>$prefix,
+        return view($request->boolean('panel')?'question-bank.version-content':'question-bank.version-detail',['question'=>$q,'version'=>$v,'routePrefix'=>$prefix,
             'preview'=>$preview,'stimulus'=>$stimulus,'stimulusHtml'=>$stimulusHtml]);
     }
 
